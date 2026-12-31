@@ -140,25 +140,22 @@ static void env_close(Nethack* env) {
 #define DEMO_DEC_LIN (NETHACK_NUM_ACTIONS + NETHACK_DIR_HEADS * NETHACK_NUM_DIRS + 1)
 #define DEMO_DEC_PAD ((DEMO_DEC_LIN + 7) / 8 * 8)
 #define DEMO_LOCC_DIM 8
-#define DEMO_LOCC_CLASSES 9
-#define DEMO_LOC_IN (NETHACK_CROP_GRID * DEMO_LOCC_DIM) // 9x9 semantic-class crop
+#define DEMO_LOCC_CLASSES 32
+#define DEMO_LOC_IN (NETHACK_CROP_GRID * DEMO_LOCC_DIM) // 9x9 32-class semantic crop
 #define DEMO_LOC_HID 256
 #define DEMO_LOC_H1 256
-#define DEMO_TERRF 592 // 12 landmarks x 4 + 8 sectors x 4 bands x 17 classes
+#define DEMO_TERRF (NETHACK_TERR_LM * 4 + 8 * 4 * NETHACK_TERR_CLASSES) // 624
 #define DEMO_TERR_H1 256
-#define DEMO_GLB_HID 128 // terrain branch output width
-// trigram message branch, mirroring NH_MSG_* in ocean/nethack/nethack.cu
+#define DEMO_GLB_HID 128
 #define DEMO_MSG_LEN NETHACK_MSG_LEN
 #define DEMO_MSG_VOCAB 1024
 #define DEMO_MSG_LOG2V 10
-#define DEMO_MSG_HID 256
+#define DEMO_MSG_HID 128
 #define DEMO_BLH 64
 #define DEMO_MSG_CONCAT_OFF (DEMO_LOC_HID + DEMO_GLB_HID + DEMO_BLH + DEMO_BL_FEAT)
 #define DEMO_SPELL_CONCAT_OFF (DEMO_MSG_CONCAT_OFF + DEMO_MSG_HID)
 #define DEMO_SPM 64
-#define DEMO_SPELL_SLICE (2*DEMO_SPM + 4) // sum | max entity pools + doorstep scalars
-// identity-table channel (NH_ID_EMBED in nethack.cu); presence is inferred
-// per-checkpoint so one binary loads both eras
+#define DEMO_SPELL_SLICE (2*DEMO_SPM + 4)
 #define DEMO_IDE_ROLE 16
 #define DEMO_IDE_RACE 8
 #define DEMO_IDE_GEND 8
@@ -166,16 +163,16 @@ static void env_close(Nethack* env) {
 #define DEMO_IDE_DIM (DEMO_IDE_ROLE + DEMO_IDE_RACE + DEMO_IDE_GEND + DEMO_IDE_ALGN)
 #define DEMO_IDE_NUMEL (13*DEMO_IDE_ROLE + 5*DEMO_IDE_RACE + 2*DEMO_IDE_GEND + 3*DEMO_IDE_ALGN)
 #define DEMO_IDE_CONCAT_OFF (DEMO_SPELL_CONCAT_OFF + DEMO_SPELL_SLICE)
-// V6-min streams (nethack.cu): tok48 -> rep16 -> MLP 64 -> sum|max + gates
-#define DEMO_LABK 16
+#define DEMO_LABK NETHACK_V3_K
 #define DEMO_LAB_IN 48
 #define DEMO_MV 64
 #define DEMO_MINV_OFF (DEMO_IDE_CONCAT_OFF + DEMO_IDE_DIM)
 #define DEMO_PASS_OFF (DEMO_MINV_OFF + 2*DEMO_MV)
-#define DEMO_PACC 160 // accessory panel: [amulet | ring A | ring B | eyewear] x [r16|sfeat24]
+#define DEMO_PACC 160
 #define DEMO_MLM_OFF (DEMO_PASS_OFF + 40 + 40 + DEMO_INV_HID + DEMO_PACC)
 #define DEMO_MLI_OFF (DEMO_MLM_OFF + 2*DEMO_MV + DEMO_INV_HID)
-#define DEMO_CONCAT (DEMO_MLI_OFF + 2*DEMO_MV + 2*DEMO_INV_HID)
+#define DEMO_CONCAT_RAW (DEMO_MLI_OFF + 2*DEMO_MV + 2*DEMO_INV_HID)
+#define DEMO_CONCAT (((DEMO_CONCAT_RAW + 15) / 16) * 16)
 
 // per-blstat normalization, mirroring NH_BL_SCALE / NH_BL_ISLOG in ocean/nethack/nethack.cu
 static const float DEMO_BL_SCALE[27] = {
@@ -198,24 +195,24 @@ typedef struct {
     float *inv1_w, *inv1_b; // (16, 32), (16): per-slot features (pointer keys)
     float *inv1s_w; // (16, 24): gated item-state path into the slot MLP
     float *invt_w; // (16, 32): discovered-type channel (zero-init grown)
-    float *mv1_w, *mv1_b, *mv2_w, *mv2_b; // inventory deep pool 16->64->64
+    float *mv1_w, *mv1_b; // inventory fused pool 16->64
     float *bl_w, *bl_b; // (64, DEMO_BL_FEAT), (64)
     float *proj_w, *proj_b; // (H, DEMO_CONCAT), (H)
-    float *msg_w; // (4096, 32) trigram embedding table
+    float *msg_w; // (1024, 128) trigram embedding table
     float *spk_w; // (16, 36) spell slot-rep projection
-    float *spm1_w, *spm1_b, *spm2_w, *spm2_b; // spell per-slot MLP 16->64->64
-    float *ide_role_w, *ide_race_w, *ide_gend_w, *ide_algn_w; // identity tables (ide era)
-    float *dec_lin; // (DEMO_DEC_PAD, H) bias-free; rows [26 verb | 48 dir | value], 75 used
-    float *dec_q; // (DEMO_QDIM, H): thirteen stacked 16-dim queries (12 item + spell)
-    float *dec_k; // (16, 16): key projection over slot features
-    float *dec_tau; // (12,): per-head log cosine temperature
+    float *spm1_w, *spm1_b; // spell fused pool 16->64
+    float *ide_role_w, *ide_race_w, *ide_gend_w, *ide_algn_w;
+    float *dec_lin;
+    float *dec_q;
+    float *dec_k;
+    float *dec_tau;
     MinGRU* mingru;
     Multidiscrete* md;
     int hidden_size, num_layers, num_actions;
     float *loc2_w, *loc2_b; float loc_h1[DEMO_LOC_H1];
     float terr_tf[DEMO_TERRF]; float terr_h[DEMO_TERR_H1];
-    float *mr_w, *mr_b, *mm1_w, *mm1_b, *mm2_w, *mm2_b; // monster stream
-    float *ir_w, *ir_b, *im1_w, *im1_b, *im2_w, *im2_b; // item stream
+    float *mr_w, *mr_b, *mm1_w, *mm1_b; // monster stream
+    float *ir_w, *ir_b, *im1_w, *im1_b; // item stream
     float x[DEMO_LOC_IN]; // crop class embeds, flattened
     float wld[NETHACK_INV_SLOTS]; // per-slot wielded bit
     float sfeat[NETHACK_INV_SLOTS * DEMO_SFEAT]; // per-slot state features
@@ -245,13 +242,10 @@ typedef struct {
                         + DEMO_MSG_VOCAB*DEMO_MSG_HID \
                         + DEMO_SPKEY*DEMO_SPIN \
                         + DEMO_SPM*DEMO_SPKEY + DEMO_SPM \
-                        + DEMO_SPM*DEMO_SPM + DEMO_SPM \
                         + DEMO_IDE_NUMEL \
                         + DEMO_MV*DEMO_INV_HID + DEMO_MV \
-                        + DEMO_MV*DEMO_MV + DEMO_MV \
                         + 2*(DEMO_INV_HID*DEMO_LAB_IN + DEMO_INV_HID \
-                             + DEMO_MV*DEMO_INV_HID + DEMO_MV \
-                             + DEMO_MV*DEMO_MV + DEMO_MV))
+                             + DEMO_MV*DEMO_INV_HID + DEMO_MV))
 #define DEMO_DEC_FIXED (DEMO_INV_HID*DEMO_INV_HID + 16) // k_w + tau padded 12->16
 // ambiguities are possible; prefer the fewest layers (real configs have <= 8)
 static int demo_infer_arch(int total, int* hidden, int* layers, int* actions) {
@@ -263,7 +257,7 @@ static int demo_infer_arch(int total, int* hidden, int* layers, int* actions) {
         if (rem <= 0) continue;
         if (rem % per_layer) continue;
         long L = rem / per_layer;
-        if (L >= 1 && L < best_l) {
+        if (L >= 1 && L <= 32 && L < best_l) {
             best_l = (int)L;
             *hidden = H;
             *layers = (int)L;
@@ -305,56 +299,49 @@ static NethackNet* make_nethack_net(Weights* w) {
     fprintf(stderr, "nethack demo: hidden=%d layers=%d actions=%d (%d floats)\n",
             net->hidden_size, net->num_layers, net->num_actions, w->size - 7);
     net->hidden = (float*)calloc(net->hidden_size, sizeof(float));
+    // Match exact reg_params order in ocean/nethack/nethack.cu (2D weights then 1D biases)
     net->embed = get_weights_aligned(w, DEMO_VOCAB * DEMO_EMBED);
     net->ekind_w = get_weights_aligned(w, NH_GM_NKIND * DEMO_EMBED);
     net->esub_w = get_weights_aligned(w, NH_GM_NSUB * DEMO_EMBED);
     net->loc_w = get_weights_aligned(w, DEMO_LOC_H1 * DEMO_LOC_IN);
-    net->loc_b = get_weights_aligned(w, DEMO_LOC_H1);
     net->loc2_w = get_weights_aligned(w, DEMO_LOC_HID * DEMO_LOC_H1);
-    net->loc2_b = get_weights_aligned(w, DEMO_LOC_HID);
     net->terr1_w = get_weights_aligned(w, DEMO_TERR_H1 * DEMO_TERRF);
-    net->terr1_b = get_weights_aligned(w, DEMO_TERR_H1);
     net->terr2_w = get_weights_aligned(w, DEMO_GLB_HID * DEMO_TERR_H1);
-    net->terr2_b = get_weights_aligned(w, DEMO_GLB_HID);
     net->locc_w = get_weights_aligned(w, DEMO_LOCC_CLASSES * DEMO_LOCC_DIM);
     net->inv1_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_EMBED);
-    net->inv1_b = get_weights_aligned(w, DEMO_INV_HID);
-    net->inv1s_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_SFEAT);
     net->invt_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_EMBED);
+    net->inv1s_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_SFEAT);
     net->bl_w = get_weights_aligned(w, DEMO_BLH * DEMO_BL_FEAT);
-    net->bl_b = get_weights_aligned(w, DEMO_BLH);
     net->proj_w = get_weights_aligned(w, net->hidden_size * DEMO_CONCAT);
-    net->proj_b = get_weights_aligned(w, net->hidden_size);
     net->msg_w = get_weights_aligned(w, DEMO_MSG_VOCAB * DEMO_MSG_HID);
     net->spk_w = get_weights_aligned(w, DEMO_SPKEY * DEMO_SPIN);
-    net->spm1_w = get_weights_aligned(w, DEMO_SPM * DEMO_SPKEY);
-    net->spm1_b = get_weights_aligned(w, DEMO_SPM);
-    net->spm2_w = get_weights_aligned(w, DEMO_SPM * DEMO_SPM);
-    net->spm2_b = get_weights_aligned(w, DEMO_SPM);
     net->ide_role_w = get_weights_aligned(w, 13 * DEMO_IDE_ROLE);
     net->ide_race_w = get_weights_aligned(w, 5 * DEMO_IDE_RACE);
     net->ide_gend_w = get_weights_aligned(w, 2 * DEMO_IDE_GEND);
     net->ide_algn_w = get_weights_aligned(w, 3 * DEMO_IDE_ALGN);
-    net->mv1_w = get_weights_aligned(w, DEMO_MV * DEMO_INV_HID);
-    net->mv1_b = get_weights_aligned(w, DEMO_MV);
-    net->mv2_w = get_weights_aligned(w, DEMO_MV * DEMO_MV);
-    net->mv2_b = get_weights_aligned(w, DEMO_MV);
     net->mr_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_LAB_IN);
-    net->mr_b = get_weights_aligned(w, DEMO_INV_HID);
-    net->mm1_w = get_weights_aligned(w, DEMO_MV * DEMO_INV_HID);
-    net->mm1_b = get_weights_aligned(w, DEMO_MV);
-    net->mm2_w = get_weights_aligned(w, DEMO_MV * DEMO_MV);
-    net->mm2_b = get_weights_aligned(w, DEMO_MV);
     net->ir_w = get_weights_aligned(w, DEMO_INV_HID * DEMO_LAB_IN);
-    net->ir_b = get_weights_aligned(w, DEMO_INV_HID);
+    net->spm1_w = get_weights_aligned(w, DEMO_SPM * DEMO_SPKEY);
+    net->mv1_w = get_weights_aligned(w, DEMO_MV * DEMO_INV_HID);
+    net->mm1_w = get_weights_aligned(w, DEMO_MV * DEMO_INV_HID);
     net->im1_w = get_weights_aligned(w, DEMO_MV * DEMO_INV_HID);
+    net->loc_b = get_weights_aligned(w, DEMO_LOC_H1);
+    net->loc2_b = get_weights_aligned(w, DEMO_LOC_HID);
+    net->terr1_b = get_weights_aligned(w, DEMO_TERR_H1);
+    net->terr2_b = get_weights_aligned(w, DEMO_GLB_HID);
+    net->inv1_b = get_weights_aligned(w, DEMO_INV_HID);
+    net->bl_b = get_weights_aligned(w, DEMO_BLH);
+    net->proj_b = get_weights_aligned(w, net->hidden_size);
+    net->mr_b = get_weights_aligned(w, DEMO_INV_HID);
+    net->ir_b = get_weights_aligned(w, DEMO_INV_HID);
+    net->spm1_b = get_weights_aligned(w, DEMO_SPM);
+    net->mv1_b = get_weights_aligned(w, DEMO_MV);
+    net->mm1_b = get_weights_aligned(w, DEMO_MV);
     net->im1_b = get_weights_aligned(w, DEMO_MV);
-    net->im2_w = get_weights_aligned(w, DEMO_MV * DEMO_MV);
-    net->im2_b = get_weights_aligned(w, DEMO_MV);
     net->dec_lin = get_weights_aligned(w, DEMO_DEC_PAD * net->hidden_size);
     net->dec_q = get_weights_aligned(w, DEMO_QDIM * net->hidden_size);
     net->dec_k = get_weights_aligned(w, DEMO_INV_HID * DEMO_INV_HID);
-    net->dec_tau = get_weights_aligned(w, DEMO_PTR_HEADS);
+    net->dec_tau = get_weights_aligned(w, 16);
     net->mingru = make_mingru(w, 1, net->hidden_size, net->num_layers);
     static int logit_sizes[DEMO_NUM_HEADS] = {
         NETHACK_NUM_ACTIONS, NETHACK_INV_SLOTS, NETHACK_INV_SLOTS, NETHACK_INV_SLOTS,
@@ -407,67 +394,31 @@ static int32_t demo_i32(const unsigned char* p) {
     return v;
 }
 
-static int demo_glyph_at(const int16_t* glyphs, int r, int c) {
-    if (r < 0 || r >= NH_ROWS || c < 0 || c >= NH_COLS) return NETHACK_PAD_GLYPH;
-    int g = glyphs[r * NH_COLS + c];
-    if (g < 0) g = 0;
-    if (g >= DEMO_VOCAB) g = DEMO_VOCAB - 1;
-    return g;
-}
-
-// glyph -> 9-class local id and glyph -> 17-class terrain id (mirrors nh_v5_luts_init)
 static unsigned char demo_locc_lut[DEMO_VOCAB];
-static unsigned char demo_terrc_lut[DEMO_VOCAB];
-static void demo_v5_luts_init(void) {
+static void demo_v7_luts_init(void) {
     static int done = 0;
     if (done) return;
     done = 1;
-    for (int g = 0; g < DEMO_VOCAB; g++) {
-        int ci = (g >= 2359 && g < 2359 + 96) ? g - 2359 : -1;
-        unsigned char lc = 7; // other
-        if ((ci >= 1 && ci <= 11) || ci == 17 || ci == 18) lc = 0;      // wall/bars/tree
-        else if (ci >= 19 && ci <= 22) lc = 1;                          // floor/corridor
-        else if (ci >= 12 && ci <= 16) lc = 2;                          // door
-        else if (ci == 32 || ci == 34 || ci == 41
-                 || (ci >= 42 && ci <= 64)) lc = 3;                     // hazard terrain
-        else if (g >= 0 && g < 1144) lc = 4;                            // monster
-        else if ((g >= 1906 && g < 2359) || (g >= 1144 && g < 1525)) lc = 5; // item
-        else if (ci == 0) lc = 6;                                       // unexplored
-        if (g == NETHACK_PAD_GLYPH) lc = 8;                             // off-map
-        demo_locc_lut[g] = lc;
-        unsigned char tc = 255; // not counted
-        if (ci == 23 || ci == 25) tc = 0;                               // upstairs
-        else if (ci == 24 || ci == 26) tc = 1;                          // downstairs
-        else if (ci == 27) tc = 2;                                      // altar
-        else if (ci == 31) tc = 3;                                      // fountain
-        else if (ci == 30) tc = 4;                                      // sink
-        else if (ci == 29) tc = 5;                                      // throne
-        else if (ci >= 12 && ci <= 14) tc = 6;                          // open door
-        else if (ci == 15 || ci == 16) tc = 7;                          // closed door
-        else if (ci >= 42 && ci <= 64) tc = 8;                          // trap
-        else if (ci == 28) tc = 9;                                      // grave
-        else if (ci >= 1 && ci <= 11) tc = 10;                          // wall
-        else if (ci == 17 || ci == 18) tc = 11;                         // bars/tree
-        else if (ci == 0) tc = 12;                                      // stone
-        else if (ci >= 19 && ci <= 22) tc = 13;                         // floor
-        else if ((g >= 1906 && g < 2359) || (g >= 1144 && g < 1525)) tc = 14; // item
-        else if (g >= 0 && g < 1144) tc = (g % 381 == 267) ? 16 : 15;   // shk / monster
-        demo_terrc_lut[g] = tc;
-    }
+    for (int g = 0; g < DEMO_VOCAB; g++) demo_locc_lut[g] = nethack_locc_base(g);
 }
 
-static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // fills decoder->output
-    demo_v5_luts_init();
-    const int16_t* glyphs = (const int16_t*)(obs + NETHACK_OFF_GLYPHS);
+static int nethack_net_forward(NethackNet* net, const unsigned char* obs) {
+    demo_v7_luts_init();
     const unsigned char* bl = obs + NETHACK_OFF_BLSTATS;
+    for (int i = DEMO_CONCAT_RAW; i < DEMO_CONCAT; i++) net->concat[i] = 0.0f;
 
-    // local view: 9x9 semantic-class crop (LUT), center forced to class 7
-    int hx = demo_i32(bl), hy = demo_i32(bl + 4);
-    int half = NETHACK_CROP / 2;
+    // local view: 9x9 32-class semantic crop from packed crop + peaceful bits
+    const unsigned char* crp = obs + NETHACK_OFF_CROP;
+    const unsigned char* cpc = obs + NETHACK_OFF_CROP_PEACE;
     for (int p = 0; p < NETHACK_CROP_GRID; p++) {
-        int g = demo_glyph_at(glyphs, hy - half + p / NETHACK_CROP,
-                              hx - half + p % NETHACK_CROP);
-        int cls = p == NETHACK_CROP_GRID / 2 ? 7 : demo_locc_lut[g];
+        int g = crp[2*p] | (crp[2*p + 1] << 8);
+        if (g < 0) g = 0;
+        if (g >= DEMO_VOCAB) g = DEMO_VOCAB - 1;
+        int cls = demo_locc_lut[g];
+        if ((cpc[p >> 3] >> (p & 7)) & 1) {
+            if (cls == 24) cls = (g == NETHACK_PM_SHOPKEEPER) ? 27 : 26;
+            else if (cls == 28) cls = 31;
+        }
         memcpy(net->x + p * DEMO_LOCC_DIM, net->locc_w + cls * DEMO_LOCC_DIM,
                DEMO_LOCC_DIM * sizeof(float));
     }
@@ -476,37 +427,36 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
     _linear(net->loc_h1, net->loc2_w, net->loc2_b, net->concat, 1, DEMO_LOC_H1, DEMO_LOC_HID);
     _relu(net->concat, net->concat, DEMO_LOC_HID);
 
-    // terrain branch: landmark table + sector radar (mirrors nh_terr_feat_kernel)
+    // terrain branch: unpack CPU-summarized 12 landmarks + 8x4x18 sectors
     {
-        float* lm = net->terr_tf;           // 12 landmarks x [seen, dx, dy, dist]
-        float* sec = net->terr_tf + 48;     // 8 sectors x 4 bands x 17 classes
-        for (int i = 0; i < DEMO_TERRF; i++) net->terr_tf[i] = 0.0f;
-        int lmd[12];
-        for (int i = 0; i < 12; i++) lmd[i] = 1 << 30;
-        int hcell = hy * NH_COLS + hx;
-        for (int cell = 0; cell < NH_GRID; cell++) {
-            int g = glyphs[cell];
-            if (g < 0) g = 0;
-            if (g >= DEMO_VOCAB) g = DEMO_VOCAB - 1;
-            int tc = cell == hcell ? 13 : demo_terrc_lut[g];
-            if (tc == 255) continue;
-            int dy = cell / NH_COLS - hy, dx = cell % NH_COLS - hx;
-            int ady = dy < 0 ? -dy : dy, adx = dx < 0 ? -dx : dx;
-            int cheb = adx > ady ? adx : ady;
-            if (tc < 12 && cheb < lmd[tc]) {
-                lmd[tc] = cheb;
-                lm[tc * 4 + 0] = 1.0f;
-                lm[tc * 4 + 1] = (float)dx * (1.0f / 78.0f);
-                lm[tc * 4 + 2] = (float)dy * (1.0f / 20.0f);
-                lm[tc * 4 + 3] = (float)(cheb < 30 ? cheb : 30) * (1.0f / 30.0f);
+        const unsigned char* lmp = obs + NETHACK_OFF_TERR_LM;
+        for (int t = 0; t < NETHACK_TERR_LM; t++) {
+            int dx = (signed char)lmp[2*t], dy = (signed char)lmp[2*t + 1];
+            if (dx == -128) {
+                net->terr_tf[t*4 + 0] = net->terr_tf[t*4 + 1] = 0.0f;
+                net->terr_tf[t*4 + 2] = net->terr_tf[t*4 + 3] = 0.0f;
+            } else {
+                int adx = dx < 0 ? -dx : dx, ady = dy < 0 ? -dy : dy;
+                int cheb = adx > ady ? adx : ady;
+                net->terr_tf[t*4 + 0] = 1.0f;
+                net->terr_tf[t*4 + 1] = (float)dx * (1.0f / 78.0f);
+                net->terr_tf[t*4 + 2] = (float)dy * (1.0f / 20.0f);
+                net->terr_tf[t*4 + 3] = (float)(cheb < 30 ? cheb : 30) * (1.0f / 30.0f);
             }
-            float ang = atan2f((float)dy, (float)dx) + 3.14159265358979f;
-            int sct = ((int)(ang / 0.78539816339745f)) & 7;
-            int band = cheb < 3 ? 0 : cheb < 7 ? 1 : cheb < 15 ? 2 : 3;
-            sec[(sct * 4 + band) * 17 + tc] += 1.0f;
         }
+        const unsigned char* s8 = obs + NETHACK_OFF_TERR_SEC8;
+        const unsigned char* s16 = obs + NETHACK_OFF_TERR_SEC16;
         float inv_log = 1.0f / logf(1660.0f);
-        for (int i = 0; i < 8 * 4 * 17; i++) sec[i] = log1pf(sec[i]) * inv_log;
+        for (int sb = 0; sb < 32; sb++) {
+            int sct = sb >> 2, bd = sb & 3;
+            for (int c = 0; c < NETHACK_TERR_CLASSES; c++) {
+                int cnt = bd < 3
+                    ? s8[(sct * 3 + bd) * NETHACK_TERR_CLASSES + c]
+                    : (s16[2*(sct * NETHACK_TERR_CLASSES + c)]
+                       | (s16[2*(sct * NETHACK_TERR_CLASSES + c) + 1] << 8));
+                net->terr_tf[48 + sb * NETHACK_TERR_CLASSES + c] = log1pf((float)cnt) * inv_log;
+            }
+        }
         _linear(net->terr_tf, net->terr1_w, net->terr1_b, net->terr_h, 1, DEMO_TERRF, DEMO_TERR_H1);
         _relu(net->terr_h, net->terr_h, DEMO_TERR_H1);
         float* glb = net->concat + DEMO_LOC_HID;
@@ -556,7 +506,7 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
                             * net->e_eff[gt * DEMO_EMBED + d];
         _relu(h32, h32, DEMO_INV_HID);
     }
-    { // inventory deep pool + pass-throughs (mirrors mv MLP + nh_min_summax + nh_pass)
+    { // inventory fused 16->64 sum|max pool + O(1) indexed equipment pass-throughs
         float* dst = net->concat + DEMO_MINV_OFF;
         float mx[DEMO_MV];
         int any = 0;
@@ -565,71 +515,53 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
             if (!net->occ[slot]) continue;
             any = 1;
             const float* r = net->slots + slot * DEMO_INV_HID;
-            float h1[DEMO_MV];
             for (int d = 0; d < DEMO_MV; d++) {
                 float acc = net->mv1_b[d];
                 for (int c = 0; c < DEMO_INV_HID; c++)
                     acc += net->mv1_w[d * DEMO_INV_HID + c] * r[c];
-                h1[d] = acc > 0.f ? acc : 0.f;
-            }
-            for (int d = 0; d < DEMO_MV; d++) {
-                float acc = net->mv2_b[d];
-                for (int c = 0; c < DEMO_MV; c++)
-                    acc += net->mv2_w[d * DEMO_MV + c] * h1[c];
                 float v = acc > 0.f ? acc : 0.f;
                 dst[d] += 0.2f * v;
                 if (v > mx[d]) mx[d] = v;
             }
         }
         for (int d = 0; d < DEMO_MV; d++) dst[DEMO_MV + d] = any ? mx[d] : 0.f;
-        float* ps = net->concat + DEMO_PASS_OFF; // wld [r|sf] | quiver [r|sf] | worn mean
+        float* ps = net->concat + DEMO_PASS_OFF;
         for (int d = 0; d < 40 + 40 + DEMO_INV_HID + DEMO_PACC; d++) ps[d] = 0.0f;
-        int nworn = 0;
-        for (int slot = 0; slot < NETHACK_INV_SLOTS; slot++) {
-            if (!net->occ[slot]) continue;
-            const float* r = net->slots + slot * DEMO_INV_HID;
-            const float* sf = net->sfeat + slot * DEMO_SFEAT;
-            if (sf[10] > 0.5f)
-                for (int e = 0; e < 40; e++)
-                    ps[e] += e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
-            if (sf[12] > 0.5f)
-                for (int e = 0; e < 40; e++)
-                    ps[40 + e] += e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
-            if (sf[9] > 0.5f) {
-                nworn++;
+        const unsigned char* eq = obs + NETHACK_OFF_EQIDX;
+        if (eq[0] < NETHACK_INV_SLOTS && net->occ[eq[0]]) {
+            const float* r = net->slots + eq[0] * DEMO_INV_HID;
+            const float* sf = net->sfeat + eq[0] * DEMO_SFEAT;
+            for (int e = 0; e < 40; e++) ps[e] = e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
+        }
+        if (eq[1] < NETHACK_INV_SLOTS && net->occ[eq[1]]) {
+            const float* r = net->slots + eq[1] * DEMO_INV_HID;
+            const float* sf = net->sfeat + eq[1] * DEMO_SFEAT;
+            for (int e = 0; e < 40; e++) ps[40 + e] = e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
+        }
+        if (eq[6] > 0) {
+            for (int slot = 0; slot < NETHACK_INV_SLOTS; slot++) {
+                if (!net->occ[slot] || net->sfeat[slot * DEMO_SFEAT + 9] <= 0.5f) continue;
+                const float* r = net->slots + slot * DEMO_INV_HID;
                 for (int e = 0; e < DEMO_INV_HID; e++) ps[80 + e] += r[e];
             }
+            for (int e = 0; e < DEMO_INV_HID; e++) ps[80 + e] /= (float)eq[6];
         }
-        if (nworn > 0)
-            for (int e = 0; e < DEMO_INV_HID; e++) ps[80 + e] /= (float)nworn;
-        { // accessory panel (mirrors nh_acc_slot): first worn owner of each slot wins
-            int nring = 0, have[4] = {0, 0, 0, 0};
-            for (int slot = 0; slot < NETHACK_INV_SLOTS; slot++) {
-                if (!net->occ[slot]) continue;
-                const float* sf = net->sfeat + slot * DEMO_SFEAT;
-                if (sf[9] <= 0.5f) continue;
-                int ot = net->otyp[slot], a = -1;
-                if (ot >= 178 && ot <= 188) a = 0;
-                else if (ot >= 207 && ot <= 209) a = 3;
-                else if (ot >= 150 && ot <= 177) { if (nring < 2) a = 1 + nring; nring++; }
-                if (a < 0 || have[a]) continue;
-                have[a] = 1;
-                const float* r = net->slots + slot * DEMO_INV_HID;
-                float* dst = ps + 80 + DEMO_INV_HID + a * (DEMO_INV_HID + DEMO_SFEAT);
-                for (int e = 0; e < DEMO_INV_HID + DEMO_SFEAT; e++)
-                    dst[e] = e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
-            }
+        for (int a = 0; a < 4; a++) {
+            if (eq[2 + a] >= NETHACK_INV_SLOTS || !net->occ[eq[2 + a]]) continue;
+            const float* r = net->slots + eq[2 + a] * DEMO_INV_HID;
+            const float* sf = net->sfeat + eq[2 + a] * DEMO_SFEAT;
+            float* adst = ps + 80 + DEMO_INV_HID + a * (DEMO_INV_HID + DEMO_SFEAT);
+            for (int e = 0; e < DEMO_INV_HID + DEMO_SFEAT; e++)
+                adst[e] = e < DEMO_INV_HID ? r[e] : sf[e - DEMO_INV_HID];
         }
     }
-    { // typed token streams (mirrors nh_lab_tok_kernel + mr/mm MLPs + nh_min_summax + sgate)
+    { // typed token streams: 48->16 + fused 16->64 sum|max + sgate
         for (int is_mon = 1; is_mon >= 0; is_mon--) {
             int list_off = is_mon ? NETHACK_OFF_TOKM : NETHACK_OFF_TOKI;
             const float *rw = is_mon ? net->mr_w : net->ir_w;
             const float *rb = is_mon ? net->mr_b : net->ir_b;
             const float *w1 = is_mon ? net->mm1_w : net->im1_w;
             const float *b1 = is_mon ? net->mm1_b : net->im1_b;
-            const float *w2 = is_mon ? net->mm2_w : net->im2_w;
-            const float *b2 = is_mon ? net->mm2_b : net->im2_b;
             float* dst = net->concat + (is_mon ? DEMO_MLM_OFF : DEMO_MLI_OFF);
             float tok[DEMO_LABK][DEMO_LAB_IN], rep[DEMO_LABK][DEMO_INV_HID];
             int valid[DEMO_LABK];
@@ -666,7 +598,7 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
                         o[37] = (f5 & 2) ? 1.f : 0.f;
                     }
                 }
-                for (int j = 0; j < DEMO_INV_HID; j++) { // rep16 (decoder-free stream key)
+                for (int j = 0; j < DEMO_INV_HID; j++) {
                     float acc = rb[j];
                     for (int c = 0; c < DEMO_LAB_IN; c++) acc += rw[j * DEMO_LAB_IN + c] * o[c];
                     rep[k][j] = acc > 0.f ? acc : 0.f;
@@ -678,25 +610,19 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
             for (int k = 0; k < DEMO_LABK; k++) {
                 if (!valid[k]) continue;
                 any = 1;
-                float h1[DEMO_MV];
                 for (int j = 0; j < DEMO_MV; j++) {
                     float acc = b1[j];
                     for (int c = 0; c < DEMO_INV_HID; c++)
                         acc += w1[j * DEMO_INV_HID + c] * rep[k][c];
-                    h1[j] = acc > 0.f ? acc : 0.f;
-                }
-                for (int j = 0; j < DEMO_MV; j++) {
-                    float acc = b2[j];
-                    for (int c = 0; c < DEMO_MV; c++) acc += w2[j * DEMO_MV + c] * h1[c];
                     float v = acc > 0.f ? acc : 0.f;
                     dst[j] += 0.25f * v;
                     if (v > mx[j]) mx[j] = v;
                 }
             }
             for (int d = 0; d < DEMO_MV; d++) dst[DEMO_MV + d] = any ? mx[d] : 0.f;
-            float* g0 = dst + 2 * DEMO_MV; // token-0 gate rep
+            float* g0 = dst + 2 * DEMO_MV;
             for (int d = 0; d < DEMO_INV_HID; d++) g0[d] = valid[0] ? rep[0][d] : 0.f;
-            if (!is_mon) { // underfoot sum over rep16 of underfoot items (tok[36])
+            if (!is_mon) {
                 float* uf = g0 + DEMO_INV_HID;
                 for (int d = 0; d < DEMO_INV_HID; d++) uf[d] = 0.f;
                 for (int k = 0; k < DEMO_LABK; k++) {
@@ -790,18 +716,12 @@ static int nethack_net_forward(NethackNet* net, const unsigned char* obs) { // f
           if (fl < mf) mf = fl;
           if (lv > ml) ml = lv;
           if (kn < mr) mr = kn;
-          // entity value: per-slot MLP over the (already relu'd) key
-          float m1[DEMO_SPM], v;
+          // fused 16->64 spell pool over relu'd key
           const float* k = net->spkeys + s * DEMO_SPKEY;
           for (int d = 0; d < DEMO_SPM; d++) {
               float acc = net->spm1_b[d];
               for (int c = 0; c < DEMO_SPKEY; c++) acc += net->spm1_w[d * DEMO_SPKEY + c] * k[c];
-              m1[d] = acc > 0.f ? acc : 0.f;
-          }
-          for (int d = 0; d < DEMO_SPM; d++) {
-              float acc = net->spm2_b[d];
-              for (int c = 0; c < DEMO_SPM; c++) acc += net->spm2_w[d * DEMO_SPM + c] * m1[c];
-              v = acc > 0.f ? acc : 0.f;
+              float v = acc > 0.f ? acc : 0.f;
               sp[d] += 0.25f * v;
               if (v > sp[DEMO_SPM + d]) sp[DEMO_SPM + d] = v;
           }

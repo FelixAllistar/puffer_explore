@@ -34,10 +34,11 @@ puffer_explore/
 ├── ocean/
 │   ├── strategy_lock/             # GPU-native exploration & Mode-2 School diagnostic benchmark
 │   ├── craftax/                   # Full Craftax v4 bundle (ResCNN, Spatial MLP, SwiGLU, Spatial Mixer + School)
+│   ├── nethack/                   # NetHack V9 env, V7-Lean encoder, School, semantic RND (auto-builds FelixAllistar/PufferHack)
 │   ├── nmmo3/                     # NMMO3 2048-feat CUDA Spatial MLP (+75% training SPS) + env bugfixes
 │   └── civ/                       # Pure-Blood multi-agent civilization sim (lib.blood) + CUDA Spatial MLP (WIP)
-├── config/                        # Default configs + presets (strategy_lock/, craftax/)
-├── tools/                         # Offline video renderers (civ/, nmmo3/)
+├── config/                        # Default configs + presets (strategy_lock/, craftax/, nethack*.ini)
+├── tools/                         # Offline autopsy/replay/video renderers (nethack/, civ/, nmmo3/)
 └── tests/                         # CPU ASan/UBSan and GPU parity/verification tests
 ```
 
@@ -191,8 +192,9 @@ All 4 modes include a dedicated intrinsic value head `V_int(s)` on the policy tr
 ### Puffer Civilization (`ocean/civ/` — Pure-Blood CPU Sim + CUDA Spatial MLP, WIP)
 - Experimental multi-agent survival/clan/barter environment written in **Blood** (`ocean/civ/blood_pkg/lib.blood`) paired with a 2048-feature CUDA Spatial MLP (`ocean/civ/civ.cu`, **`3.94M` training SPS** on RTX 4090) and a multi-scale God-Game offline renderer (`tools/civ/render_civ_video.cu`).
 
-### NetHack (`results/nethack_r29_2b_autopsy256.txt` — Pure Scratch 13-Role Policy, WIP)
-- Trained from scratch across all **13 NetHack roles** using annealed Forward KL (`ent_coef = 0`), zero-turn action masking, and survival/gear shaping — evaluated cleanly over **256 full-life episodes** (no step cap, no bots/cheats) at `2.0B` steps:
+### NetHack (`ocean/nethack/` + [`FelixAllistar/PufferHack`](https://github.com/FelixAllistar/PufferHack) + `tools/nethack/`)
+- Full NetHack V9 env (`ocean/nethack/nethack.h`), streamlined V7-Lean CUDA encoder + 512-dim semantic RND (`nethack.cu`), concurrent-slot readiness School (`nethack_school.h`), and deterministic autopsy/replay/slow-mo achievement video tools (`tools/nethack/`). `./build.sh nethack` auto-clones and builds our public [**PufferHack**](https://github.com/FelixAllistar/PufferHack) fork.
+- **R29 `2.0B` clean eval (`results/nethack_r29_2b_autopsy256.txt` — 256 full-life eps, all 13 roles, `NH_ZT_MASK=1`, zero bots/cheats/step cap):**
   - **All 13 roles:** **`5,147` mean score** (`max 38,936`), **`14.5%` BALROG** (`max 57.8%`), **`52.3%` reach D10**, **`29.3%` reach Minetown** (`77.3%` clear), **`4.7%` reach Role Quest**, **`0.4%` starvation** (`1/256`), uses **24/26 verbs** cleanly with `0.0%` severe stair-rushing.
   - **Top roles:** Valkyrie **`9,897`** mean (`18.7%` BALROG), Barbarian **`9,598`** (`19.0%` BALROG), Samurai **`8,191`**, Monk mean AC **`-3.0`** (min `-15`).
   - **Notable emergent episodes:** Valkyrie reaching **D21 / `38.9k` score / `AC -7`** (put on a Ring of Polymorph, morphed into an Elvenking & baby black dragon, and died to `system shock`); Priest clearing all **9 Mines floors to Mines' End** (`22.6k`, `AC -6`, picked up a Luckstone, killed an ochre jelly from inside its stomach before dying to an Olog-hai); Rogue stumbling into NetHack's **Ring of Polymorph `newman()` level-roll exploit** to jump from **XL 4 → XL 15** (`57.8%` BALROG) on D5–D7.
@@ -255,6 +257,13 @@ cp config/strategy_lock/preset_4_multi_stage_school.ini config/strategy_lock.ini
 # Spatial Mixer + PufferNet RND-MinGRU (rnd_arch=2) or One-Step BYOL (rnd_arch=3)
 ./puffer train --config config/craftax/spatial_mixer_rnd_mingru.ini
 ./puffer train --config config/craftax/spatial_mixer_byol.ini
+```
+
+### Build & run NetHack (auto-clones `FelixAllistar/PufferHack`)
+
+```bash
+./build.sh nethack
+NH_ZT_MASK=1 ./puffer train
 ```
 
 ### Build & run NMMO3 with the 2048-feat Spatial MLP (`+75%` SPS)

@@ -106,6 +106,16 @@ static void custom_rnd_features(
         cudaStream_t stream) {
     craftax_rnd_features(x, obs, kept_idx, n, stream);
 }
+#elif defined(PUFFER_NETHACK)
+static int custom_rnd_input_size(int obs_size) {
+    (void)obs_size;
+    return NH_RND_SIZE;
+}
+static void custom_rnd_features(
+        float* x, const precision_t* obs, const int* kept_idx, int n,
+        cudaStream_t stream) {
+    nh_rnd_features_kernel<<<n, BLOCK_SIZE, 0, stream>>>(x, obs, kept_idx);
+}
 #else
 __global__ void rnd_raw_features_kernel(
         float* x, const precision_t* obs, const int* kept_idx, long n,

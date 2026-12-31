@@ -283,6 +283,9 @@ void alloc_register(Allocator* a, Long* t) {
 void alloc_register(Allocator* a, Int* t) {
     _alloc_register(a, (void**)&t->data, t->shape, sizeof(int));
 }
+void alloc_register(Allocator* a, Byte* t) {
+    _alloc_register(a, (void**)&t->data, t->shape, sizeof(unsigned char));
+}
 
 void alloc_create(Allocator* alloc) {
     cudaError_t err = cudaMalloc(&alloc->mem, alloc->total_bytes);
@@ -3951,6 +3954,11 @@ TrainResult run_train(Ini* ini, TrainContext* ctx) {
     char final_checkpoint[4096] = {0};
 
     for (long epoch = 0; epoch < train_epochs; epoch++) {
+#ifdef PUF_SET_TRAIN_PROGRESS
+        PUF_SET_TRAIN_PROGRESS(total_timesteps > 0
+            ? (double)(pufferl->global_step * pufferl->hypers.world_size) / (double)total_timesteps
+            : 0.0);
+#endif
         if (pufferl->hypers.async) {
             // Cleanba 2-slot: warmup fills slot 0; then collect into write
             // while training the other slot (exactly one epoch old).

@@ -46,6 +46,10 @@ static const signed char nh_obj_armcat[NH_NUM_OBJECTS] = {
 // object glyphs [GLYPH_OBJ_OFF, GLYPH_CMAP_OFF); underfoot objects win over terrain
 #define NETHACK_GLYPH_OBJ_LO 1906
 #define NETHACK_GLYPH_OBJ_HI 2359
+#define NETHACK_BOULDER_OTYP 447
+#define NETHACK_GLYPH_BOULDER (NETHACK_GLYPH_OBJ_LO + NETHACK_BOULDER_OTYP)
+#define NETHACK_BOULDER_ROW (NETHACK_BOULDER_OTYP + 1)
+#define NETHACK_PM_SHOPKEEPER 267
 
 // cmap wall glyphs S_vwall..S_trwall; S_stone excluded (= "unexplored")
 #define NETHACK_WALL_GLYPH_LO 2360
@@ -58,19 +62,28 @@ static const signed char nh_obj_armcat[NH_NUM_OBJECTS] = {
 #define NETHACK_GLYPH_DNLADDER 2385
 #define NETHACK_GLYPH_ALTAR 2386
 
-// obs layout: glyphs | blstats | extra | inventory | item state | discovered | message
+// obs layout (V7-Lean compact, 2496 B):
+// blstats | extra | inv | invst | invtrue | msg | tokm | toki
+// | crop(9x9 u16) | crop_peace(11B) | terr_lm(24B) | terr_sec8(432B)
+// | terr_sec16(288B) | rnd_bins(96B) | rnd_idist(10B) | eqidx(7B) | pad(2B)
 
 #define NH_ROWS 21
 #define NH_COLS 79
 #define NH_GRID (NH_ROWS * NH_COLS)
 
-// encoder views (GPU-side): egocentric crop + 5x5 patches over the grid
 #define NETHACK_CROP 9
 #define NETHACK_CROP_GRID (NETHACK_CROP * NETHACK_CROP)
+#define NETHACK_CROP_PEACE_BYTES ((NETHACK_CROP_GRID + 7) / 8)
+#define NETHACK_TERR_CLASSES 18 // 0..16 terrain + 17 boulder
+#define NETHACK_TERR_LM 12
+#define NETHACK_TERR_SEC8_N (8 * 3 * NETHACK_TERR_CLASSES) // 432 near/mid uint8 counts
+#define NETHACK_TERR_SEC16_N (8 * NETHACK_TERR_CLASSES)    // 144 outer uint16 counts
+#define NETHACK_RND_BINS_N 96
+#define NETHACK_RND_IDIST_N 5
+#define NETHACK_EQIDX_N 7 // wield, quiver, amulet, ring0, ring1, eyewear, nworn
 
 #define NETHACK_NUM_OCLASSES 18 // MAXOCLASSES; inv_oclasses pads with 18
-#define NETHACK_OFF_GLYPHS 0
-#define NETHACK_OFF_BLSTATS (NH_GRID * 2)
+#define NETHACK_OFF_BLSTATS 0
 
 // extra ints: [0] engraving, [1] prev_action, [2..] per-class inv counts,
 // in-shop bit + affordability percent, spell block (known count + 8 quads of
@@ -78,26 +91,16 @@ static const signed char nh_obj_armcat[NH_NUM_OBJECTS] = {
 // encumbrance percent (unclipped past 100) + raw carry capacity
 #define NETHACK_SPELL_SLOTS 8
 #define NETHACK_OFF_EXTRA (NETHACK_OFF_BLSTATS + NLE_BLSTATS_SIZE * 4)
-// intrinsics: 8 player-knowable intrinsic bits (poison/fire/cold/sleep/shock
-// res, telepathy, see-invis, fast) -- 7% of deaths are poison instadeath at
-// full HP and the policy has no persistent representation of resistance
-// typed token streams (encoder side nethack.cu); implies
-// the lean token lists.
-// flag, default off since the aux-heads score verdict).
-// aux target count: 10 = original probe set, 26 = mega-spec (NH_LAB)
 #define NETHACK_EXTRA_INTS (2 + NETHACK_NUM_OCLASSES + 2 + 1 + 4 * NETHACK_SPELL_SLOTS + 2 + 13 + 5 + 2 \
                             + 1)
 #define NETHACK_EXTRA_ROLEOH (2 + NETHACK_NUM_OCLASSES + 2 + 1 + 4 * NETHACK_SPELL_SLOTS + 2)
 #define NETHACK_EXTRA_INTRINS (NETHACK_EXTRA_ROLEOH + 20)
-// threat block: [dist, bearing, adj_cnt, near3_cnt, vis_cnt, diff, speed]
 #define NETHACK_EXTRA_THREAT (NETHACK_EXTRA_INTRINS + 1)
 #define NETHACK_EXTRA_SHOP (2 + NETHACK_NUM_OCLASSES)
 #define NETHACK_EXTRA_SPELL (NETHACK_EXTRA_SHOP + 2)
 #define NETHACK_EXTRA_WEIGHT (NETHACK_EXTRA_SPELL + 1 + 4 * NETHACK_SPELL_SLOTS)
 
-// inventory: 55 slot glyphs (slot heads index these), then 8 gated int8
-// state fields per slot [buc, spe, quan, ero1, ero2, flags, typeknown, rsvd],
-// then discovered-type glyphs (true otyp once dknown && oc_name_known, else pad)
+// inventory: 55 slot glyphs, 8 gated int8 state fields, 55 discovered-type glyphs
 #define NETHACK_INV_SLOTS NLE_INVENTORY_SIZE
 #define NETHACK_OFF_INV (NETHACK_OFF_EXTRA + NETHACK_EXTRA_INTS * 4)
 #define NETHACK_OFF_INVST (NETHACK_OFF_INV + NETHACK_INV_SLOTS * 2)
@@ -106,40 +109,103 @@ static const signed char nh_obj_armcat[NH_NUM_OBJECTS] = {
 // raw topline chars, null-padded; must match NH_MSG_LEN in ocean/nethack/nethack.cu
 #define NETHACK_OFF_MSG (NETHACK_OFF_INVTRUE + NETHACK_INV_SLOTS * 2)
 #define NETHACK_MSG_LEN 128
-// v2 split planes: remembered-terrain byte map (0 = never seen, else
-// cmap_index+1) and a K-nearest visible entity list. Player-fair: terrain
-// memory only records cmap glyphs the display has shown; the entity list is a
-// re-indexing of the visible glyph map plus the farlook-public attitude bit.
+
+// NetHack 3.6.6 display.h glyph ranges: MON 0..380, PET 381..761,
+// INVISIBLE 762, DETECT 763..1143, BODY 1144..1524, OBJ 1906..2358, CMAP 2359..
 #define NETHACK_GLYPH_CMAP_OFF 2359
-#define NETHACK_ENT_K 32
-#define NETHACK_ENT_FIELDS 6 // glyph u16 | dx i8 | dy i8 | flags u8 | pad
-#define NETHACK_OFF_TERR (NETHACK_OFF_MSG + NETHACK_MSG_LEN)
-#define NETHACK_OFF_ENTS (NETHACK_OFF_TERR + NH_GRID)
-// v3 typed-level planes: remembered terrain (as split), remembered floor
-// objects (u16 item-row+1 per cell, 0 = none seen; kept while occluded by a
-// monster, cleared when the bare floor is shown), and two typed K-nearest
-// token lists. Requires NH_THREAT_OBS=1 (set by the build).
 #define NETHACK_GLYPH_PET_OFF 381
-#define NETHACK_GLYPH_DET_OFF 762
+#define NETHACK_GLYPH_INVIS 762
+#define NETHACK_GLYPH_DET_OFF 763
 #define NETHACK_GLYPH_BODY_HI (NETHACK_GLYPH_BODY_OFF + NETHACK_NUMMONS)
-// item rows: objects (1906..2358) -> 1..453, bodies (1144..1524) -> 454..834
 #define NETHACK_ITEM_ROWS 840
 #define NETHACK_MON_ROWS 384
 #ifndef NETHACK_V3_K
-#define NETHACK_V3_K 16 // nearest-token cap per typed list (K=32 arm: -DNETHACK_V3_K=32)
+#define NETHACK_V3_K 16
 #endif
 #define NETHACK_V3_MONF 8  // species u16 | dx i8 | dy i8 | flags u8 | diff u8 | speed u8 | pad
 #define NETHACK_V3_ITEMF 8 // itemrow u16 | dx i8 | dy i8 | oclass u8 | flags u8 | pad | pad
-#define NETHACK_OFF_OBJM (NETHACK_OFF_TERR + NH_GRID)
-#define NETHACK_OFF_VMON (NETHACK_OFF_OBJM + NH_GRID * 2)
-#define NETHACK_OFF_VITEM (NETHACK_OFF_VMON + NETHACK_V3_K * NETHACK_V3_MONF)
-// lean token block (NH_TOK_OBS): the two typed K-nearest lists WITHOUT the
-// dense memory planes (obs H2D dominates rollout; the planes are 5KB/step).
-// terr_mem/obj_mem stay env-internal so item tokens keep occlusion memory.
+
 #define NETHACK_OFF_TOKM (NETHACK_OFF_MSG + NETHACK_MSG_LEN)
 #define NETHACK_OFF_TOKI (NETHACK_OFF_TOKM + NETHACK_V3_K * NETHACK_V3_MONF)
-#define NETHACK_OBS_SIZE (NETHACK_OFF_MSG + NETHACK_MSG_LEN \
-                          + NETHACK_V3_K * (NETHACK_V3_MONF + NETHACK_V3_ITEMF))
+#define NETHACK_OFF_CROP (NETHACK_OFF_TOKI + NETHACK_V3_K * NETHACK_V3_ITEMF)
+#define NETHACK_OFF_CROP_PEACE (NETHACK_OFF_CROP + NETHACK_CROP_GRID * 2)
+#define NETHACK_OFF_TERR_LM (NETHACK_OFF_CROP_PEACE + NETHACK_CROP_PEACE_BYTES)
+#define NETHACK_OFF_TERR_SEC8 (NETHACK_OFF_TERR_LM + NETHACK_TERR_LM * 2)
+#define NETHACK_OFF_TERR_SEC16 (NETHACK_OFF_TERR_SEC8 + NETHACK_TERR_SEC8_N)
+#define NETHACK_OFF_RND_BINS (NETHACK_OFF_TERR_SEC16 + NETHACK_TERR_SEC16_N * 2)
+#define NETHACK_OFF_RND_IDIST (NETHACK_OFF_RND_BINS + NETHACK_RND_BINS_N)
+#define NETHACK_OFF_EQIDX (NETHACK_OFF_RND_IDIST + NETHACK_RND_IDIST_N * 2)
+#define NETHACK_OBS_RAW_END (NETHACK_OFF_EQIDX + NETHACK_EQIDX_N)
+#define NETHACK_OBS_SIZE (((NETHACK_OBS_RAW_END + 31) / 32) * 32)
+
+// Monster species from a mon/pet/detect glyph; -1 for invisible (762) or non-monster.
+static inline int nethack_mon_species(int g) {
+    if (g >= 0 && g < NETHACK_NUMMONS) return g;
+    if (g >= NETHACK_GLYPH_PET_OFF && g < NETHACK_GLYPH_INVIS) return g - NETHACK_GLYPH_PET_OFF;
+    if (g >= NETHACK_GLYPH_DET_OFF && g < NETHACK_GLYPH_BODY_OFF) return g - NETHACK_GLYPH_DET_OFF;
+    return -1;
+}
+
+// 32-class semantic local crop base LUT (peaceful/shopkeeper override on 24/28).
+static inline unsigned char nethack_locc_base(int g) {
+    if (g == NETHACK_PAD_GLYPH) return 15;
+    int ci = (g >= NETHACK_GLYPH_CMAP_OFF && g < NETHACK_GLYPH_CMAP_OFF + 96)
+        ? g - NETHACK_GLYPH_CMAP_OFF : -1;
+    if (ci == 0) return 0;                          // unexplored stone
+    if (ci >= 1 && ci <= 11) return 1;              // wall
+    if (ci == 19 || ci == 20) return 2;             // floor
+    if (ci == 21 || ci == 22) return 3;             // corridor
+    if (ci >= 12 && ci <= 14) return 4;             // open door
+    if (ci == 15 || ci == 16) return 5;             // closed door
+    if (ci == 17) return 6;                         // iron bars
+    if (ci == 18) return 7;                         // tree
+    if (ci == 23 || ci == 25) return 8;             // upstairs/upladder
+    if (ci == 24 || ci == 26) return 9;             // downstairs/dnladder
+    if (ci == 27) return 10;                        // altar
+    if (ci == 31) return 11;                        // fountain
+    if (ci == 30) return 12;                        // sink
+    if (ci == 28) return 13;                        // grave
+    if (ci == 29) return 14;                        // throne
+    if (ci == 32 || ci == 41) return 16;            // pool/water
+    if (ci == 34) return 17;                        // lava
+    if (ci == 52 || ci == 53) return 18;            // pit/spiked pit
+    if (ci == 54 || ci == 55) return 19;            // hole/trapdoor
+    if (ci >= 42 && ci <= 64) return 20;            // other trap
+    if (g == NETHACK_GLYPH_BOULDER) return 21;      // boulder
+    if (g >= NETHACK_GLYPH_OBJ_LO && g < NETHACK_GLYPH_OBJ_HI) return 22; // object
+    if (g >= NETHACK_GLYPH_BODY_OFF && g < NETHACK_GLYPH_BODY_HI) return 23; // corpse
+    if (g >= 0 && g < NETHACK_NUMMONS) return 24;   // visible monster (peaceful->26/27)
+    if (g >= NETHACK_GLYPH_PET_OFF && g < NETHACK_GLYPH_INVIS) return 25; // pet
+    if (g == NETHACK_GLYPH_INVIS) return 29;        // invisible marker
+    if (g >= NETHACK_GLYPH_DET_OFF && g < NETHACK_GLYPH_BODY_OFF) return 28; // detected (peace->31)
+    return 30;                                      // other
+}
+
+// 18-class terrain radar LUT (0..16 legacy + 17 boulder; 255 ignored).
+static inline unsigned char nethack_terrc_class(int g) {
+    int ci = (g >= NETHACK_GLYPH_CMAP_OFF && g < NETHACK_GLYPH_CMAP_OFF + 96)
+        ? g - NETHACK_GLYPH_CMAP_OFF : -1;
+    if (ci == 23 || ci == 25) return 0;             // upstairs
+    if (ci == 24 || ci == 26) return 1;             // downstairs
+    if (ci == 27) return 2;                         // altar
+    if (ci == 31) return 3;                         // fountain
+    if (ci == 30) return 4;                         // sink
+    if (ci == 29) return 5;                         // throne
+    if (ci >= 12 && ci <= 14) return 6;             // open door
+    if (ci == 15 || ci == 16) return 7;             // closed door
+    if (ci >= 42 && ci <= 64) return 8;             // trap
+    if (ci == 28) return 9;                         // grave
+    if (ci >= 1 && ci <= 11) return 10;             // wall
+    if (ci == 17 || ci == 18) return 11;            // bars/tree
+    if (ci == 0) return 12;                         // stone
+    if (ci >= 19 && ci <= 22) return 13;            // floor/corridor
+    if (g == NETHACK_GLYPH_BOULDER) return 17;      // boulder
+    if ((g >= NETHACK_GLYPH_OBJ_LO && g < NETHACK_GLYPH_OBJ_HI)
+        || (g >= NETHACK_GLYPH_BODY_OFF && g < NETHACK_GLYPH_BODY_HI)) return 14; // item/corpse
+    int sp = nethack_mon_species(g);
+    if (sp >= 0) return sp == NETHACK_PM_SHOPKEEPER ? 16 : 15; // shopkeeper / monster
+    return 255;
+}
 
 // engine state
 
@@ -313,6 +379,8 @@ typedef struct Log {
     float illegal_actions; // steps that hit a sub-prompt we ESC'd
     float new_tiles;
     float max_depth; // deepest level reached (depth under-reports at death)
+    float balrog_progress; // official BALROG nle-progress [0, 1] from max(Dlvl, XL)
+    float mastery; // bounded 0..100 readiness-gated NetHack progression score (100 = ascension)
     float floors; // unique (dnum, dlevel) floors visited
     float depth_5, depth_10, depth_15; // fraction of episodes with max_depth >= N
     float mines_depth; // unique Gnomish Mines floors visited (0 = never entered)
@@ -339,6 +407,14 @@ typedef struct Log {
     float death_mon_level; // killer's monster level (vs max_xp_level = the mismatch)
     float death_ac; // AC on the last obs before death
     float truncated; // hit NETHACK_MAX_EPISODE_STEPS
+    float school_share; // Mode 2 actual practice step share
+    float school_target; // Mode 2 target practice share (anneals to 0)
+    float school_mass; // Mode 2 actionable normal-game failure mass M
+    float school_pred_n; // Mode 2 active backward predecessor chains
+    float school_pred_back; // Mode 2 cumulative predecessor chain backsteps
+    float intrinsics; // permanent intrinsics gained this episode beyond start
+    float surv_saves; // verified emergency survival saves (PRAY/QUAFF/CAST)
+    float gear_slots; // distinct armor/jewelry slots worn beyond start
     float n;
 } Log;
 

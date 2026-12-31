@@ -197,6 +197,7 @@ resources/trailer/shots/*.mp4
 .refactor-snapshots/
 
 vendor/fast-nle/
+vendor/pufferhack/
 vendor/ale/build*/
 roms/
 /puffer
@@ -208,3 +209,5 @@ ocean/*/lib*.a
 ocean/*/blood_*_ffi.h
 ocean/*/*.ptx
 
+
+*.puf

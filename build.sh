@@ -182,22 +182,18 @@ elif [ "$ENV" = "impulse_wars" ]; then
 elif [ "$ENV" = "nethack" ]; then
     SRC_DIR="ocean/$ENV"
     EXTRA_CFLAGS+=(-DPUFFER_NETHACK)
-    NLE_DIR="vendor/fast-nle"
-    NLE_REPO="https://github.com/FinlaySanders/fast-nle.git"
-    if [ ! -d "$NLE_DIR/src" ]; then
-        echo "Cloning fast-nle from $NLE_REPO ..."
-        git clone --depth 1 "$NLE_REPO" "$NLE_DIR"
+    if [ "$MODE" = web ]; then echo "PufferHack .so requires a native build" >&2; exit 1; fi
+    PH_DIR="vendor/pufferhack"
+    PH_REPO="https://github.com/FelixAllistar/PufferHack.git"
+    if [ ! -d "$PH_DIR/src" ]; then
+        echo "Cloning PufferHack from $PH_REPO ..."
+        git clone --depth 1 "$PH_REPO" "$PH_DIR"
     fi
-    NETHACK_LIB_DIR="$(pwd)/$NLE_DIR/build"
-    if [ ! -f "$NETHACK_LIB_DIR/libnethack.so" ]; then
-        echo "Building libnethack.so ..."
-        cmake -S "$NLE_DIR" -B "$NETHACK_LIB_DIR" -DCMAKE_BUILD_TYPE=Release
-        cmake --build "$NETHACK_LIB_DIR" --target nethack -j$(nproc)
-    fi
-    INCLUDES+=(-I./$NLE_DIR/include
-               -I./$NLE_DIR/build/_deps/deboost_context-src/include)
-    EXTRA_LDFLAGS+=(-L"$NETHACK_LIB_DIR" -lnethack
-                    -Xlinker -rpath -Xlinker "$NETHACK_LIB_DIR" -ldl)
+    make -C "$PH_DIR" -j"$(nproc)" all
+    PH_LIB="$(pwd)/$PH_DIR/build"
+    INCLUDES+=(-I./$PH_DIR/include -I./$PH_DIR/src/third_party/fcontext/include)
+    EXTRA_LDFLAGS+=(-L"$PH_LIB" -lpufferhack
+                    -Xlinker -rpath -Xlinker "$PH_LIB" -ldl)
 elif [ "$ENV" = "atari" ]; then
     SRC_DIR="ocean/$ENV"
     if [ "$MODE" = web ]; then echo "Atari ALE requires a native build" >&2; exit 1; fi
