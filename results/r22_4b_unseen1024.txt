@@ -1,0 +1,1082 @@
+craftax: using spatial_mixer (9x11x16 features=1671 hidden=1024)
+train.minibatch_size 65536 -> 128: 128 learner rows in 1 minibatches, 0 pad rows
+Loaded checkpoints/craftax/r22_cx_polish4b_from20b/0000003999793152.bin | envs=128 | horizon=1 | target_episodes=1024
+  [1.3s] steps=128000 finished=7/1024 (95505 SPS)
+  [2.6s] steps=256000 finished=16/1024 (99970 SPS)
+  [4.0s] steps=384000 finished=37/1024 (95929 SPS)
+  [NECRO_WIN] ep=44 env=114 env_ep=0 seed=114 score=209.0 steps=3623 f8_steps=931
+  [NECRO_WIN] ep=48 env=0 env_ep=0 seed=0 score=219.0 steps=3815 f8_steps=973
+  [5.3s] steps=512000 finished=52/1024 (95805 SPS)
+  [NECRO_WIN] ep=53 env=5 env_ep=0 seed=5 score=205.0 steps=4015 f8_steps=1153
+  [NECRO_WIN] ep=55 env=84 env_ep=0 seed=84 score=210.0 steps=4137 f8_steps=977
+  [NECRO_WIN] ep=57 env=78 env_ep=0 seed=78 score=214.0 steps=4158 f8_steps=850
+  [NECRO_WIN] ep=60 env=7 env_ep=0 seed=7 score=207.0 steps=4250 f8_steps=1109
+  [NECRO_WIN] ep=62 env=120 env_ep=0 seed=120 score=204.0 steps=4298 f8_steps=907
+  [NECRO_WIN] ep=63 env=31 env_ep=0 seed=31 score=202.0 steps=4316 f8_steps=1197
+  [NECRO_WIN] ep=65 env=36 env_ep=0 seed=36 score=203.0 steps=4335 f8_steps=869
+  [NECRO_WIN] ep=66 env=90 env_ep=0 seed=90 score=214.0 steps=4390 f8_steps=876
+  [NECRO_WIN] ep=67 env=70 env_ep=0 seed=70 score=222.0 steps=4401 f8_steps=944
+  [NECRO_WIN] ep=68 env=101 env_ep=0 seed=101 score=220.0 steps=4407 f8_steps=942
+  [NECRO_WIN] ep=69 env=4 env_ep=0 seed=4 score=210.0 steps=4416 f8_steps=977
+  [NECRO_WIN] ep=70 env=92 env_ep=0 seed=92 score=205.0 steps=4424 f8_steps=835
+  [NECRO_WIN] ep=73 env=88 env_ep=0 seed=88 score=214.0 steps=4441 f8_steps=992
+  [NECRO_WIN] ep=74 env=82 env_ep=0 seed=82 score=219.0 steps=4444 f8_steps=1045
+  [NECRO_WIN] ep=76 env=69 env_ep=0 seed=69 score=210.0 steps=4480 f8_steps=978
+  [NECRO_WIN] ep=77 env=62 env_ep=0 seed=62 score=210.0 steps=4510 f8_steps=1150
+  [NECRO_WIN] ep=78 env=75 env_ep=0 seed=75 score=215.0 steps=4530 f8_steps=1211
+  [NECRO_WIN] ep=79 env=59 env_ep=0 seed=59 score=219.0 steps=4586 f8_steps=861
+  [NECRO_WIN] ep=80 env=127 env_ep=0 seed=127 score=210.0 steps=4624 f8_steps=1166
+  [NECRO_WIN] ep=82 env=54 env_ep=0 seed=54 score=209.0 steps=4645 f8_steps=1148
+  [NECRO_WIN] ep=83 env=38 env_ep=0 seed=38 score=211.0 steps=4670 f8_steps=1107
+  [NECRO_WIN] ep=85 env=79 env_ep=0 seed=79 score=216.0 steps=4677 f8_steps=928
+  [NECRO_WIN] ep=87 env=67 env_ep=0 seed=67 score=211.0 steps=4686 f8_steps=869
+  [NECRO_WIN] ep=92 env=66 env_ep=0 seed=66 score=211.0 steps=4746 f8_steps=881
+  [NECRO_WIN] ep=94 env=102 env_ep=0 seed=102 score=213.0 steps=4749 f8_steps=1245
+  [NECRO_WIN] ep=95 env=83 env_ep=0 seed=83 score=203.0 steps=4763 f8_steps=867
+  [NECRO_WIN] ep=96 env=89 env_ep=0 seed=89 score=213.0 steps=4824 f8_steps=975
+  [NECRO_WIN] ep=97 env=63 env_ep=0 seed=63 score=213.0 steps=4873 f8_steps=783
+  [NECRO_WIN] ep=98 env=58 env_ep=0 seed=58 score=211.0 steps=4878 f8_steps=1253
+  [NECRO_WIN] ep=100 env=94 env_ep=0 seed=94 score=205.0 steps=4896 f8_steps=1016
+  [NECRO_WIN] ep=102 env=22 env_ep=0 seed=22 score=217.0 steps=4961 f8_steps=1101
+  [NECRO_WIN] ep=103 env=21 env_ep=0 seed=21 score=213.0 steps=4976 f8_steps=913
+  [NECRO_WIN] ep=104 env=55 env_ep=0 seed=55 score=207.0 steps=4990 f8_steps=1048
+  [NECRO_WIN] ep=105 env=44 env_ep=0 seed=44 score=211.0 steps=4996 f8_steps=1012
+  [7.5s] steps=640000 finished=105/1024 (85306 SPS)
+  [NECRO_WIN] ep=107 env=108 env_ep=0 seed=108 score=203.0 steps=5020 f8_steps=969
+  [NECRO_WIN] ep=110 env=124 env_ep=0 seed=124 score=214.0 steps=5080 f8_steps=906
+  [NECRO_WIN] ep=111 env=1 env_ep=0 seed=1 score=203.0 steps=5086 f8_steps=1143
+  [NECRO_WIN] ep=112 env=15 env_ep=0 seed=15 score=211.0 steps=5155 f8_steps=936
+  [NECRO_WIN] ep=113 env=47 env_ep=0 seed=47 score=205.0 steps=5157 f8_steps=905
+  [NECRO_WIN] ep=116 env=50 env_ep=0 seed=50 score=202.0 steps=5219 f8_steps=1095
+  [NECRO_WIN] ep=117 env=2 env_ep=0 seed=2 score=206.0 steps=5225 f8_steps=1179
+  [NECRO_WIN] ep=118 env=37 env_ep=0 seed=37 score=216.0 steps=5240 f8_steps=810
+  [NECRO_WIN] ep=119 env=123 env_ep=0 seed=123 score=209.0 steps=5268 f8_steps=1149
+  [NECRO_WIN] ep=121 env=60 env_ep=0 seed=60 score=202.0 steps=5281 f8_steps=1166
+  [NECRO_WIN] ep=122 env=111 env_ep=0 seed=111 score=205.0 steps=5305 f8_steps=914
+  [NECRO_WIN] ep=126 env=11 env_ep=0 seed=11 score=206.0 steps=5465 f8_steps=1567
+  [NECRO_WIN] ep=127 env=43 env_ep=0 seed=43 score=212.0 steps=5528 f8_steps=1019
+  [NECRO_WIN] ep=128 env=39 env_ep=0 seed=39 score=207.0 steps=5559 f8_steps=1130
+  [NECRO_WIN] ep=130 env=81 env_ep=0 seed=81 score=205.0 steps=5626 f8_steps=1227
+  [NECRO_WIN] ep=132 env=109 env_ep=0 seed=109 score=203.0 steps=5684 f8_steps=900
+  [NECRO_WIN] ep=133 env=17 env_ep=0 seed=17 score=218.0 steps=5695 f8_steps=1202
+  [NECRO_WIN] ep=134 env=57 env_ep=0 seed=57 score=207.0 steps=5701 f8_steps=1415
+  [NECRO_WIN] ep=135 env=16 env_ep=1 seed=144 score=208.0 steps=5054 f8_steps=1100
+  [NECRO_WIN] ep=136 env=110 env_ep=0 seed=110 score=203.0 steps=5846 f8_steps=979
+  [NECRO_WIN] ep=139 env=23 env_ep=1 seed=151 score=213.0 steps=4799 f8_steps=822
+  [9.3s] steps=768000 finished=140/1024 (82586 SPS)
+  [NECRO_WIN] ep=142 env=68 env_ep=1 seed=196 score=215.0 steps=4005 f8_steps=879
+  [NECRO_WIN] ep=143 env=8 env_ep=0 seed=8 score=203.0 steps=6092 f8_steps=1017
+  [NECRO_WIN] ep=144 env=73 env_ep=0 seed=73 score=215.0 steps=6103 f8_steps=1012
+  [NECRO_WIN] ep=145 env=30 env_ep=0 seed=30 score=210.0 steps=6114 f8_steps=1190
+  [NECRO_WIN] ep=146 env=26 env_ep=0 seed=26 score=209.0 steps=6210 f8_steps=1199
+  [NECRO_WIN] ep=148 env=46 env_ep=0 seed=46 score=207.0 steps=6274 f8_steps=870
+  [NECRO_WIN] ep=150 env=95 env_ep=1 seed=223 score=207.0 steps=4024 f8_steps=1054
+  [NECRO_WIN] ep=151 env=53 env_ep=0 seed=53 score=212.0 steps=6425 f8_steps=922
+  [NECRO_WIN] ep=152 env=72 env_ep=1 seed=200 score=218.0 steps=5015 f8_steps=932
+  [NECRO_WIN] ep=153 env=103 env_ep=0 seed=103 score=210.0 steps=6551 f8_steps=1165
+  [NECRO_WIN] ep=154 env=61 env_ep=1 seed=189 score=213.0 steps=3770 f8_steps=907
+  [NECRO_WIN] ep=155 env=80 env_ep=1 seed=208 score=202.0 steps=4239 f8_steps=1145
+  [NECRO_WIN] ep=164 env=40 env_ep=0 seed=40 score=204.0 steps=6884 f8_steps=1048
+  [10.8s] steps=896000 finished=164/1024 (82735 SPS)
+  [NECRO_WIN] ep=168 env=74 env_ep=1 seed=202 score=215.0 steps=5362 f8_steps=765
+  [NECRO_WIN] ep=169 env=91 env_ep=2 seed=347 score=206.0 steps=5344 f8_steps=1130
+  [NECRO_WIN] ep=170 env=77 env_ep=1 seed=205 score=209.0 steps=4735 f8_steps=1177
+  [NECRO_WIN] ep=172 env=122 env_ep=0 seed=122 score=207.0 steps=7375 f8_steps=772
+  [NECRO_WIN] ep=173 env=87 env_ep=1 seed=215 score=214.0 steps=4490 f8_steps=953
+  [NECRO_WIN] ep=174 env=104 env_ep=1 seed=232 score=216.0 steps=4785 f8_steps=1012
+  [NECRO_WIN] ep=178 env=48 env_ep=1 seed=176 score=204.0 steps=4710 f8_steps=1300
+  [NECRO_WIN] ep=179 env=117 env_ep=1 seed=245 score=199.0 steps=5072 f8_steps=1119
+  [NECRO_WIN] ep=181 env=51 env_ep=1 seed=179 score=212.0 steps=7053 f8_steps=898
+  [NECRO_WIN] ep=182 env=42 env_ep=2 seed=298 score=209.0 steps=4360 f8_steps=902
+  [NECRO_WIN] ep=185 env=33 env_ep=1 seed=161 score=210.0 steps=5709 f8_steps=1249
+  [NECRO_WIN] ep=186 env=96 env_ep=1 seed=224 score=203.0 steps=4998 f8_steps=1333
+  [NECRO_WIN] ep=187 env=125 env_ep=1 seed=253 score=202.0 steps=3650 f8_steps=877
+  [12.4s] steps=1024000 finished=188/1024 (82764 SPS)
+  [NECRO_WIN] ep=189 env=76 env_ep=1 seed=204 score=203.0 steps=5636 f8_steps=1026
+  [NECRO_WIN] ep=191 env=121 env_ep=1 seed=249 score=213.0 steps=4204 f8_steps=1213
+  [NECRO_WIN] ep=193 env=49 env_ep=1 seed=177 score=205.0 steps=4285 f8_steps=1095
+  [NECRO_WIN] ep=194 env=32 env_ep=0 seed=32 score=211.0 steps=8267 f8_steps=1014
+  [NECRO_WIN] ep=195 env=19 env_ep=1 seed=147 score=220.0 steps=6426 f8_steps=940
+  [NECRO_WIN] ep=196 env=7 env_ep=1 seed=135 score=202.0 steps=4069 f8_steps=1036
+  [NECRO_WIN] ep=199 env=118 env_ep=1 seed=246 score=201.0 steps=4569 f8_steps=1012
+  [NECRO_WIN] ep=201 env=62 env_ep=1 seed=190 score=205.0 steps=4033 f8_steps=745
+  [NECRO_WIN] ep=202 env=38 env_ep=1 seed=166 score=206.0 steps=3880 f8_steps=852
+  [NECRO_WIN] ep=203 env=116 env_ep=1 seed=244 score=210.0 steps=4503 f8_steps=1036
+  [NECRO_WIN] ep=204 env=88 env_ep=1 seed=216 score=206.0 steps=4299 f8_steps=1026
+  [NECRO_WIN] ep=207 env=28 env_ep=2 seed=284 score=211.0 steps=4338 f8_steps=1206
+  [NECRO_WIN] ep=208 env=105 env_ep=1 seed=233 score=211.0 steps=4676 f8_steps=1106
+  [NECRO_WIN] ep=209 env=12 env_ep=2 seed=268 score=202.0 steps=4161 f8_steps=1040
+  [NECRO_WIN] ep=210 env=126 env_ep=2 seed=382 score=204.0 steps=4257 f8_steps=1050
+  [NECRO_WIN] ep=211 env=98 env_ep=2 seed=354 score=218.0 steps=4530 f8_steps=1144
+  [13.9s] steps=1152000 finished=211/1024 (82878 SPS)
+  [NECRO_WIN] ep=212 env=0 env_ep=1 seed=128 score=212.0 steps=5219 f8_steps=1159
+  [NECRO_WIN] ep=214 env=69 env_ep=2 seed=325 score=205.0 steps=4314 f8_steps=1127
+  [NECRO_WIN] ep=215 env=113 env_ep=2 seed=369 score=207.0 steps=5320 f8_steps=1263
+  [NECRO_WIN] ep=217 env=10 env_ep=1 seed=138 score=214.0 steps=6321 f8_steps=909
+  [NECRO_WIN] ep=218 env=5 env_ep=1 seed=133 score=202.0 steps=5228 f8_steps=1102
+  [NECRO_WIN] ep=219 env=89 env_ep=1 seed=217 score=199.0 steps=4440 f8_steps=1277
+  [NECRO_WIN] ep=220 env=127 env_ep=1 seed=255 score=211.0 steps=4693 f8_steps=1066
+  [NECRO_WIN] ep=221 env=123 env_ep=1 seed=251 score=204.0 steps=4052 f8_steps=973
+  [NECRO_WIN] ep=222 env=94 env_ep=1 seed=222 score=203.0 steps=4435 f8_steps=1134
+  [NECRO_WIN] ep=225 env=67 env_ep=1 seed=195 score=214.0 steps=4720 f8_steps=1113
+  [NECRO_WIN] ep=226 env=92 env_ep=1 seed=220 score=202.0 steps=4985 f8_steps=1042
+  [NECRO_WIN] ep=227 env=54 env_ep=1 seed=182 score=211.0 steps=4767 f8_steps=860
+  [NECRO_WIN] ep=228 env=25 env_ep=1 seed=153 score=214.0 steps=4756 f8_steps=1084
+  [NECRO_WIN] ep=230 env=84 env_ep=2 seed=340 score=219.0 steps=4763 f8_steps=843
+  [NECRO_WIN] ep=232 env=14 env_ep=1 seed=142 score=215.0 steps=6733 f8_steps=1161
+  [NECRO_WIN] ep=233 env=52 env_ep=1 seed=180 score=209.0 steps=4540 f8_steps=998
+  [NECRO_WIN] ep=235 env=85 env_ep=2 seed=341 score=215.0 steps=4624 f8_steps=799
+  [NECRO_WIN] ep=238 env=70 env_ep=1 seed=198 score=211.0 steps=5239 f8_steps=1316
+  [NECRO_WIN] ep=244 env=111 env_ep=1 seed=239 score=217.0 steps=4418 f8_steps=987
+  [NECRO_WIN] ep=247 env=60 env_ep=1 seed=188 score=207.0 steps=4492 f8_steps=1214
+  [NECRO_WIN] ep=248 env=82 env_ep=1 seed=210 score=205.0 steps=5349 f8_steps=1264
+  [NECRO_WIN] ep=250 env=58 env_ep=1 seed=186 score=209.0 steps=4934 f8_steps=990
+  [NECRO_WIN] ep=252 env=47 env_ep=1 seed=175 score=213.0 steps=4738 f8_steps=1232
+  [NECRO_WIN] ep=253 env=13 env_ep=1 seed=141 score=210.0 steps=4841 f8_steps=941
+  [NECRO_WIN] ep=254 env=50 env_ep=1 seed=178 score=201.0 steps=4684 f8_steps=1170
+  [NECRO_WIN] ep=256 env=1 env_ep=1 seed=129 score=217.0 steps=4844 f8_steps=1146
+  [NECRO_WIN] ep=257 env=29 env_ep=2 seed=285 score=211.0 steps=4911 f8_steps=1022
+  [NECRO_WIN] ep=258 env=43 env_ep=1 seed=171 score=218.0 steps=4469 f8_steps=1254
+  [15.9s] steps=1280000 finished=258/1024 (80592 SPS)
+  [NECRO_WIN] ep=259 env=4 env_ep=1 seed=132 score=206.0 steps=5615 f8_steps=1379
+  [NECRO_WIN] ep=260 env=2 env_ep=1 seed=130 score=211.0 steps=4817 f8_steps=1117
+  [NECRO_WIN] ep=261 env=101 env_ep=1 seed=229 score=214.0 steps=5640 f8_steps=903
+  [NECRO_WIN] ep=262 env=21 env_ep=1 seed=149 score=203.0 steps=5189 f8_steps=1154
+  [NECRO_WIN] ep=264 env=24 env_ep=1 seed=152 score=209.0 steps=4325 f8_steps=853
+  [NECRO_WIN] ep=266 env=97 env_ep=3 seed=481 score=214.0 steps=5853 f8_steps=965
+  [NECRO_WIN] ep=271 env=57 env_ep=1 seed=185 score=213.0 steps=4674 f8_steps=1069
+  [NECRO_WIN] ep=273 env=15 env_ep=1 seed=143 score=211.0 steps=5294 f8_steps=1317
+  [NECRO_WIN] ep=274 env=44 env_ep=1 seed=172 score=214.0 steps=5458 f8_steps=1015
+  [NECRO_WIN] ep=275 env=95 env_ep=2 seed=351 score=214.0 steps=4139 f8_steps=880
+  [NECRO_WIN] ep=276 env=45 env_ep=2 seed=301 score=211.0 steps=4491 f8_steps=1000
+  [NECRO_WIN] ep=277 env=86 env_ep=1 seed=214 score=216.0 steps=5367 f8_steps=887
+  [NECRO_WIN] ep=279 env=108 env_ep=1 seed=236 score=216.0 steps=5573 f8_steps=1155
+  [NECRO_WIN] ep=281 env=63 env_ep=1 seed=191 score=201.0 steps=5769 f8_steps=1017
+  [NECRO_WIN] ep=283 env=35 env_ep=1 seed=163 score=207.0 steps=6937 f8_steps=1008
+  [NECRO_WIN] ep=285 env=110 env_ep=1 seed=238 score=211.0 steps=4990 f8_steps=962
+  [17.5s] steps=1408000 finished=287/1024 (80282 SPS)
+  [NECRO_WIN] ep=288 env=75 env_ep=1 seed=203 score=207.0 steps=6512 f8_steps=1100
+  [NECRO_WIN] ep=291 env=74 env_ep=2 seed=330 score=213.0 steps=4072 f8_steps=1035
+  [NECRO_WIN] ep=292 env=90 env_ep=1 seed=218 score=214.0 steps=6719 f8_steps=1174
+  [NECRO_WIN] ep=293 env=102 env_ep=1 seed=230 score=206.0 steps=6376 f8_steps=1267
+  [NECRO_WIN] ep=294 env=80 env_ep=2 seed=336 score=208.0 steps=4473 f8_steps=1236
+  [NECRO_WIN] ep=295 env=107 env_ep=2 seed=363 score=212.0 steps=4908 f8_steps=1486
+  [NECRO_WIN] ep=297 env=124 env_ep=1 seed=252 score=210.0 steps=6155 f8_steps=1092
+  [NECRO_WIN] ep=299 env=3 env_ep=1 seed=131 score=200.0 steps=4591 f8_steps=1118
+  [NECRO_WIN] ep=302 env=37 env_ep=1 seed=165 score=218.0 steps=6176 f8_steps=820
+  [NECRO_WIN] ep=307 env=40 env_ep=1 seed=168 score=211.0 steps=4604 f8_steps=94
+  [NECRO_WIN] ep=308 env=56 env_ep=1 seed=184 score=216.0 steps=9056 f8_steps=1029
+  [NECRO_WIN] ep=310 env=6 env_ep=3 seed=390 score=211.0 steps=5394 f8_steps=953
+  [NECRO_WIN] ep=311 env=93 env_ep=2 seed=349 score=210.0 steps=4201 f8_steps=1217
+  [NECRO_WIN] ep=313 env=26 env_ep=2 seed=282 score=216.0 steps=4874 f8_steps=859
+  [NECRO_WIN] ep=315 env=68 env_ep=3 seed=452 score=214.0 steps=4895 f8_steps=1004
+  [NECRO_WIN] ep=316 env=122 env_ep=1 seed=250 score=213.0 steps=4611 f8_steps=1107
+  [19.1s] steps=1536000 finished=317/1024 (80218 SPS)
+  [NECRO_WIN] ep=319 env=125 env_ep=2 seed=381 score=207.0 steps=4041 f8_steps=1126
+  [NECRO_WIN] ep=320 env=23 env_ep=2 seed=279 score=219.0 steps=6051 f8_steps=954
+  [NECRO_WIN] ep=321 env=48 env_ep=2 seed=304 score=210.0 steps=4487 f8_steps=983
+  [NECRO_WIN] ep=322 env=20 env_ep=2 seed=276 score=216.0 steps=5374 f8_steps=1135
+  [NECRO_WIN] ep=323 env=96 env_ep=2 seed=352 score=211.0 steps=4255 f8_steps=1082
+  [NECRO_WIN] ep=324 env=91 env_ep=3 seed=475 score=213.0 steps=5089 f8_steps=87
+  [NECRO_WIN] ep=326 env=34 env_ep=2 seed=290 score=214.0 steps=4471 f8_steps=735
+  [NECRO_WIN] ep=327 env=18 env_ep=1 seed=146 score=222.0 steps=6279 f8_steps=953
+  [NECRO_WIN] ep=335 env=62 env_ep=2 seed=318 score=199.0 steps=3963 f8_steps=1201
+  [NECRO_WIN] ep=339 env=30 env_ep=2 seed=286 score=208.0 steps=4267 f8_steps=1005
+  [NECRO_WIN] ep=340 env=121 env_ep=2 seed=377 score=213.0 steps=4495 f8_steps=910
+  [NECRO_WIN] ep=342 env=17 env_ep=2 seed=273 score=208.0 steps=4971 f8_steps=1523
+  [NECRO_WIN] ep=343 env=22 env_ep=2 seed=278 score=214.0 steps=4263 f8_steps=970
+  [NECRO_WIN] ep=345 env=59 env_ep=4 seed=571 score=205.0 steps=5409 f8_steps=895
+  [20.8s] steps=1664000 finished=345/1024 (80021 SPS)
+  [NECRO_WIN] ep=355 env=66 env_ep=1 seed=194 score=218.0 steps=8750 f8_steps=950
+  [NECRO_WIN] ep=359 env=14 env_ep=2 seed=270 score=218.0 steps=4053 f8_steps=713
+  [NECRO_WIN] ep=360 env=51 env_ep=2 seed=307 score=218.0 steps=5901 f8_steps=1184
+  [NECRO_WIN] ep=362 env=10 env_ep=2 seed=266 score=207.0 steps=4555 f8_steps=1006
+  [NECRO_WIN] ep=363 env=61 env_ep=3 seed=445 score=210.0 steps=4326 f8_steps=820
+  [NECRO_WIN] ep=366 env=71 env_ep=3 seed=455 score=211.0 steps=4141 f8_steps=1036
+  [NECRO_WIN] ep=369 env=0 env_ep=2 seed=256 score=211.0 steps=4896 f8_steps=959
+  [22.4s] steps=1792000 finished=370/1024 (80123 SPS)
+  [NECRO_WIN] ep=371 env=76 env_ep=3 seed=460 score=208.0 steps=5265 f8_steps=1472
+  [NECRO_WIN] ep=372 env=77 env_ep=4 seed=589 score=207.0 steps=4729 f8_steps=1247
+  [NECRO_WIN] ep=373 env=36 env_ep=2 seed=292 score=208.0 steps=3751 f8_steps=939
+  [NECRO_WIN] ep=374 env=106 env_ep=2 seed=362 score=220.0 steps=4505 f8_steps=951
+  [NECRO_WIN] ep=375 env=27 env_ep=3 seed=411 score=203.0 steps=4527 f8_steps=1042
+  [NECRO_WIN] ep=376 env=69 env_ep=3 seed=453 score=206.0 steps=5102 f8_steps=1312
+  [NECRO_WIN] ep=378 env=115 env_ep=2 seed=371 score=216.0 steps=4749 f8_steps=925
+  [NECRO_WIN] ep=379 env=38 env_ep=2 seed=294 score=214.0 steps=5790 f8_steps=1009
+  [NECRO_WIN] ep=381 env=42 env_ep=3 seed=426 score=207.0 steps=6634 f8_steps=891
+  [NECRO_WIN] ep=382 env=94 env_ep=2 seed=350 score=213.0 steps=5042 f8_steps=995
+  [NECRO_WIN] ep=383 env=123 env_ep=2 seed=379 score=210.0 steps=5095 f8_steps=1171
+  [NECRO_WIN] ep=384 env=104 env_ep=3 seed=488 score=214.0 steps=6266 f8_steps=1172
+  [NECRO_WIN] ep=385 env=72 env_ep=3 seed=456 score=210.0 steps=5404 f8_steps=1058
+  [NECRO_WIN] ep=386 env=85 env_ep=3 seed=469 score=205.0 steps=4872 f8_steps=1192
+  [NECRO_WIN] ep=387 env=54 env_ep=2 seed=310 score=210.0 steps=5049 f8_steps=918
+  [NECRO_WIN] ep=390 env=7 env_ep=3 seed=391 score=217.0 steps=5011 f8_steps=992
+  [NECRO_WIN] ep=391 env=79 env_ep=2 seed=335 score=214.0 steps=4806 f8_steps=1054
+  [NECRO_WIN] ep=393 env=117 env_ep=3 seed=501 score=220.0 steps=4932 f8_steps=961
+  [NECRO_WIN] ep=395 env=43 env_ep=2 seed=299 score=199.0 steps=4698 f8_steps=1328
+  [NECRO_WIN] ep=399 env=88 env_ep=2 seed=344 score=208.0 steps=6073 f8_steps=920
+  [NECRO_WIN] ep=401 env=1 env_ep=2 seed=257 score=199.0 steps=4891 f8_steps=1113
+  [NECRO_WIN] ep=402 env=82 env_ep=2 seed=338 score=203.0 steps=5036 f8_steps=1106
+  [NECRO_WIN] ep=407 env=81 env_ep=2 seed=337 score=214.0 steps=4780 f8_steps=1133
+  [24.2s] steps=1920000 finished=407/1024 (79457 SPS)
+  [NECRO_WIN] ep=410 env=47 env_ep=2 seed=303 score=210.0 steps=5153 f8_steps=1285
+  [NECRO_WIN] ep=411 env=4 env_ep=2 seed=260 score=218.0 steps=5033 f8_steps=1044
+  [NECRO_WIN] ep=412 env=109 env_ep=2 seed=365 score=212.0 steps=4446 f8_steps=1226
+  [NECRO_WIN] ep=415 env=57 env_ep=2 seed=313 score=207.0 steps=4928 f8_steps=1098
+  [NECRO_WIN] ep=416 env=101 env_ep=2 seed=357 score=211.0 steps=5268 f8_steps=1004
+  [NECRO_WIN] ep=417 env=108 env_ep=2 seed=364 score=214.0 steps=4743 f8_steps=1166
+  [NECRO_WIN] ep=422 env=65 env_ep=4 seed=577 score=211.0 steps=4161 f8_steps=1355
+  [NECRO_WIN] ep=424 env=84 env_ep=3 seed=468 score=217.0 steps=6122 f8_steps=1106
+  [NECRO_WIN] ep=426 env=126 env_ep=4 seed=638 score=210.0 steps=4972 f8_steps=1090
+  [NECRO_WIN] ep=427 env=63 env_ep=2 seed=319 score=211.0 steps=5017 f8_steps=1035
+  [NECRO_WIN] ep=429 env=90 env_ep=2 seed=346 score=214.0 steps=4739 f8_steps=1032
+  [NECRO_WIN] ep=430 env=96 env_ep=3 seed=480 score=214.0 steps=3693 f8_steps=1036
+  [NECRO_WIN] ep=431 env=105 env_ep=3 seed=489 score=208.0 steps=5526 f8_steps=1060
+  [25.8s] steps=2048000 finished=433/1024 (79528 SPS)
+  [NECRO_WIN] ep=435 env=8 env_ep=4 seed=520 score=214.0 steps=5034 f8_steps=949
+  [NECRO_WIN] ep=437 env=98 env_ep=3 seed=482 score=206.0 steps=7176 f8_steps=1249
+  [NECRO_WIN] ep=439 env=75 env_ep=2 seed=331 score=216.0 steps=5185 f8_steps=1128
+  [NECRO_WIN] ep=442 env=26 env_ep=3 seed=410 score=215.0 steps=4437 f8_steps=1059
+  [NECRO_WIN] ep=444 env=95 env_ep=3 seed=479 score=217.0 steps=5888 f8_steps=1204
+  [NECRO_WIN] ep=445 env=25 env_ep=2 seed=281 score=204.0 steps=6949 f8_steps=1150
+  [NECRO_WIN] ep=447 env=45 env_ep=3 seed=429 score=210.0 steps=5961 f8_steps=1357
+  [NECRO_WIN] ep=450 env=103 env_ep=2 seed=359 score=208.0 steps=5536 f8_steps=1029
+  [NECRO_WIN] ep=451 env=33 env_ep=3 seed=417 score=216.0 steps=4039 f8_steps=955
+  [NECRO_WIN] ep=452 env=30 env_ep=3 seed=414 score=216.0 steps=3854 f8_steps=973
+  [NECRO_WIN] ep=453 env=31 env_ep=4 seed=543 score=208.0 steps=5243 f8_steps=1103
+  [NECRO_WIN] ep=454 env=21 env_ep=3 seed=405 score=205.0 steps=4304 f8_steps=967
+  [NECRO_WIN] ep=456 env=107 env_ep=3 seed=491 score=215.0 steps=5386 f8_steps=884
+  [NECRO_WIN] ep=459 env=48 env_ep=3 seed=432 score=214.0 steps=4651 f8_steps=917
+  [NECRO_WIN] ep=460 env=5 env_ep=3 seed=389 score=210.0 steps=6138 f8_steps=966
+  [NECRO_WIN] ep=461 env=73 env_ep=2 seed=329 score=202.0 steps=4320 f8_steps=937
+  [27.5s] steps=2176000 finished=465/1024 (79231 SPS)
+  [NECRO_WIN] ep=467 env=3 env_ep=2 seed=259 score=214.0 steps=5754 f8_steps=1326
+  [NECRO_WIN] ep=468 env=125 env_ep=3 seed=509 score=219.0 steps=5076 f8_steps=1055
+  [NECRO_WIN] ep=469 env=34 env_ep=4 seed=546 score=206.0 steps=4502 f8_steps=884
+  [NECRO_WIN] ep=470 env=86 env_ep=3 seed=470 score=214.0 steps=4794 f8_steps=933
+  [NECRO_WIN] ep=477 env=113 env_ep=4 seed=625 score=211.0 steps=3962 f8_steps=1068
+  [NECRO_WIN] ep=480 env=120 env_ep=4 seed=632 score=200.0 steps=4843 f8_steps=1601
+  [NECRO_WIN] ep=481 env=17 env_ep=3 seed=401 score=203.0 steps=4731 f8_steps=854
+  [NECRO_WIN] ep=482 env=59 env_ep=5 seed=699 score=203.0 steps=4546 f8_steps=1079
+  [NECRO_WIN] ep=484 env=18 env_ep=2 seed=274 score=203.0 steps=5326 f8_steps=1205
+  [NECRO_WIN] ep=491 env=49 env_ep=4 seed=561 score=221.0 steps=4423 f8_steps=968
+  [NECRO_WIN] ep=492 env=6 env_ep=4 seed=518 score=211.0 steps=6157 f8_steps=1424
+  [NECRO_WIN] ep=496 env=58 env_ep=3 seed=442 score=218.0 steps=4835 f8_steps=1066
+  [NECRO_WIN] ep=497 env=19 env_ep=5 seed=659 score=215.0 steps=4883 f8_steps=1118
+  [NECRO_WIN] ep=498 env=53 env_ep=3 seed=437 score=209.0 steps=4649 f8_steps=852
+  [29.2s] steps=2304000 finished=499/1024 (78966 SPS)
+  [NECRO_WIN] ep=503 env=23 env_ep=4 seed=535 score=211.0 steps=4741 f8_steps=1015
+  [NECRO_WIN] ep=504 env=123 env_ep=3 seed=507 score=206.0 steps=3766 f8_steps=978
+  [NECRO_WIN] ep=509 env=14 env_ep=3 seed=398 score=214.0 steps=4757 f8_steps=1207
+  [NECRO_WIN] ep=510 env=67 env_ep=3 seed=451 score=202.0 steps=4853 f8_steps=1174
+  [NECRO_WIN] ep=512 env=85 env_ep=4 seed=597 score=206.0 steps=4104 f8_steps=1113
+  [NECRO_WIN] ep=518 env=88 env_ep=3 seed=472 score=207.0 steps=3839 f8_steps=856
+  [NECRO_WIN] ep=521 env=7 env_ep=4 seed=519 score=215.0 steps=4196 f8_steps=815
+  [NECRO_WIN] ep=522 env=46 env_ep=4 seed=558 score=202.0 steps=4789 f8_steps=1012
+  [NECRO_WIN] ep=524 env=79 env_ep=3 seed=463 score=207.0 steps=4198 f8_steps=1046
+  [NECRO_WIN] ep=527 env=22 env_ep=3 seed=406 score=219.0 steps=6186 f8_steps=1001
+  [NECRO_WIN] ep=528 env=93 env_ep=4 seed=605 score=219.0 steps=6104 f8_steps=1214
+  [NECRO_WIN] ep=529 env=28 env_ep=5 seed=668 score=203.0 steps=4291 f8_steps=1135
+  [30.9s] steps=2432000 finished=529/1024 (78766 SPS)
+  [NECRO_WIN] ep=530 env=43 env_ep=3 seed=427 score=219.0 steps=4331 f8_steps=919
+  [NECRO_WIN] ep=531 env=9 env_ep=4 seed=521 score=201.0 steps=5275 f8_steps=1136
+  [NECRO_WIN] ep=532 env=39 env_ep=3 seed=423 score=217.0 steps=5552 f8_steps=900
+  [NECRO_WIN] ep=533 env=40 env_ep=2 seed=296 score=213.0 steps=7612 f8_steps=1036
+  [NECRO_WIN] ep=534 env=118 env_ep=5 seed=758 score=215.0 steps=4626 f8_steps=1034
+  [NECRO_WIN] ep=535 env=66 env_ep=2 seed=322 score=205.0 steps=5637 f8_steps=1203
+  [NECRO_WIN] ep=536 env=54 env_ep=3 seed=438 score=213.0 steps=4699 f8_steps=852
+  [NECRO_WIN] ep=537 env=104 env_ep=4 seed=616 score=213.0 steps=4804 f8_steps=1168
+  [NECRO_WIN] ep=539 env=116 env_ep=4 seed=628 score=214.0 steps=4525 f8_steps=1103
+  [NECRO_WIN] ep=540 env=115 env_ep=3 seed=499 score=210.0 steps=5042 f8_steps=1177
+  [NECRO_WIN] ep=541 env=50 env_ep=3 seed=434 score=214.0 steps=4405 f8_steps=1120
+  [NECRO_WIN] ep=542 env=69 env_ep=4 seed=581 score=211.0 steps=5320 f8_steps=1128
+  [NECRO_WIN] ep=545 env=89 env_ep=4 seed=601 score=214.0 steps=5731 f8_steps=890
+  [NECRO_WIN] ep=546 env=11 env_ep=4 seed=523 score=202.0 steps=6494 f8_steps=1469
+  [NECRO_WIN] ep=548 env=82 env_ep=3 seed=466 score=214.0 steps=4795 f8_steps=1153
+  [NECRO_WIN] ep=549 env=37 env_ep=4 seed=549 score=210.0 steps=4133 f8_steps=861
+  [NECRO_WIN] ep=552 env=4 env_ep=3 seed=388 score=215.0 steps=4717 f8_steps=1131
+  [NECRO_WIN] ep=553 env=24 env_ep=4 seed=536 score=219.0 steps=4872 f8_steps=978
+  [NECRO_WIN] ep=555 env=57 env_ep=3 seed=441 score=219.0 steps=4548 f8_steps=896
+  [NECRO_WIN] ep=560 env=15 env_ep=4 seed=527 score=217.0 steps=4517 f8_steps=868
+  [32.6s] steps=2560000 finished=560/1024 (78575 SPS)
+  [NECRO_WIN] ep=566 env=126 env_ep=5 seed=766 score=206.0 steps=4686 f8_steps=1304
+  [NECRO_WIN] ep=567 env=45 env_ep=4 seed=557 score=206.0 steps=3966 f8_steps=1005
+  [NECRO_WIN] ep=568 env=35 env_ep=4 seed=547 score=206.0 steps=5952 f8_steps=939
+  [NECRO_WIN] ep=572 env=109 env_ep=3 seed=493 score=218.0 steps=5416 f8_steps=764
+  [NECRO_WIN] ep=573 env=8 env_ep=5 seed=648 score=205.0 steps=4479 f8_steps=1273
+  [NECRO_WIN] ep=574 env=5 env_ep=4 seed=517 score=206.0 steps=3903 f8_steps=1090
+  [NECRO_WIN] ep=576 env=1 env_ep=3 seed=385 score=206.0 steps=5820 f8_steps=970
+  [NECRO_WIN] ep=577 env=25 env_ep=3 seed=409 score=208.0 steps=4260 f8_steps=86
+  [NECRO_WIN] ep=578 env=63 env_ep=3 seed=447 score=218.0 steps=4997 f8_steps=744
+  [NECRO_WIN] ep=579 env=31 env_ep=5 seed=671 score=206.0 steps=4175 f8_steps=866
+  [NECRO_WIN] ep=580 env=98 env_ep=4 seed=610 score=204.0 steps=4574 f8_steps=1144
+  [NECRO_WIN] ep=583 env=111 env_ep=3 seed=495 score=217.0 steps=4380 f8_steps=840
+  [NECRO_WIN] ep=584 env=16 env_ep=6 seed=784 score=207.0 steps=4450 f8_steps=1014
+  [NECRO_WIN] ep=586 env=105 env_ep=4 seed=617 score=208.0 steps=5028 f8_steps=908
+  [34.1s] steps=2688000 finished=586/1024 (78796 SPS)
+  [NECRO_WIN] ep=589 env=124 env_ep=3 seed=508 score=198.0 steps=5549 f8_steps=1082
+  [NECRO_WIN] ep=590 env=64 env_ep=4 seed=576 score=201.0 steps=5163 f8_steps=947
+  [NECRO_WIN] ep=591 env=80 env_ep=4 seed=592 score=204.0 steps=5079 f8_steps=1031
+  [NECRO_WIN] ep=596 env=3 env_ep=3 seed=387 score=210.0 steps=4304 f8_steps=1109
+  [NECRO_WIN] ep=598 env=86 env_ep=4 seed=598 score=217.0 steps=4331 f8_steps=966
+  [NECRO_WIN] ep=601 env=26 env_ep=5 seed=666 score=202.0 steps=4054 f8_steps=1225
+  [NECRO_WIN] ep=602 env=120 env_ep=5 seed=760 score=215.0 steps=4059 f8_steps=972
+  [NECRO_WIN] ep=603 env=20 env_ep=4 seed=532 score=209.0 steps=5247 f8_steps=1094
+  [NECRO_WIN] ep=604 env=71 env_ep=5 seed=711 score=203.0 steps=4132 f8_steps=886
+  [NECRO_WIN] ep=606 env=125 env_ep=4 seed=637 score=209.0 steps=4516 f8_steps=1099
+  [NECRO_WIN] ep=607 env=38 env_ep=4 seed=550 score=217.0 steps=4574 f8_steps=972
+  [NECRO_WIN] ep=609 env=84 env_ep=6 seed=852 score=216.0 steps=5037 f8_steps=999
+  [NECRO_WIN] ep=612 env=51 env_ep=4 seed=563 score=212.0 steps=5034 f8_steps=933
+  [NECRO_WIN] ep=614 env=113 env_ep=5 seed=753 score=207.0 steps=4509 f8_steps=948
+  [NECRO_WIN] ep=615 env=19 env_ep=6 seed=787 score=210.0 steps=4054 f8_steps=1042
+  [35.8s] steps=2816000 finished=615/1024 (78661 SPS)
+  [NECRO_WIN] ep=616 env=44 env_ep=3 seed=428 score=208.0 steps=6836 f8_steps=1120
+  [NECRO_WIN] ep=617 env=65 env_ep=7 seed=961 score=209.0 steps=4476 f8_steps=1035
+  [NECRO_WIN] ep=618 env=73 env_ep=3 seed=457 score=208.0 steps=5439 f8_steps=894
+  [NECRO_WIN] ep=623 env=27 env_ep=5 seed=667 score=211.0 steps=4889 f8_steps=1069
+  [NECRO_WIN] ep=624 env=97 env_ep=6 seed=865 score=216.0 steps=4339 f8_steps=1106
+  [NECRO_WIN] ep=626 env=48 env_ep=4 seed=560 score=219.0 steps=5672 f8_steps=1036
+  [NECRO_WIN] ep=628 env=121 env_ep=5 seed=761 score=207.0 steps=4572 f8_steps=1047
+  [NECRO_WIN] ep=629 env=52 env_ep=4 seed=564 score=211.0 steps=4571 f8_steps=893
+  [NECRO_WIN] ep=630 env=72 env_ep=5 seed=712 score=202.0 steps=4942 f8_steps=1211
+  [NECRO_WIN] ep=631 env=6 env_ep=5 seed=646 score=212.0 steps=4644 f8_steps=827
+  [NECRO_WIN] ep=635 env=127 env_ep=3 seed=511 score=211.0 steps=6174 f8_steps=1162
+  [NECRO_WIN] ep=638 env=107 env_ep=4 seed=619 score=214.0 steps=6100 f8_steps=977
+  [NECRO_WIN] ep=639 env=42 env_ep=4 seed=554 score=219.0 steps=8312 f8_steps=840
+  [NECRO_WIN] ep=641 env=28 env_ep=6 seed=796 score=214.0 steps=3789 f8_steps=944
+  [NECRO_WIN] ep=643 env=56 env_ep=3 seed=440 score=202.0 steps=6272 f8_steps=1013
+  [NECRO_WIN] ep=646 env=88 env_ep=4 seed=600 score=211.0 steps=4324 f8_steps=975
+  [37.5s] steps=2944000 finished=648/1024 (78449 SPS)
+  [NECRO_WIN] ep=649 env=96 env_ep=5 seed=736 score=203.0 steps=4386 f8_steps=765
+  [NECRO_WIN] ep=650 env=53 env_ep=4 seed=565 score=200.0 steps=5092 f8_steps=1399
+  [NECRO_WIN] ep=652 env=66 env_ep=3 seed=450 score=218.0 steps=3984 f8_steps=789
+  [NECRO_WIN] ep=653 env=85 env_ep=5 seed=725 score=202.0 steps=4566 f8_steps=873
+  [NECRO_WIN] ep=656 env=67 env_ep=4 seed=579 score=204.0 steps=4826 f8_steps=940
+  [NECRO_WIN] ep=657 env=119 env_ep=6 seed=887 score=210.0 steps=5552 f8_steps=1314
+  [NECRO_WIN] ep=658 env=77 env_ep=6 seed=845 score=214.0 steps=4655 f8_steps=1020
+  [NECRO_WIN] ep=660 env=17 env_ep=5 seed=657 score=202.0 steps=5525 f8_steps=1093
+  [NECRO_WIN] ep=662 env=43 env_ep=4 seed=555 score=210.0 steps=4446 f8_steps=1341
+  [NECRO_WIN] ep=663 env=104 env_ep=5 seed=744 score=202.0 steps=4299 f8_steps=901
+  [NECRO_WIN] ep=665 env=14 env_ep=4 seed=526 score=215.0 steps=5227 f8_steps=1048
+  [NECRO_WIN] ep=667 env=57 env_ep=4 seed=569 score=210.0 steps=3838 f8_steps=1030
+  [NECRO_WIN] ep=668 env=91 env_ep=6 seed=859 score=218.0 steps=5500 f8_steps=748
+  [NECRO_WIN] ep=671 env=62 env_ep=5 seed=702 score=206.0 steps=4913 f8_steps=1127
+  [NECRO_WIN] ep=673 env=79 env_ep=4 seed=591 score=206.0 steps=5167 f8_steps=960
+  [NECRO_WIN] ep=674 env=4 env_ep=4 seed=516 score=203.0 steps=4151 f8_steps=1074
+  [NECRO_WIN] ep=676 env=112 env_ep=6 seed=880 score=209.0 steps=5468 f8_steps=997
+  [39.2s] steps=3072000 finished=678/1024 (78440 SPS)
+  [NECRO_WIN] ep=680 env=39 env_ep=4 seed=551 score=214.0 steps=5061 f8_steps=1080
+  [NECRO_WIN] ep=681 env=106 env_ep=4 seed=618 score=206.0 steps=6576 f8_steps=982
+  [NECRO_WIN] ep=682 env=34 env_ep=5 seed=674 score=206.0 steps=7223 f8_steps=1476
+  [NECRO_WIN] ep=683 env=47 env_ep=6 seed=815 score=218.0 steps=4423 f8_steps=987
+  [NECRO_WIN] ep=684 env=109 env_ep=4 seed=621 score=214.0 steps=3818 f8_steps=1018
+  [NECRO_WIN] ep=695 env=24 env_ep=5 seed=664 score=206.0 steps=5048 f8_steps=1176
+  [NECRO_WIN] ep=699 env=37 env_ep=5 seed=677 score=212.0 steps=5278 f8_steps=1112
+  [NECRO_WIN] ep=701 env=35 env_ep=5 seed=675 score=208.0 steps=4491 f8_steps=1125
+  [40.7s] steps=3200000 finished=702/1024 (78595 SPS)
+  [NECRO_WIN] ep=703 env=69 env_ep=5 seed=709 score=212.0 steps=5667 f8_steps=1122
+  [NECRO_WIN] ep=705 env=40 env_ep=4 seed=552 score=219.0 steps=4527 f8_steps=1081
+  [NECRO_WIN] ep=707 env=58 env_ep=5 seed=698 score=216.0 steps=5029 f8_steps=1061
+  [NECRO_WIN] ep=708 env=25 env_ep=4 seed=537 score=201.0 steps=4643 f8_steps=1213
+  [NECRO_WIN] ep=710 env=82 env_ep=4 seed=594 score=211.0 steps=5718 f8_steps=1060
+  [NECRO_WIN] ep=712 env=118 env_ep=6 seed=886 score=216.0 steps=6281 f8_steps=929
+  [NECRO_WIN] ep=714 env=103 env_ep=5 seed=743 score=203.0 steps=5440 f8_steps=1347
+  [NECRO_WIN] ep=716 env=31 env_ep=6 seed=799 score=211.0 steps=4832 f8_steps=916
+  [NECRO_WIN] ep=717 env=124 env_ep=4 seed=636 score=202.0 steps=4505 f8_steps=1037
+  [NECRO_WIN] ep=718 env=20 env_ep=5 seed=660 score=205.0 steps=4069 f8_steps=921
+  [NECRO_WIN] ep=720 env=33 env_ep=6 seed=801 score=220.0 steps=4667 f8_steps=844
+  [NECRO_WIN] ep=722 env=123 env_ep=5 seed=763 score=217.0 steps=4326 f8_steps=1000
+  [NECRO_WIN] ep=723 env=12 env_ep=6 seed=780 score=216.0 steps=5655 f8_steps=856
+  [NECRO_WIN] ep=729 env=1 env_ep=4 seed=513 score=215.0 steps=5135 f8_steps=1022
+  [NECRO_WIN] ep=731 env=15 env_ep=6 seed=783 score=199.0 steps=4611 f8_steps=1019
+  [NECRO_WIN] ep=734 env=26 env_ep=6 seed=794 score=204.0 steps=4464 f8_steps=1027
+  [NECRO_WIN] ep=735 env=23 env_ep=6 seed=791 score=212.0 steps=5201 f8_steps=899
+  [42.4s] steps=3328000 finished=735/1024 (78495 SPS)
+  [NECRO_WIN] ep=736 env=120 env_ep=6 seed=888 score=219.0 steps=4518 f8_steps=913
+  [NECRO_WIN] ep=738 env=84 env_ep=7 seed=980 score=202.0 steps=4220 f8_steps=1166
+  [NECRO_WIN] ep=739 env=125 env_ep=5 seed=765 score=203.0 steps=4573 f8_steps=1106
+  [NECRO_WIN] ep=740 env=9 env_ep=6 seed=777 score=206.0 steps=5664 f8_steps=969
+  [NECRO_WIN] ep=742 env=63 env_ep=4 seed=575 score=215.0 steps=5617 f8_steps=1093
+  [NECRO_WIN] ep=746 env=44 env_ep=4 seed=556 score=215.0 steps=4453 f8_steps=1029
+  [NECRO_WIN] ep=749 env=7 env_ep=7 seed=903 score=210.0 steps=4371 f8_steps=1063
+  [NECRO_WIN] ep=754 env=5 env_ep=5 seed=645 score=219.0 steps=6184 f8_steps=1008
+  [43.9s] steps=3456000 finished=757/1024 (78738 SPS)
+  [NECRO_WIN] ep=758 env=48 env_ep=5 seed=688 score=200.0 steps=4687 f8_steps=1059
+  [NECRO_WIN] ep=760 env=73 env_ep=4 seed=585 score=207.0 steps=4935 f8_steps=1309
+  [NECRO_WIN] ep=761 env=38 env_ep=5 seed=678 score=210.0 steps=5510 f8_steps=1053
+  [NECRO_WIN] ep=763 env=27 env_ep=6 seed=795 score=218.0 steps=4912 f8_steps=1068
+  [NECRO_WIN] ep=764 env=2 env_ep=6 seed=770 score=209.0 steps=3815 f8_steps=1111
+  [NECRO_WIN] ep=766 env=81 env_ep=5 seed=721 score=203.0 steps=6993 f8_steps=1073
+  [NECRO_WIN] ep=767 env=18 env_ep=3 seed=402 score=212.0 steps=9754 f8_steps=1083
+  [NECRO_WIN] ep=769 env=121 env_ep=6 seed=889 score=218.0 steps=5030 f8_steps=784
+  [NECRO_WIN] ep=771 env=97 env_ep=7 seed=993 score=210.0 steps=5140 f8_steps=777
+  [NECRO_WIN] ep=773 env=95 env_ep=5 seed=735 score=217.0 steps=5235 f8_steps=979
+  [NECRO_WIN] ep=774 env=85 env_ep=6 seed=853 score=214.0 steps=4483 f8_steps=977
+  [NECRO_WIN] ep=776 env=88 env_ep=5 seed=728 score=203.0 steps=4829 f8_steps=1316
+  [NECRO_WIN] ep=777 env=64 env_ep=5 seed=704 score=220.0 steps=6656 f8_steps=862
+  [NECRO_WIN] ep=779 env=77 env_ep=7 seed=973 score=208.0 steps=4529 f8_steps=812
+  [NECRO_WIN] ep=782 env=122 env_ep=7 seed=1018 score=215.0 steps=5263 f8_steps=933
+  [NECRO_WIN] ep=786 env=0 env_ep=5 seed=640 score=207.0 steps=4856 f8_steps=1267
+  [45.5s] steps=3584000 finished=786/1024 (78712 SPS)
+  [NECRO_WIN] ep=789 env=101 env_ep=6 seed=869 score=205.0 steps=5015 f8_steps=830
+  [NECRO_WIN] ep=790 env=79 env_ep=5 seed=719 score=200.0 steps=4324 f8_steps=1009
+  [NECRO_WIN] ep=791 env=94 env_ep=7 seed=990 score=209.0 steps=5065 f8_steps=1136
+  [NECRO_WIN] ep=792 env=36 env_ep=6 seed=804 score=207.0 steps=4943 f8_steps=1019
+  [NECRO_WIN] ep=793 env=10 env_ep=6 seed=778 score=219.0 steps=5289 f8_steps=1069
+  [NECRO_WIN] ep=795 env=96 env_ep=6 seed=864 score=201.0 steps=5411 f8_steps=1111
+  [NECRO_WIN] ep=797 env=61 env_ep=6 seed=829 score=222.0 steps=7505 f8_steps=1052
+  [NECRO_WIN] ep=803 env=66 env_ep=4 seed=578 score=213.0 steps=5648 f8_steps=1024
+  [NECRO_WIN] ep=804 env=75 env_ep=6 seed=843 score=219.0 steps=6261 f8_steps=760
+  [NECRO_WIN] ep=806 env=108 env_ep=5 seed=748 score=202.0 steps=5915 f8_steps=1295
+  [NECRO_WIN] ep=807 env=106 env_ep=5 seed=746 score=213.0 steps=4724 f8_steps=1060
+  [NECRO_WIN] ep=808 env=93 env_ep=6 seed=861 score=209.0 steps=4527 f8_steps=1286
+  [47.0s] steps=3712000 finished=808/1024 (78977 SPS)
+  [NECRO_WIN] ep=809 env=76 env_ep=6 seed=844 score=207.0 steps=7965 f8_steps=1107
+  [NECRO_WIN] ep=811 env=14 env_ep=5 seed=654 score=212.0 steps=5595 f8_steps=981
+  [NECRO_WIN] ep=816 env=103 env_ep=6 seed=871 score=211.0 steps=3886 f8_steps=888
+  [NECRO_WIN] ep=817 env=98 env_ep=6 seed=866 score=213.0 steps=4416 f8_steps=869
+  [NECRO_WIN] ep=818 env=47 env_ep=7 seed=943 score=216.0 steps=4993 f8_steps=1050
+  [NECRO_WIN] ep=819 env=4 env_ep=5 seed=644 score=216.0 steps=5473 f8_steps=927
+  [NECRO_WIN] ep=820 env=34 env_ep=6 seed=802 score=206.0 steps=5096 f8_steps=1417
+  [NECRO_WIN] ep=821 env=80 env_ep=6 seed=848 score=200.0 steps=4789 f8_steps=938
+  [NECRO_WIN] ep=823 env=58 env_ep=6 seed=826 score=210.0 steps=4300 f8_steps=690
+  [NECRO_WIN] ep=825 env=115 env_ep=5 seed=755 score=210.0 steps=5098 f8_steps=959
+  [NECRO_WIN] ep=826 env=43 env_ep=6 seed=811 score=203.0 steps=5668 f8_steps=1112
+  [NECRO_WIN] ep=827 env=72 env_ep=7 seed=968 score=219.0 steps=4526 f8_steps=906
+  [NECRO_WIN] ep=828 env=49 env_ep=7 seed=945 score=212.0 steps=4963 f8_steps=983
+  [NECRO_WIN] ep=829 env=116 env_ep=7 seed=1012 score=199.0 steps=6973 f8_steps=2324
+  [NECRO_WIN] ep=831 env=52 env_ep=6 seed=820 score=215.0 steps=5982 f8_steps=815
+  [NECRO_WIN] ep=832 env=37 env_ep=6 seed=805 score=202.0 steps=4973 f8_steps=937
+  [NECRO_WIN] ep=833 env=57 env_ep=6 seed=825 score=203.0 steps=5440 f8_steps=1087
+  [48.7s] steps=3840000 finished=836/1024 (78903 SPS)
+  [NECRO_WIN] ep=837 env=54 env_ep=6 seed=822 score=207.0 steps=5239 f8_steps=1391
+  [NECRO_WIN] ep=838 env=124 env_ep=5 seed=764 score=210.0 steps=4494 f8_steps=1043
+  [NECRO_WIN] ep=841 env=71 env_ep=7 seed=967 score=219.0 steps=4653 f8_steps=806
+  [NECRO_WIN] ep=842 env=125 env_ep=6 seed=893 score=206.0 steps=4139 f8_steps=1045
+  [NECRO_WIN] ep=844 env=25 env_ep=5 seed=665 score=208.0 steps=5048 f8_steps=1201
+  [NECRO_WIN] ep=846 env=33 env_ep=7 seed=929 score=208.0 steps=4775 f8_steps=1078
+  [NECRO_WIN] ep=848 env=82 env_ep=5 seed=722 score=218.0 steps=5250 f8_steps=1089
+  [NECRO_WIN] ep=849 env=63 env_ep=5 seed=703 score=200.0 steps=4418 f8_steps=1010
+  [NECRO_WIN] ep=850 env=24 env_ep=6 seed=792 score=216.0 steps=5867 f8_steps=842
+  [NECRO_WIN] ep=851 env=1 env_ep=5 seed=641 score=211.0 steps=5117 f8_steps=903
+  [50.1s] steps=3968000 finished=853/1024 (79164 SPS)
+  [NECRO_WIN] ep=855 env=31 env_ep=7 seed=927 score=209.0 steps=5639 f8_steps=1371
+  [NECRO_WIN] ep=856 env=40 env_ep=5 seed=680 score=220.0 steps=6226 f8_steps=1033
+  [NECRO_WIN] ep=857 env=111 env_ep=6 seed=879 score=203.0 steps=5249 f8_steps=1054
+  [NECRO_WIN] ep=858 env=27 env_ep=7 seed=923 score=213.0 steps=4260 f8_steps=898
+  [NECRO_WIN] ep=859 env=38 env_ep=6 seed=806 score=214.0 steps=4422 f8_steps=712
+  [NECRO_WIN] ep=862 env=118 env_ep=7 seed=1014 score=209.0 steps=6288 f8_steps=1057
+  [NECRO_WIN] ep=863 env=109 env_ep=6 seed=877 score=217.0 steps=6753 f8_steps=1362
+  [NECRO_WIN] ep=864 env=39 env_ep=5 seed=679 score=215.0 steps=7576 f8_steps=1256
+  [NECRO_WIN] ep=867 env=3 env_ep=7 seed=899 score=207.0 steps=5909 f8_steps=1020
+  [NECRO_WIN] ep=868 env=20 env_ep=7 seed=916 score=211.0 steps=4504 f8_steps=1052
+  [NECRO_WIN] ep=869 env=23 env_ep=7 seed=919 score=213.0 steps=5992 f8_steps=1020
+  [NECRO_WIN] ep=870 env=51 env_ep=7 seed=947 score=221.0 steps=6207 f8_steps=799
+  [NECRO_WIN] ep=871 env=64 env_ep=6 seed=832 score=214.0 steps=4174 f8_steps=991
+  [51.6s] steps=4096000 finished=871/1024 (79385 SPS)
+  [NECRO_WIN] ep=872 env=73 env_ep=5 seed=713 score=210.0 steps=4961 f8_steps=1199
+  [NECRO_WIN] ep=875 env=35 env_ep=7 seed=931 score=210.0 steps=4867 f8_steps=1104
+  [NECRO_WIN] ep=877 env=96 env_ep=7 seed=992 score=206.0 steps=3842 f8_steps=890
+  [NECRO_WIN] ep=879 env=17 env_ep=7 seed=913 score=211.0 steps=4463 f8_steps=963
+  [NECRO_WIN] ep=881 env=18 env_ep=4 seed=530 score=217.0 steps=5149 f8_steps=923
+  [53.0s] steps=4224000 finished=885/1024 (79649 SPS)
+  [NECRO_WIN] ep=886 env=0 env_ep=6 seed=768 score=215.0 steps=5044 f8_steps=1011
+  [NECRO_WIN] ep=888 env=66 env_ep=5 seed=706 score=209.0 steps=4421 f8_steps=1052
+  [NECRO_WIN] ep=889 env=76 env_ep=7 seed=972 score=203.0 steps=4173 f8_steps=1083
+  [NECRO_WIN] ep=891 env=10 env_ep=7 seed=906 score=203.0 steps=5012 f8_steps=1143
+  [NECRO_WIN] ep=895 env=4 env_ep=6 seed=772 score=217.0 steps=4214 f8_steps=955
+  [NECRO_WIN] ep=896 env=79 env_ep=6 seed=847 score=213.0 steps=5430 f8_steps=860
+  [NECRO_WIN] ep=900 env=123 env_ep=7 seed=1019 score=198.0 steps=4589 f8_steps=1109
+  [NECRO_WIN] ep=901 env=98 env_ep=7 seed=994 score=219.0 steps=4472 f8_steps=941
+  [NECRO_WIN] ep=903 env=103 env_ep=7 seed=999 score=206.0 steps=4639 f8_steps=850
+  [54.5s] steps=4352000 finished=903/1024 (79808 SPS)
+  [NECRO_WIN] ep=904 env=54 env_ep=7 seed=950 score=205.0 steps=3976 f8_steps=1019
+  [NECRO_WIN] ep=906 env=58 env_ep=7 seed=954 score=203.0 steps=4769 f8_steps=1028
+  [NECRO_WIN] ep=909 env=125 env_ep=7 seed=1021 score=218.0 steps=4221 f8_steps=901
+  [NECRO_WIN] ep=910 env=15 env_ep=7 seed=911 score=212.0 steps=8826 f8_steps=742
+  [NECRO_WIN] ep=912 env=43 env_ep=7 seed=939 score=209.0 steps=5194 f8_steps=865
+  [NECRO_WIN] ep=914 env=48 env_ep=7 seed=944 score=211.0 steps=5045 f8_steps=1217
+  [55.9s] steps=4480000 finished=914/1024 (80142 SPS)
+  [NECRO_WIN] ep=915 env=80 env_ep=7 seed=976 score=214.0 steps=5547 f8_steps=881
+  [NECRO_WIN] ep=916 env=25 env_ep=6 seed=793 score=199.0 steps=4700 f8_steps=1255
+  [NECRO_WIN] ep=918 env=34 env_ep=7 seed=930 score=207.0 steps=5728 f8_steps=1116
+  [NECRO_WIN] ep=920 env=93 env_ep=7 seed=989 score=208.0 steps=6167 f8_steps=919
+  [NECRO_WIN] ep=922 env=107 env_ep=7 seed=1003 score=210.0 steps=4997 f8_steps=1188
+  [NECRO_WIN] ep=923 env=40 env_ep=6 seed=808 score=210.0 steps=4121 f8_steps=825
+  [NECRO_WIN] ep=924 env=88 env_ep=6 seed=856 score=204.0 steps=7716 f8_steps=1242
+  [57.4s] steps=4608000 finished=927/1024 (80324 SPS)
+  [NECRO_WIN] ep=928 env=53 env_ep=7 seed=949 score=211.0 steps=5037 f8_steps=1086
+  [NECRO_WIN] ep=929 env=109 env_ep=7 seed=1005 score=207.0 steps=4397 f8_steps=903
+  [NECRO_WIN] ep=931 env=73 env_ep=6 seed=841 score=219.0 steps=4240 f8_steps=846
+  [NECRO_WIN] ep=933 env=44 env_ep=7 seed=940 score=217.0 steps=6119 f8_steps=1147
+  [58.7s] steps=4736000 finished=934/1024 (80692 SPS)
+  [NECRO_WIN] ep=935 env=115 env_ep=7 seed=1011 score=213.0 steps=4673 f8_steps=1209
+  [NECRO_WIN] ep=936 env=56 env_ep=5 seed=696 score=217.0 steps=12141 f8_steps=916
+  [NECRO_WIN] ep=937 env=62 env_ep=7 seed=958 score=203.0 steps=4864 f8_steps=1049
+  [NECRO_WIN] ep=939 env=4 env_ep=7 seed=900 score=211.0 steps=4132 f8_steps=1010
+  [NECRO_WIN] ep=943 env=82 env_ep=7 seed=978 score=202.0 steps=3667 f8_steps=149
+  [60.2s] steps=4864000 finished=943/1024 (80792 SPS)
+  [NECRO_WIN] ep=945 env=1 env_ep=7 seed=897 score=203.0 steps=4222 f8_steps=1066
+  [NECRO_WIN] ep=946 env=79 env_ep=7 seed=975 score=214.0 steps=4510 f8_steps=894
+  [NECRO_WIN] ep=947 env=14 env_ep=7 seed=910 score=208.0 steps=5343 f8_steps=989
+  [NECRO_WIN] ep=948 env=63 env_ep=7 seed=959 score=210.0 steps=5235 f8_steps=1198
+  [61.5s] steps=4992000 finished=948/1024 (81134 SPS)
+  [NECRO_WIN] ep=950 env=18 env_ep=6 seed=786 score=215.0 steps=5550 f8_steps=985
+  [63.1s] steps=5120000 finished=951/1024 (81163 SPS)
+  [NECRO_WIN] ep=952 env=85 env_ep=7 seed=981 score=219.0 steps=12488 f8_steps=982
+  [NECRO_WIN] ep=953 env=40 env_ep=7 seed=936 score=204.0 steps=4796 f8_steps=1357
+  [64.4s] steps=5248000 finished=955/1024 (81456 SPS)
+  [NECRO_WIN] ep=957 env=73 env_ep=7 seed=969 score=210.0 steps=5320 f8_steps=983
+  [65.9s] steps=5376000 finished=957/1024 (81536 SPS)
+  [67.3s] steps=5504000 finished=957/1024 (81763 SPS)
+  [68.7s] steps=5632000 finished=957/1024 (81972 SPS)
+  [70.2s] steps=5760000 finished=957/1024 (82104 SPS)
+  [NECRO_WIN] ep=959 env=18 env_ep=7 seed=914 score=215.0 steps=5817 f8_steps=1100
+  [71.5s] steps=5888000 finished=959/1024 (82301 SPS)
+  [NECRO_WIN] ep=960 env=95 env_ep=7 seed=991 score=211.0 steps=4751 f8_steps=1121
+  [72.9s] steps=6016000 finished=960/1024 (82494 SPS)
+  [74.2s] steps=6144000 finished=960/1024 (82802 SPS)
+  [75.6s] steps=6272000 finished=960/1024 (82967 SPS)
+  [76.9s] steps=6400000 finished=960/1024 (83211 SPS)
+  [78.3s] steps=6528000 finished=960/1024 (83372 SPS)
+  [79.6s] steps=6656000 finished=960/1024 (83634 SPS)
+  [81.0s] steps=6784000 finished=960/1024 (83790 SPS)
+  [82.4s] steps=6912000 finished=961/1024 (83908 SPS)
+  [83.6s] steps=7040000 finished=961/1024 (84163 SPS)
+  [85.0s] steps=7168000 finished=963/1024 (84295 SPS)
+  [86.5s] steps=7296000 finished=963/1024 (84376 SPS)
+  [87.9s] steps=7424000 finished=963/1024 (84446 SPS)
+  [89.3s] steps=7552000 finished=963/1024 (84599 SPS)
+  [90.6s] steps=7680000 finished=963/1024 (84814 SPS)
+  [91.9s] steps=7808000 finished=963/1024 (84941 SPS)
+  [NECRO_WIN] ep=964 env=50 env_ep=7 seed=946 score=211.0 steps=5782 f8_steps=966
+  [93.4s] steps=7936000 finished=964/1024 (84971 SPS)
+  [94.8s] steps=8064000 finished=964/1024 (85045 SPS)
+  [96.1s] steps=8192000 finished=964/1024 (85227 SPS)
+  [97.5s] steps=8320000 finished=964/1024 (85347 SPS)
+  [98.9s] steps=8448000 finished=964/1024 (85451 SPS)
+  [100.2s] steps=8576000 finished=964/1024 (85562 SPS)
+  [101.6s] steps=8704000 finished=964/1024 (85637 SPS)
+  [102.9s] steps=8832000 finished=964/1024 (85856 SPS)
+  [104.2s] steps=8960000 finished=964/1024 (85951 SPS)
+  [105.6s] steps=9088000 finished=964/1024 (86058 SPS)
+  [107.0s] steps=9216000 finished=964/1024 (86100 SPS)
+  [108.4s] steps=9344000 finished=964/1024 (86228 SPS)
+  [109.7s] steps=9472000 finished=964/1024 (86322 SPS)
+  [111.1s] steps=9600000 finished=964/1024 (86406 SPS)
+  [112.4s] steps=9728000 finished=964/1024 (86526 SPS)
+  [113.8s] steps=9856000 finished=965/1024 (86620 SPS)
+  [115.1s] steps=9984000 finished=965/1024 (86758 SPS)
+  [116.5s] steps=10112000 finished=965/1024 (86808 SPS)
+  [117.7s] steps=10240000 finished=965/1024 (86970 SPS)
+  [119.1s] steps=10368000 finished=965/1024 (87061 SPS)
+  [120.3s] steps=10496000 finished=965/1024 (87235 SPS)
+  [121.7s] steps=10624000 finished=966/1024 (87324 SPS)
+  [123.1s] steps=10752000 finished=966/1024 (87353 SPS)
+  [NECRO_WIN] ep=967 env=29 env_ep=6 seed=797 score=200.0 steps=68904 f8_steps=66018
+  [124.5s] steps=10880000 finished=967/1024 (87387 SPS)
+  [125.8s] steps=11008000 finished=967/1024 (87480 SPS)
+  [127.3s] steps=11136000 finished=967/1024 (87512 SPS)
+  [NECRO_WIN] ep=968 env=114 env_ep=3 seed=498 score=208.0 steps=4589 f8_steps=820
+  [128.5s] steps=11264000 finished=968/1024 (87627 SPS)
+  [129.8s] steps=11392000 finished=969/1024 (87746 SPS)
+  [131.2s] steps=11520000 finished=969/1024 (87834 SPS)
+  [132.6s] steps=11648000 finished=969/1024 (87870 SPS)
+  [134.0s] steps=11776000 finished=969/1024 (87892 SPS)
+  [135.3s] steps=11904000 finished=970/1024 (87967 SPS)
+  [136.6s] steps=12032000 finished=970/1024 (88062 SPS)
+  [137.9s] steps=12160000 finished=970/1024 (88208 SPS)
+  [139.2s] steps=12288000 finished=970/1024 (88281 SPS)
+  [NECRO_WIN] ep=971 env=114 env_ep=5 seed=754 score=202.0 steps=4837 f8_steps=1066
+  [140.7s] steps=12416000 finished=971/1024 (88271 SPS)
+  [142.0s] steps=12544000 finished=971/1024 (88320 SPS)
+  [143.4s] steps=12672000 finished=971/1024 (88364 SPS)
+  [144.7s] steps=12800000 finished=971/1024 (88458 SPS)
+  [146.1s] steps=12928000 finished=971/1024 (88458 SPS)
+  [147.6s] steps=13056000 finished=972/1024 (88470 SPS)
+  [148.8s] steps=13184000 finished=972/1024 (88576 SPS)
+  [150.4s] steps=13312000 finished=975/1024 (88540 SPS)
+  [151.7s] steps=13440000 finished=976/1024 (88612 SPS)
+  [153.1s] steps=13568000 finished=977/1024 (88635 SPS)
+  [NECRO_WIN] ep=979 env=100 env_ep=2 seed=356 score=208.0 steps=5065 f8_steps=1079
+  [154.5s] steps=13696000 finished=980/1024 (88624 SPS)
+  [NECRO_WIN] ep=982 env=83 env_ep=2 seed=339 score=203.0 steps=4530 f8_steps=1002
+  [156.0s] steps=13824000 finished=982/1024 (88609 SPS)
+  [NECRO_WIN] ep=983 env=78 env_ep=2 seed=334 score=217.0 steps=5061 f8_steps=1048
+  [NECRO_WIN] ep=984 env=41 env_ep=3 seed=425 score=212.0 steps=4695 f8_steps=1038
+  [157.5s] steps=13952000 finished=985/1024 (88578 SPS)
+  [158.9s] steps=14080000 finished=987/1024 (88623 SPS)
+  [160.2s] steps=14208000 finished=988/1024 (88677 SPS)
+  [161.6s] steps=14336000 finished=989/1024 (88702 SPS)
+  [NECRO_WIN] ep=990 env=83 env_ep=3 seed=467 score=214.0 steps=4161 f8_steps=933
+  [163.0s] steps=14464000 finished=991/1024 (88746 SPS)
+  [NECRO_WIN] ep=992 env=78 env_ep=4 seed=590 score=211.0 steps=4798 f8_steps=1136
+  [164.4s] steps=14592000 finished=994/1024 (88749 SPS)
+  [NECRO_WIN] ep=995 env=102 env_ep=3 seed=486 score=209.0 steps=4656 f8_steps=951
+  [165.8s] steps=14720000 finished=996/1024 (88788 SPS)
+  [NECRO_WIN] ep=1000 env=41 env_ep=5 seed=681 score=208.0 steps=4877 f8_steps=1224
+  [167.3s] steps=14848000 finished=1000/1024 (88765 SPS)
+  [NECRO_WIN] ep=1002 env=87 env_ep=6 seed=855 score=206.0 steps=4235 f8_steps=1207
+  [NECRO_WIN] ep=1003 env=83 env_ep=4 seed=595 score=202.0 steps=4823 f8_steps=1084
+  [168.7s] steps=14976000 finished=1004/1024 (88759 SPS)
+  [170.1s] steps=15104000 finished=1007/1024 (88796 SPS)
+  [NECRO_WIN] ep=1009 env=100 env_ep=5 seed=740 score=208.0 steps=5146 f8_steps=1246
+  [171.4s] steps=15232000 finished=1009/1024 (88859 SPS)
+  [172.8s] steps=15360000 finished=1010/1024 (88884 SPS)
+  [NECRO_WIN] ep=1012 env=41 env_ep=6 seed=809 score=208.0 steps=4560 f8_steps=1291
+  [174.1s] steps=15488000 finished=1013/1024 (88938 SPS)
+  [NECRO_WIN] ep=1014 env=83 env_ep=6 seed=851 score=202.0 steps=4160 f8_steps=984
+  [NECRO_WIN] ep=1015 env=74 env_ep=7 seed=970 score=213.0 steps=5054 f8_steps=1153
+  [NECRO_WIN] ep=1016 env=102 env_ep=6 seed=870 score=219.0 steps=6180 f8_steps=1254
+  [175.5s] steps=15616000 finished=1016/1024 (88988 SPS)
+  [NECRO_WIN] ep=1018 env=70 env_ep=6 seed=838 score=211.0 steps=5031 f8_steps=1204
+  [177.0s] steps=15744000 finished=1018/1024 (88971 SPS)
+  [178.3s] steps=15872000 finished=1021/1024 (89000 SPS)
+  [179.6s] steps=16000000 finished=1022/1024 (89063 SPS)
+  [180.9s] steps=16128000 finished=1022/1024 (89157 SPS)
+  [182.3s] steps=16256000 finished=1022/1024 (89189 SPS)
+  [183.7s] steps=16384000 finished=1022/1024 (89175 SPS)
+  [184.9s] steps=16512000 finished=1022/1024 (89282 SPS)
+  [186.3s] steps=16640000 finished=1022/1024 (89310 SPS)
+  [NECRO_WIN] ep=1023 env=102 env_ep=7 seed=998 score=207.0 steps=8719 f8_steps=1007
+  [187.7s] steps=16768000 finished=1023/1024 (89347 SPS)
+  [189.1s] steps=16896000 finished=1023/1024 (89331 SPS)
+  [190.5s] steps=17024000 finished=1023/1024 (89351 SPS)
+  [191.9s] steps=17152000 finished=1023/1024 (89401 SPS)
+  [193.1s] steps=17280000 finished=1023/1024 (89482 SPS)
+  [194.4s] steps=17408000 finished=1023/1024 (89549 SPS)
+  [195.8s] steps=17536000 finished=1023/1024 (89557 SPS)
+  [197.1s] steps=17664000 finished=1023/1024 (89603 SPS)
+  [198.5s] steps=17792000 finished=1023/1024 (89626 SPS)
+  [199.8s] steps=17920000 finished=1023/1024 (89681 SPS)
+  [201.1s] steps=18048000 finished=1023/1024 (89749 SPS)
+  [202.5s] steps=18176000 finished=1023/1024 (89775 SPS)
+  [203.9s] steps=18304000 finished=1023/1024 (89788 SPS)
+  [205.3s] steps=18432000 finished=1023/1024 (89797 SPS)
+  [206.7s] steps=18560000 finished=1023/1024 (89771 SPS)
+  [208.0s] steps=18688000 finished=1023/1024 (89862 SPS)
+  [209.4s] steps=18816000 finished=1023/1024 (89849 SPS)
+  [210.7s] steps=18944000 finished=1023/1024 (89894 SPS)
+  [212.1s] steps=19072000 finished=1023/1024 (89916 SPS)
+  [213.5s] steps=19200000 finished=1023/1024 (89923 SPS)
+  [214.9s] steps=19328000 finished=1023/1024 (89947 SPS)
+  [216.3s] steps=19456000 finished=1023/1024 (89963 SPS)
+  [217.5s] steps=19584000 finished=1023/1024 (90021 SPS)
+  [219.0s] steps=19712000 finished=1023/1024 (90001 SPS)
+  [220.4s] steps=19840000 finished=1023/1024 (90009 SPS)
+  [221.9s] steps=19968000 finished=1023/1024 (90001 SPS)
+  [223.2s] steps=20096000 finished=1023/1024 (90021 SPS)
+  [224.5s] steps=20224000 finished=1023/1024 (90079 SPS)
+  [225.8s] steps=20352000 finished=1023/1024 (90116 SPS)
+  [227.2s] steps=20480000 finished=1023/1024 (90126 SPS)
+  [228.6s] steps=20608000 finished=1023/1024 (90155 SPS)
+  [229.9s] steps=20736000 finished=1023/1024 (90182 SPS)
+  [231.3s] steps=20864000 finished=1023/1024 (90218 SPS)
+  [232.7s] steps=20992000 finished=1023/1024 (90216 SPS)
+  [234.1s] steps=21120000 finished=1023/1024 (90210 SPS)
+  [235.5s] steps=21248000 finished=1023/1024 (90240 SPS)
+  [236.9s] steps=21376000 finished=1023/1024 (90226 SPS)
+  [238.2s] steps=21504000 finished=1023/1024 (90259 SPS)
+  [239.8s] steps=21632000 finished=1023/1024 (90220 SPS)
+  [241.1s] steps=21760000 finished=1023/1024 (90258 SPS)
+  [242.3s] steps=21888000 finished=1023/1024 (90333 SPS)
+  [243.7s] steps=22016000 finished=1023/1024 (90345 SPS)
+  [245.2s] steps=22144000 finished=1023/1024 (90327 SPS)
+  [246.6s] steps=22272000 finished=1023/1024 (90315 SPS)
+  [247.9s] steps=22400000 finished=1023/1024 (90363 SPS)
+  [249.4s] steps=22528000 finished=1023/1024 (90331 SPS)
+  [250.7s] steps=22656000 finished=1023/1024 (90380 SPS)
+  [252.2s] steps=22784000 finished=1023/1024 (90359 SPS)
+  [253.6s] steps=22912000 finished=1023/1024 (90363 SPS)
+  [254.9s] steps=23040000 finished=1023/1024 (90378 SPS)
+  [256.3s] steps=23168000 finished=1023/1024 (90391 SPS)
+  [257.7s] steps=23296000 finished=1023/1024 (90415 SPS)
+  [259.1s] steps=23424000 finished=1023/1024 (90408 SPS)
+  [260.5s] steps=23552000 finished=1023/1024 (90418 SPS)
+  [261.8s] steps=23680000 finished=1023/1024 (90440 SPS)
+  [263.2s] steps=23808000 finished=1023/1024 (90466 SPS)
+  [264.5s] steps=23936000 finished=1023/1024 (90504 SPS)
+  [265.9s] steps=24064000 finished=1023/1024 (90503 SPS)
+  [267.3s] steps=24192000 finished=1023/1024 (90497 SPS)
+  [268.7s] steps=24320000 finished=1023/1024 (90522 SPS)
+  [270.0s] steps=24448000 finished=1023/1024 (90552 SPS)
+  [271.5s] steps=24576000 finished=1023/1024 (90535 SPS)
+  [272.7s] steps=24704000 finished=1023/1024 (90589 SPS)
+  [274.1s] steps=24832000 finished=1023/1024 (90599 SPS)
+  [275.5s] steps=24960000 finished=1023/1024 (90583 SPS)
+  [277.0s] steps=25088000 finished=1023/1024 (90571 SPS)
+  [278.3s] steps=25216000 finished=1023/1024 (90600 SPS)
+  [279.6s] steps=25344000 finished=1023/1024 (90648 SPS)
+  [281.0s] steps=25472000 finished=1023/1024 (90649 SPS)
+  [282.5s] steps=25600000 finished=1023/1024 (90633 SPS)
+  [283.7s] steps=25728000 finished=1023/1024 (90686 SPS)
+  [285.1s] steps=25856000 finished=1023/1024 (90693 SPS)
+  [286.5s] steps=25984000 finished=1023/1024 (90694 SPS)
+  [287.8s] steps=26112000 finished=1023/1024 (90722 SPS)
+  [289.2s] steps=26240000 finished=1023/1024 (90737 SPS)
+  [290.5s] steps=26368000 finished=1023/1024 (90757 SPS)
+  [291.9s] steps=26496000 finished=1023/1024 (90775 SPS)
+  [293.3s] steps=26624000 finished=1023/1024 (90782 SPS)
+  [294.6s] steps=26752000 finished=1023/1024 (90802 SPS)
+  [296.0s] steps=26880000 finished=1023/1024 (90810 SPS)
+  [297.4s] steps=27008000 finished=1023/1024 (90819 SPS)
+  [298.8s] steps=27136000 finished=1023/1024 (90815 SPS)
+  [300.2s] steps=27264000 finished=1023/1024 (90808 SPS)
+  [301.6s] steps=27392000 finished=1023/1024 (90836 SPS)
+  [302.9s] steps=27520000 finished=1023/1024 (90844 SPS)
+  [304.2s] steps=27648000 finished=1023/1024 (90877 SPS)
+  [305.6s] steps=27776000 finished=1023/1024 (90881 SPS)
+  [307.0s] steps=27904000 finished=1023/1024 (90891 SPS)
+  [308.4s] steps=28032000 finished=1023/1024 (90886 SPS)
+  [309.8s] steps=28160000 finished=1023/1024 (90896 SPS)
+  [311.2s] steps=28288000 finished=1023/1024 (90893 SPS)
+
+=== OVERALL SUMMARY (N=1024 games, 311.8s, 90900 SPS) ===
+Score:            172.5254
+Score Dist (n=1024): mean=172.53 std=53.77 | min=6.0 p25=151.0 p50=202.0 p75=210.0 p90=215.0 p95=218.0 max=222.0
+Perf:             0.7634
+Achievement Rate: 82.33% (avg 55.16 / 67)
+Episode Length:   5095.9
+
+=== POTION USAGE & POTION ID SUMMARY (N=1024 finished eps) ===
+  Avg distinct potion colors ID'd / ep : 3.18 / 6
+  Avg total potions drunk / ep         : 6.23
+  Distinct colors ID'd distribution    : 0= 1.5% 1=11.9% 2=18.6% 3=26.8% 4=22.4% 5=14.5% 6= 4.5%
+  Cumulative >=k colors ID'd           : >=1: 98.5% >=2: 86.6% >=3: 68.1% >=4: 41.3% >=5: 18.9% >=6:  4.5%
+  Episodes ID'ing Heal:  56.4% | ID'ing Poison:  51.9%
+  Episodes drinking KNOWN Heal:  40.9% | drinking KNOWN Poison (repeat!):   9.7%
+  By Effect (total / first-ID / repeat-known | per-ep):
+    Heal (+8 HP)    : total= 1533 | first_id=  578 | repeat_known=  955 | 1.50/ep
+    Poison (-3 HP)  : total=  637 | first_id=  531 | repeat_known=  106 | 0.62/ep
+    Mana (+8)       : total= 1040 | first_id=  529 | repeat_known=  511 | 1.02/ep
+    Mana (-3)       : total= 1054 | first_id=  534 | repeat_known=  520 | 1.03/ep
+    Energy (+8)     : total= 1260 | first_id=  545 | repeat_known=  715 | 1.23/ep
+    Energy (-3)     : total=  858 | first_id=  539 | repeat_known=  319 | 0.84/ep
+  Heal timing: first-ID injured(>=3 miss)=396 vs full=182 | KNOWN injured=653 vs full=302
+
+--- FLOOR REACH (Cumulative % reaching >= floor) ---
+  F0 Overworld         : 100.00% (1024 / 1024)
+  F1 Dungeon           :  99.32% (1017 / 1024)
+  F2 Gnomish Mines     :  93.55% (958 / 1024)
+  F3 Sewers            :  89.06% (912 / 1024)
+  F4 Vault             :  86.62% (887 / 1024)
+  F5 Troll Mines       :  79.39% (813 / 1024)
+  F6 Fire Realm        :  76.17% (780 / 1024)
+  F7 Ice Realm         :  66.89% (685 / 1024)
+  F8 Graveyard (Boss)  :  58.89% (603 / 1024)
+
+--- F7 / F8 PROGRESSION FUNNEL ---
+  F7 Ice Realm  : entered=685 | >=4k=653 | >=6k=640 | >=8k(unlocked)=626 | descended_F8=603 (F7->F8=88.0%)
+  F8 Graveyard  : entered=603 | truncated=10 | boss_progress >=1..8: [590, 587, 583, 578, 572, 553, 534, 508]
+
+=== ALL 67 ACHIEVEMENTS ===
+  [ 0] Collect Wood             (w=1.0) :  99.90%
+  [ 1] Place Table              (w=1.0) :  99.80%
+  [ 2] Eat Cow                  (w=1.0) :  99.12%
+  [ 3] Collect Sapling          (w=1.0) :  99.80%
+  [ 4] Collect Drink            (w=1.0) :  99.41%
+  [ 5] Make Wood Pickaxe        (w=1.0) :  99.51%
+  [ 6] Make Wood Sword          (w=1.0) :  99.41%
+  [ 7] Place Plant              (w=1.0) :  99.61%
+  [ 8] Defeat Zombie            (w=1.0) :  91.02%
+  [ 9] Collect Stone            (w=1.0) :  99.41%
+  [10] Place Stone              (w=1.0) :  99.41%
+  [11] Eat Plant                (w=1.0) :  13.77%
+  [12] Defeat Skeleton          (w=1.0) :  81.25%
+  [13] Make Stone Pickaxe       (w=1.0) :  99.41%
+  [14] Make Stone Sword         (w=1.0) :  99.41%
+  [15] Wake Up                  (w=1.0) : 100.00%
+  [16] Place Furnace            (w=1.0) :  99.41%
+  [17] Collect Coal             (w=1.0) :  99.22%
+  [18] Collect Iron             (w=1.0) :  99.41%
+  [19] Collect Diamond          (w=1.0) :  71.97%
+  [20] Make Iron Pickaxe        (w=1.0) :  59.77%
+  [21] Make Iron Sword          (w=1.0) :  98.73%
+  [22] Make Arrow               (w=1.0) :  99.02%
+  [23] Make Torch               (w=1.0) :  99.12%
+  [24] Place Torch              (w=1.0) :  98.44%
+  [25] Make Diamond Sword       (w=3.0) :  37.79%
+  [26] Make Iron Armour         (w=3.0) :  90.92%
+  [27] Make Diamond Armour      (w=3.0) :   7.62%
+  [28] Enter Gnomish Mines      (w=3.0) :  93.55%
+  [29] Enter Dungeon            (w=3.0) :  99.32%
+  [30] Enter Sewers             (w=5.0) :  89.06%
+  [31] Enter Vault              (w=5.0) :  86.62%
+  [32] Enter Troll Mines        (w=5.0) :  79.39%
+  [33] Enter Fire Realm         (w=8.0) :  76.17%
+  [34] Enter Ice Realm          (w=8.0) :  66.89%
+  [35] Enter Graveyard          (w=8.0) :  58.89%
+  [36] Defeat Gnome Warrior     (w=3.0) :  93.16%
+  [37] Defeat Gnome Archer      (w=3.0) :  91.99%
+  [38] Defeat Orc Soldier       (w=3.0) :  98.73%
+  [39] Defeat Orc Mage          (w=3.0) :  98.14%
+  [40] Defeat Lizard            (w=5.0) :  88.96%
+  [41] Defeat Kobold            (w=5.0) :  88.38%
+  [42] Defeat Troll             (w=5.0) :  78.81%
+  [43] Defeat Deep Thing        (w=5.0) :  77.54%
+  [44] Defeat Pigman            (w=8.0) :  75.49%
+  [45] Defeat Fire Elemental    (w=8.0) :  75.00%
+  [46] Defeat Frost Troll       (w=8.0) :  65.82%
+  [47] Defeat Ice Elemental     (w=8.0) :  64.45%
+  [48] Damage Necromancer       (w=8.0) :  57.62%
+  [49] Defeat Necromancer       (w=8.0) :  49.61%
+  [50] Eat Bat                  (w=3.0) :  92.58%
+  [51] Eat Snail                (w=3.0) :  98.54%
+  [52] Find Bow                 (w=3.0) :  99.22%
+  [53] Fire Bow                 (w=3.0) :  98.83%
+  [54] Collect Sapphire         (w=3.0) :  63.57%
+  [55] Learn Fireball           (w=5.0) :  87.60%
+  [56] Cast Fireball            (w=5.0) :  87.60%
+  [57] Learn Iceball            (w=5.0) :  87.70%
+  [58] Cast Iceball             (w=5.0) :  87.70%
+  [59] Collect Ruby             (w=3.0) :  62.40%
+  [60] Make Diamond Pickaxe     (w=3.0) :  13.57%
+  [61] Open Chest               (w=3.0) :  99.22%
+  [62] Drink Potion             (w=3.0) :  98.54%
+  [63] Enchant Sword            (w=5.0) :  33.79%
+  [64] Enchant Armour           (w=5.0) :  37.99%
+  [65] Defeat Knight            (w=5.0) :  86.23%
+  [66] Defeat Archer            (w=5.0) :  85.55%
+
+=== PER-FLOOR DEATH AUTOPSY ===
+
+--- F0 Overworld : 25 deaths (2.44% of episodes) | mean_floor_steps=1098.1 | mean_ep_steps=2415.5 ---
+  Causes:
+    Thirst (drink=0)      :   15 ( 60.0%)
+    Energy (fatigue)      :    1 (  4.0%)
+    Poison potion         :    1 (  4.0%)
+    Melee combat          :    1 (  4.0%)
+    Projectile            :    1 (  4.0%)
+    Sleep+Melee           :    5 ( 20.0%)
+    Sleep+Ranged          :    1 (  4.0%)
+  Sleeping at death: 5 (20.0%) | Resting at death: 1 (4.0%)
+    Melee Zombie          :    5 ( 20.0%)
+    Proj  Arrow           :    1 (  4.0%)
+    SleepRngd Skeleton    :    1 (  4.0%)
+  Unused / State at death:
+    Unused potions >0 :    9/25 ( 36.0%, avg=5.56 among carriers)
+    Unused XP >0      :    0/25 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   11/25 ( 44.0%) | Learned Iceball:    3 ( 12.0%)
+    Iron/Dia >=3      :   10/25 ( 40.0%)
+    Mean gear at death: armour=0.56 sword=2.36 pick=1.72 max_hp=9.72 fire=12.0% ice=12.0%
+
+--- F1 Dungeon : 48 deaths (4.69% of episodes) | mean_floor_steps=620.6 | mean_ep_steps=1158.3 ---
+  Causes:
+    Starve (food=0)       :    2 (  4.2%)
+    Thirst (drink=0)      :   12 ( 25.0%)
+    Energy (fatigue)      :    3 (  6.2%)
+    Poison potion         :   15 ( 31.2%)
+    Melee combat          :    7 ( 14.6%)
+    Projectile            :    8 ( 16.7%)
+    Sleep+Melee           :    1 (  2.1%)
+  Sleeping at death: 0 (0.0%) | Resting at death: 4 (8.3%)
+    Melee Orc Soldier     :    7 ( 14.6%)
+    Proj  Fireball        :    8 ( 16.7%)
+  Unused / State at death:
+    Unused potions >0 :   31/48 ( 64.6%, avg=2.84 among carriers)
+    Unused XP >0      :    0/48 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   33/48 ( 68.8%) | Learned Iceball:    0 (  0.0%)
+    Iron/Dia >=3      :   16/48 ( 33.3%)
+    Mean gear at death: armour=0.94 sword=3.06 pick=2.12 max_hp=10.00 fire=2.1% ice=0.0%
+
+--- F2 Gnomish Mines : 43 deaths (4.20% of episodes) | mean_floor_steps=329.4 | mean_ep_steps=1291.4 ---
+  Causes:
+    Starve (food=0)       :    2 (  4.7%)
+    Thirst (drink=0)      :   10 ( 23.3%)
+    Energy (fatigue)      :    1 (  2.3%)
+    Poison potion         :    8 ( 18.6%)
+    Melee combat          :   19 ( 44.2%)
+    Sleep+Melee           :    3 (  7.0%)
+  Sleeping at death: 4 (9.3%) | Resting at death: 0 (0.0%)
+    Melee Gnome Warrior   :   20 ( 46.5%)
+  Unused / State at death:
+    Unused potions >0 :   33/43 ( 76.7%, avg=3.55 among carriers)
+    Unused XP >0      :    0/43 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   28/43 ( 65.1%) | Learned Iceball:    0 (  0.0%)
+    Iron/Dia >=3      :   24/43 ( 55.8%)
+    Mean gear at death: armour=0.84 sword=3.14 pick=2.53 max_hp=10.00 fire=0.0% ice=0.0%
+
+--- F3 Sewers : 25 deaths (2.44% of episodes) | mean_floor_steps=713.3 | mean_ep_steps=1938.6 ---
+  Causes:
+    Starve (food=0)       :    3 ( 12.0%)
+    Thirst (drink=0)      :    2 (  8.0%)
+    Energy (fatigue)      :    2 (  8.0%)
+    Poison potion         :    2 (  8.0%)
+    Melee combat          :   10 ( 40.0%)
+    Projectile            :    3 ( 12.0%)
+    Sleep+Melee           :    2 (  8.0%)
+    Sleep+Proj            :    1 (  4.0%)
+  Sleeping at death: 0 (0.0%) | Resting at death: 5 (20.0%)
+    Melee Lizard          :   12 ( 48.0%)
+    Proj  Dagger          :    4 ( 16.0%)
+  Unused / State at death:
+    Unused potions >0 :   22/25 ( 88.0%, avg=5.86 among carriers)
+    Unused XP >0      :    0/25 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   18/25 ( 72.0%) | Learned Iceball:   12 ( 48.0%)
+    Iron/Dia >=3      :   15/25 ( 60.0%)
+    Mean gear at death: armour=0.80 sword=3.20 pick=2.56 max_hp=10.00 fire=44.0% ice=48.0%
+
+--- F4 Vault : 73 deaths (7.13% of episodes) | mean_floor_steps=495.7 | mean_ep_steps=2153.2 ---
+  Causes:
+    Starve (food=0)       :    2 (  2.7%)
+    Thirst (drink=0)      :    7 (  9.6%)
+    Energy (fatigue)      :    2 (  2.7%)
+    Poison potion         :   29 ( 39.7%)
+    Melee combat          :   27 ( 37.0%)
+    Projectile            :    5 (  6.8%)
+    Sleep+Melee           :    1 (  1.4%)
+  Sleeping at death: 1 (1.4%) | Resting at death: 1 (1.4%)
+    Melee Knight          :   28 ( 38.4%)
+    Proj  Arrow2          :    5 (  6.8%)
+  Unused / State at death:
+    Unused potions >0 :   63/73 ( 86.3%, avg=7.25 among carriers)
+    Unused XP >0      :    0/73 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   62/73 ( 84.9%) | Learned Iceball:   73 (100.0%)
+    Iron/Dia >=3      :   54/73 ( 74.0%)
+    Mean gear at death: armour=1.03 sword=3.22 pick=2.63 max_hp=10.00 fire=98.6% ice=100.0%
+
+--- F5 Troll Mines : 46 deaths (4.49% of episodes) | mean_floor_steps=598.3 | mean_ep_steps=2981.1 ---
+  Causes:
+    Starve (food=0)       :    1 (  2.2%)
+    Thirst (drink=0)      :    4 (  8.7%)
+    Energy (fatigue)      :    5 ( 10.9%)
+    Poison potion         :   10 ( 21.7%)
+    Melee combat          :   20 ( 43.5%)
+    Projectile            :    4 (  8.7%)
+    Sleep+Melee           :    2 (  4.3%)
+  Sleeping at death: 2 (4.3%) | Resting at death: 1 (2.2%)
+    Melee Troll           :   21 ( 45.7%)
+    Proj  Slimeball       :    4 (  8.7%)
+  Unused / State at death:
+    Unused potions >0 :   44/46 ( 95.7%, avg=7.59 among carriers)
+    Unused XP >0      :    0/46 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    8/46 ( 17.4%) | Learned Iceball:   46 (100.0%)
+    Iron/Dia >=3      :   31/46 ( 67.4%)
+    Mean gear at death: armour=1.39 sword=3.15 pick=2.61 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F6 Fire Realm : 102 deaths (9.96% of episodes) | mean_floor_steps=749.9 | mean_ep_steps=3741.4 ---
+  Causes:
+    Starve (food=0)       :    3 (  2.9%)
+    Thirst (drink=0)      :   16 ( 15.7%)
+    Energy (fatigue)      :    3 (  2.9%)
+    Poison potion         :   22 ( 21.6%)
+    Melee combat          :   49 ( 48.0%)
+    Projectile            :    6 (  5.9%)
+    Sleep+Ranged          :    1 (  1.0%)
+    Other                 :    2 (  2.0%)
+  Sleeping at death: 1 (1.0%) | Resting at death: 0 (0.0%)
+    Melee Pigman          :   49 ( 48.0%)
+    Proj  Fireball2       :    6 (  5.9%)
+    SleepRngd Fire Elemental :    1 (  1.0%)
+  Unused / State at death:
+    Unused potions >0 :   87/102 ( 85.3%, avg=6.38 among carriers)
+    Unused XP >0      :    0/102 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    3/102 (  2.9%) | Learned Iceball:  102 (100.0%)
+    Iron/Dia >=3      :   31/102 ( 30.4%)
+    Mean gear at death: armour=2.79 sword=3.37 pick=2.76 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F7 Ice Realm : 59 deaths (5.76% of episodes) | mean_floor_steps=451.3 | mean_ep_steps=3744.7 ---
+  Causes:
+    Starve (food=0)       :    3 (  5.1%)
+    Thirst (drink=0)      :    1 (  1.7%)
+    Poison potion         :    5 (  8.5%)
+    Melee combat          :   39 ( 66.1%)
+    Projectile            :    9 ( 15.3%)
+    Other                 :    2 (  3.4%)
+  Sleeping at death: 0 (0.0%) | Resting at death: 0 (0.0%)
+    Melee Frost Troll     :   39 ( 66.1%)
+    Proj  Iceball2        :    9 ( 15.3%)
+  Unused / State at death:
+    Unused potions >0 :   58/59 ( 98.3%, avg=6.14 among carriers)
+    Unused XP >0      :    0/59 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    0/59 (  0.0%) | Learned Iceball:   59 (100.0%)
+    Iron/Dia >=3      :   12/59 ( 20.3%)
+    Mean gear at death: armour=2.56 sword=3.36 pick=2.75 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F8 Graveyard (Boss) : 85 deaths (8.30% of episodes) | mean_floor_steps=1385.4 | mean_ep_steps=5591.8 ---
+  Causes:
+    Starve (food=0)       :    1 (  1.2%)
+    Poison potion         :    1 (  1.2%)
+    Melee combat          :   68 ( 80.0%)
+    Projectile            :   13 ( 15.3%)
+    Other                 :    2 (  2.4%)
+  Sleeping at death: 0 (0.0%) | Resting at death: 0 (0.0%)
+    Melee Zombie          :    5 (  5.9%)
+    Melee Gnome Warrior   :    3 (  3.5%)
+    Melee Orc Soldier     :    2 (  2.4%)
+    Melee Lizard          :    2 (  2.4%)
+    Melee Knight          :    5 (  5.9%)
+    Melee Troll           :   14 ( 16.5%)
+    Melee Pigman          :   16 ( 18.8%)
+    Melee Frost Troll     :   21 ( 24.7%)
+    Proj  Arrow           :    1 (  1.2%)
+    Proj  Dagger          :    2 (  2.4%)
+    Proj  Slimeball       :    4 (  4.7%)
+    Proj  Fireball2       :    3 (  3.5%)
+    Proj  Iceball2        :    3 (  3.5%)
+  Unused / State at death:
+    Unused potions >0 :   77/85 ( 90.6%, avg=5.62 among carriers)
+    Unused XP >0      :    0/85 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    0/85 (  0.0%) | Learned Iceball:   85 (100.0%)
+    Iron/Dia >=3      :   23/85 ( 27.1%)
+    Mean gear at death: armour=2.39 sword=3.47 pick=2.85 max_hp=11.00 fire=100.0% ice=100.0%
+
+=== ARRIVAL GEAR: CLEARED vs DIED ON FLOOR ===
+
+F1 Dungeon (entered 1002: cleared=958, died=44):
+  CLEARED (n=958): hp=8.8/9.0 arm=0.38(+e0.00[F0.00/I0.00,both=0%]) swd=2.62(+e0%) pick=2.00 bow=0.00 arr=1.4 trc=1.7 pot=0.00 sp=[0%,0%] d/s/i=1.0/1.0/1.0 step=326
+  DIED    (n= 44): hp=8.7/9.0 arm=0.52(+e0.00[F0.00/I0.00,both=0%]) swd=2.73(+e0%) pick=1.98 bow=0.00 arr=1.6 trc=2.0 pot=0.00 sp=[0%,0%] d/s/i=1.0/1.0/1.0 step=398
+
+F2 Gnomish Mines (entered 955: cleared=912, died=43):
+  CLEARED (n=912): hp=7.7/10.0 arm=0.87(+e0.00[F0.00/I0.00,both=0%]) swd=3.10(+e0%) pick=2.23 bow=1.00 arr=8.4 trc=31.4 pot=2.97 sp=[0%,0%] d/s/i=1.0/2.0/1.0 step=802
+  DIED    (n= 43): hp=7.3/10.0 arm=0.81(+e0.00[F0.00/I0.00,both=0%]) swd=3.12(+e0%) pick=2.53 bow=1.00 arr=7.4 trc=31.7 pot=3.49 sp=[0%,0%] d/s/i=1.0/2.0/1.0 step=940
+
+F3 Sewers (entered 911: cleared=887, died=24):
+  CLEARED (n=887): hp=7.6/10.0 arm=0.91(+e0.00[F0.00/I0.00,both=0%]) swd=3.10(+e0%) pick=2.25 bow=1.00 arr=4.3 trc=17.9 pot=2.96 sp=[0%,0%] d/s/i=1.0/2.0/2.0 step=1188
+  DIED    (n= 24): hp=7.1/10.0 arm=0.62(+e0.00[F0.00/I0.00,both=0%]) swd=3.12(+e0%) pick=2.25 bow=1.00 arr=2.2 trc=16.7 pot=3.42 sp=[0%,0%] d/s/i=1.0/2.0/2.0 step=1155
+
+F4 Vault (entered 885: cleared=813, died=72):
+  CLEARED (n=813): hp=8.6/10.0 arm=1.04(+e0.21[F0.00/I0.21,both=0%]) swd=3.19(+e15%) pick=2.48 bow=1.00 arr=6.1 trc=33.9 pot=6.59 sp=[49%,51%] d/s/i=1.0/2.0/3.0 step=1561
+  DIED    (n= 72): hp=8.1/10.0 arm=0.97(+e0.29[F0.00/I0.29,both=0%]) swd=3.19(+e25%) pick=2.56 bow=1.00 arr=6.1 trc=36.3 pot=6.31 sp=[54%,46%] d/s/i=1.0/2.0/3.0 step=1629
+
+F5 Troll Mines (entered 811: cleared=780, died=31):
+  CLEARED (n=780): hp=8.6/10.0 arm=1.17(+e0.51[F0.29/I0.22,both=4%]) swd=3.31(+e39%) pick=2.66 bow=1.00 arr=8.0 trc=51.5 pot=9.90 sp=[100%,100%] d/s/i=1.0/2.0/4.0 step=1991
+  DIED    (n= 31): hp=7.7/10.0 arm=1.03(+e0.42[F0.26/I0.16,both=3%]) swd=3.13(+e39%) pick=2.52 bow=1.00 arr=7.1 trc=53.0 pot=10.19 sp=[100%,100%] d/s/i=1.0/2.0/4.0 step=1873
+
+F6 Fire Realm (entered 766: cleared=685, died=81):
+  CLEARED (n=685): hp=8.7/10.0 arm=1.21(+e0.53[F0.30/I0.23,both=5%]) swd=3.33(+e39%) pick=2.67 bow=1.00 arr=0.2 trc=28.3 pot=8.99 sp=[100%,100%] d/s/i=2.0/2.0/4.0 step=2455
+  DIED    (n= 81): hp=8.7/10.0 arm=1.28(+e0.52[F0.28/I0.23,both=7%]) swd=3.20(+e41%) pick=2.68 bow=1.00 arr=0.4 trc=30.0 pot=9.04 sp=[100%,100%] d/s/i=2.0/2.0/4.0 step=2629
+
+F7 Ice Realm (entered 662: cleared=603, died=59):
+  CLEARED (n=603): hp=8.6/10.0 arm=2.57(+e0.55[F0.31/I0.24,both=5%]) swd=3.46(+e40%) pick=2.84 bow=1.00 arr=0.1 trc=39.5 pot=7.07 sp=[100%,100%] d/s/i=3.0/2.0/4.0 step=3241
+  DIED    (n= 59): hp=8.2/10.0 arm=2.53(+e0.46[F0.24/I0.22,both=3%]) swd=3.36(+e29%) pick=2.75 bow=1.00 arr=0.0 trc=39.2 pot=6.41 sp=[100%,100%] d/s/i=3.0/2.0/4.0 step=3079
+
+F8 Graveyard (Boss) (entered 593: cleared=508, died=85):
+  CLEARED (n=508): hp=9.7/10.0 arm=2.64(+e0.55[F0.30/I0.25,both=5%]) swd=3.46(+e41%) pick=2.84 bow=1.00 arr=0.0 trc=28.5 pot=7.03 sp=[100%,100%] d/s/i=4.0/2.0/4.0 step=4030
+  DIED    (n= 85): hp=9.4/10.0 arm=2.39(+e0.49[F0.31/I0.19,both=4%]) swd=3.47(+e40%) pick=2.85 bow=1.00 arr=0.0 trc=23.6 pot=6.53 sp=[100%,100%] d/s/i=4.0/2.0/4.0 step=4206
+
+=== KEY ACTION DISTRIBUTION PER FLOOR (% of steps on floor) ===
+  F0 Overworld       steps=  491014 | sleep= 1.37% rest= 0.02% pot= 0.00% bow= 0.08% fire= 0.00% ice= 0.00% asc= 0.00% desc= 0.31% lvlup= 0.01% pstone= 4377 enchs=   0 encha=   0
+  F1 Dungeon         steps=  412031 | sleep= 0.46% rest= 0.19% pot= 0.27% bow= 1.46% fire= 0.00% ice= 0.00% asc= 0.13% desc= 0.26% lvlup= 0.24% pstone= 4609 enchs=   0 encha=   0
+  F2 Gnomish Mines   steps=  332775 | sleep= 0.60% rest= 0.27% pot= 0.03% bow= 1.43% fire= 0.00% ice= 0.01% asc= 0.03% desc= 0.28% lvlup= 0.29% pstone= 4847 enchs=   0 encha=   0
+  F3 Sewers          steps=  382889 | sleep= 0.63% rest= 0.05% pot= 0.07% bow= 0.30% fire= 3.28% ice= 3.36% asc= 0.01% desc= 0.29% lvlup= 0.24% pstone=13577 enchs= 150 encha= 212
+  F4 Vault           steps=  393021 | sleep= 0.60% rest= 0.00% pot= 0.20% bow= 0.30% fire= 1.14% ice= 7.48% asc= 0.06% desc= 0.22% lvlup= 0.23% pstone= 9341 enchs= 228 encha= 271
+  F5 Troll Mines     steps=  510923 | sleep= 0.42% rest= 0.00% pot= 0.23% bow= 1.24% fire= 0.94% ice= 5.12% asc= 0.01% desc= 0.58% lvlup= 0.16% pstone=12016 enchs=   0 encha=   0
+  F6 Fire Realm      steps=  598263 | sleep= 0.46% rest= 0.00% pot= 0.24% bow= 0.01% fire= 0.05% ice= 6.28% asc= 0.37% desc= 0.31% lvlup= 0.13% pstone=26807 enchs=   0 encha=   0
+  F7 Ice Realm       steps=  442163 | sleep= 0.13% rest= 0.00% pot= 0.03% bow= 0.02% fire= 7.87% ice= 0.27% asc= 0.27% desc= 0.14% lvlup= 0.15% pstone=33958 enchs=   0 encha=   0
+  F8 Graveyard (Boss) steps= 1655093 | sleep= 0.04% rest= 0.23% pot= 0.08% bow= 0.00% fire= 6.22% ice= 3.91% asc= 0.00% desc= 0.00% lvlup= 0.04% pstone=27607 enchs=   0 encha=   0
+
+=== SLEEP SHELTER / BUNKER AUDIT (blk4 = solid/impassable cardinal walls around player at ACTION_SLEEP) ===
+  F0 Overworld       sleeps=  6729 | blk0= 12.7% blk1= 21.7% blk2= 28.1% blk3= 37.4% blk4(bunker)=  0.1% | >=3= 37.5% | pstone/ep=4.27
+  F1 Dungeon         sleeps=  1883 | blk0=  0.0% blk1=  0.1% blk2=  0.2% blk3= 99.7% blk4(bunker)=  0.0% | >=3= 99.7% | pstone/ep=4.50
+  F2 Gnomish Mines   sleeps=  2009 | blk0=  0.0% blk1=  0.0% blk2=  0.2% blk3= 99.7% blk4(bunker)=  0.0% | >=3= 99.7% | pstone/ep=4.73
+  F3 Sewers          sleeps=  2399 | blk0=  0.1% blk1=  0.0% blk2=  0.3% blk3= 99.6% blk4(bunker)=  0.0% | >=3= 99.6% | pstone/ep=13.26
+  F4 Vault           sleeps=  2361 | blk0=  0.1% blk1=  0.2% blk2=  0.1% blk3= 99.7% blk4(bunker)=  0.0% | >=3= 99.7% | pstone/ep=9.12
+  F5 Troll Mines     sleeps=  2123 | blk0=  0.0% blk1=  0.0% blk2=  0.1% blk3= 99.8% blk4(bunker)=  0.1% | >=3= 99.9% | pstone/ep=11.73
+  F6 Fire Realm      sleeps=  2765 | blk0=  0.0% blk1=  0.0% blk2=  0.0% blk3= 99.7% blk4(bunker)=  0.3% | >=3=100.0% | pstone/ep=26.18
+  F7 Ice Realm       sleeps=   589 | blk0=  0.0% blk1=  0.0% blk2=  0.0% blk3= 99.8% blk4(bunker)=  0.2% | >=3=100.0% | pstone/ep=33.16
+  F8 Graveyard (Boss) sleeps=   609 | blk0= 71.8% blk1= 25.8% blk2=  2.3% blk3=  0.2% blk4(bunker)=  0.0% | >=3=  0.2% | pstone/ep=26.96
+
+=== ENCHANTMENT OPPORTUNITY AUDIT (navigation vs mana scarcity vs policy choice) ===
+  F3 Sewers          facing=  1930 | +gem+arm=  404 | legal@0=  210 (chose= 197,  93.8%) | legal@>=1=   56 (chose=  15,  26.8%) | both_legal=  257 (swd= 21.0% arm= 79.0%)
+  F4 Vault           facing=  2309 | +gem+arm=  649 | legal@0=  215 (chose= 192,  89.3%) | legal@>=1=  198 (chose=  79,  39.9%) | both_legal=  360 (swd= 39.4% arm= 60.6%)

@@ -1,0 +1,10 @@
+Package {
+    name: "civ"
+    version: "0.1.0"
+    ffi: Ffi {
+        symbols: [
+            "bp_civ_reset_batch",
+            "bp_civ_step_batch",
+        ]
+    }
+}

@@ -1,0 +1,722 @@
+namespace civ;
+
+priv fn make_empty_world(seed: u32) -> CivWorld {
+    CivWorld {
+        rng: 0,
+        tick: 0,
+        next_token: 0,
+        episode: 0,
+        seed: seed,
+        map_ox: 0,
+        map_oy: 0,
+        map_rot: 0,
+        flags: 0,
+        births_total: 0,
+        kills_total: 0,
+        ep_person_ticks: 0,
+        ep_pvp_kills: 0,
+        ep_starve_deaths: 0,
+        ep_age_deaths: 0,
+        ep_births: 0,
+        ep_barters: 0,
+        ep_gifts: 0,
+        ep_protections: 0,
+        ep_camps: 0,
+        ep_recruits: 0,
+        ep_samples: 0,
+        ep_pad: 0,
+        ep_ret_sum: 0.0,
+        ep_gini_sum: 0.0,
+        ep_ent_sum: 0.0,
+        ep_pad_f: 0.0,
+        tiles: [0; 16384],
+        people_tok: [0; 16],
+        people_namer: [0; 16],
+        people_age: [0; 16],
+        people_lived: [0; 16],
+        people_hclk: [0; 16],
+        people_pad: [0; 16],
+        people_u8: [0; 512],
+        hotspots: [0; 40],
+        events: [0; 1280],
+    }
+}
+
+priv fn move_person_for_test(mut w: CivWorld, slot: u64, tx: u8, ty: u8) {
+    let pb = slot * PERSON_STRIDE
+    let ox = w.people_u8[pb + P_X]
+    let oy = w.people_u8[pb + P_Y]
+    let oti = tile_idx(ox, oy)
+    if t_occ(w, oti) == slot.to_u8() {
+        t_set_occ(mut w, oti, NONE_OCC)
+    }
+    let nti = tile_idx(tx, ty)
+    let cur = t_occ(w, nti)
+    if cur < NUM_AGENTS.to_u8() && cur != slot.to_u8() {
+        let (fx, fy) = find_free_tile(mut w, 2, 2, false)
+        t_set_occ(mut w, nti, NONE_OCC)
+        let cpb = cur.to_u64() * PERSON_STRIDE
+        w.people_u8[cpb + P_X] = fx
+        w.people_u8[cpb + P_Y] = fy
+        t_set_occ(mut w, tile_idx(fx, fy), cur)
+    }
+    w.people_u8[pb + P_X] = tx
+    w.people_u8[pb + P_Y] = ty
+    t_set_occ(mut w, nti, slot.to_u8())
+}
+
+priv fn assert_invariants(w: CivWorld) {
+    // 1. Tile occupancy matches living people 1:1, packed fields valid
+    let occ_count: [u32; 16] = [0; 16]
+    for idx in 0..MAP_N {
+        let ti = idx << 2
+        let occ = t_occ(w, ti)
+        assert(occ == NONE_OCC || occ < NUM_AGENTS.to_u8())
+        let has_occ_bit = (w.tiles[ti + TB1] & B1_OCC) != 0
+        assert(has_occ_bit == (occ < NUM_AGENTS.to_u8()))
+        assert(t_stock(w, ti) <= MAX_STOCK)
+        assert(t_fert(w, ti) <= 3)
+        assert(t_terrain(w, ti) <= 3)
+        if occ < NUM_AGENTS.to_u8() {
+            occ_count[occ.to_u64()] += 1
+        }
+    }
+    // 2. Slot modes, capacities, and reserved-birth consistency
+    let res_claimed: [u32; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        let pb = i * PERSON_STRIDE
+        let mode = w.people_u8[pb + P_SLOT_MODE]
+        if is_alive(w, i) {
+            assert(mode == SM_ALIVE)
+            assert(occ_count[i] == 1)
+            let x = w.people_u8[pb + P_X]
+            let y = w.people_u8[pb + P_Y]
+            assert(x < MAP_W.to_u8() && y < MAP_H.to_u8())
+            assert(t_occ(w, tile_idx(x, y)) == i.to_u8())
+            assert(w.people_tok[i] != 0)
+            assert(w.people_u8[pb + P_HP] > 0 && w.people_u8[pb + P_HP] <= MAX_HP)
+            assert(w.people_u8[pb + P_FOOD] <= MAX_FOOD)
+            assert(w.people_u8[pb + P_STAM] <= MAX_STAM)
+            assert(w.people_u8[pb + P_FOLL] <= MAX_FOLLOWERS)
+            assert(w.people_u8[pb + P_SEX] <= 1)
+            assert(w.people_u8[pb + P_FRUIT] <= MAX_ITEM)
+            assert(w.people_u8[pb + P_MEAT] <= MAX_ITEM)
+            assert(w.people_u8[pb + P_TIMB] <= MAX_ITEM)
+            assert(w.people_u8[pb + P_FLINT] <= MAX_ITEM)
+            assert(person_total_items(w, i) <= MAX_TOTAL_ITEMS)
+            let rslot = w.people_u8[pb + P_CHILD_SLOT]
+            if (w.people_u8[pb + P_STAT] & ST_GEST) != 0 {
+                assert(rslot < NUM_AGENTS.to_u8())
+                assert(w.people_u8[rslot.to_u64() * PERSON_STRIDE + P_SLOT_MODE] == SM_RESERVED)
+                res_claimed[rslot.to_u64()] += 1
+            } else {
+                assert(rslot == NONE_U8)
+            }
+        } else {
+            assert(mode == SM_VACANT || mode == SM_RESERVED)
+            assert(occ_count[i] == 0)
+            assert(w.people_tok[i] == 0)
+        }
+    }
+    for i in 0..NUM_AGENTS {
+        let mode = w.people_u8[i * PERSON_STRIDE + P_SLOT_MODE]
+        if mode == SM_RESERVED {
+            assert(res_claimed[i] == 1)
+        } else {
+            assert(res_claimed[i] == 0)
+        }
+    }
+    // 3. Follower counts match leader links AND leadership graph is strictly acyclic!
+    let foll_chk: [u8; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        if is_alive(w, i) {
+            let lead = w.people_u8[i * PERSON_STRIDE + P_LEAD]
+            if lead < NUM_AGENTS.to_u8() {
+                assert(is_alive(w, lead.to_u64()))
+                assert(lead.to_u64() != i)
+                foll_chk[lead.to_u64()] += 1
+                // Walk ancestors at most 16 hops: must terminate at NONE_U8 (no cycles!)
+                let cur = lead.to_u64()
+                let reached_root = for _ in 0..NUM_AGENTS {
+                    assert(cur != i)
+                    let nxt = w.people_u8[cur * PERSON_STRIDE + P_LEAD]
+                    if nxt >= NUM_AGENTS.to_u8() { break true }
+                    cur = nxt.to_u64()
+                } else {
+                    false
+                }
+                assert(reached_root)
+            }
+        }
+    }
+    for i in 0..NUM_AGENTS {
+        if is_alive(w, i) {
+            assert(w.people_u8[i * PERSON_STRIDE + P_FOLL] == foll_chk[i])
+        }
+    }
+}
+
+priv fn assert_mask_matches_oracle(w: CivWorld, mask: [u8]) {
+    for s in 0..NUM_AGENTS {
+        let mb = s * NUM_ATNS
+        assert(mask[mb] == 1)
+        for a in 0..NUM_ATNS {
+            let oracle: u8 = if is_action_legal(w, s, a) { 1 } else { 0 }
+            assert(mask[mb + a] == oracle)
+        }
+    }
+}
+
+test "reset_determinism_zero_sum_and_fast_mask_oracle" (seed: u64) {
+    let w1 = [make_empty_world((seed + 1).to_u32())]
+    let w2 = [make_empty_world((seed + 1).to_u32())]
+    let obs1: [u8; 9216] = [0; 9216]
+    let obs2: [u8; 9216] = [0; 9216]
+    let mask1: [u8; 1024] = [0; 1024]
+    let mask2: [u8; 1024] = [0; 1024]
+    bp_civ_reset_batch(mut w1, mut obs1, mut mask1)
+    bp_civ_reset_batch(mut w2, mut obs2, mut mask2)
+    assert_invariants(w1[0])
+    assert_mask_matches_oracle(w1[0], mask1)
+    for k in 0..9216u64 { assert(obs1[k] == obs2[k]) }
+    for k in 0..1024u64 { assert(mask1[k] == mask2[k]) }
+
+    // Initial state MUST have 12 living founders + 4 vacant slots (0..11 alive, 12..15 vacant)
+    for s in 0..INIT_FOUNDERS { assert(is_alive(w1[0], s)) }
+    for s in INIT_FOUNDERS..NUM_AGENTS {
+        assert(!is_alive(w1[0], s))
+        assert(w1[0].people_u8[s * PERSON_STRIDE + P_SLOT_MODE] == SM_VACANT)
+    }
+
+    let acts: [f32; 16] = [0.0; 16]
+    let rew1: [f32; 16] = [0.0; 16]
+    let rew2: [f32; 16] = [0.0; 16]
+    let term1: [f32; 16] = [0.0; 16]
+    let term2: [f32; 16] = [0.0; 16]
+    let log1: [f32; 16] = [0.0; 16]
+    let log2: [f32; 16] = [0.0; 16]
+    let prng: u32 = 1337
+    for _ in 0..128u64 {
+        for s in 0..NUM_AGENTS {
+            prng = hash_u32(prng, s.to_u32(), 77)
+            acts[s] = (prng & 63).to_f32()
+        }
+        bp_civ_step_batch(mut w1, acts, mut obs1, mut rew1, mut term1, mut mask1, mut log1)
+        bp_civ_step_batch(mut w2, acts, mut obs2, mut rew2, mut term2, mut mask2, mut log2)
+        assert_invariants(w1[0])
+        assert_mask_matches_oracle(w1[0], mask1)
+        let rsum: f32 = 0.0
+        for s in 0..NUM_AGENTS {
+            rsum += rew1[s]
+            assert(rew1[s] == rew2[s])
+            assert(term1[s] == term2[s])
+        }
+        let abs_sum = if rsum < 0.0 { -rsum } else { rsum }
+        assert(abs_sum < 1.0e-5)
+    }
+    for k in 0..9216u64 { assert(obs1[k] == obs2[k]) }
+}
+
+@budget(max_heap_allocs: 0)
+priv fn run_zero_alloc_full_lifecycle() {
+    let w = make_empty_world(7)
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let acts: [f32; 16] = [0.0; 16]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    reset_world(mut w)
+    write_obs_and_mask(w, mut obs, mut mask, 0)
+    // Exercise normal steps + periodic gini/entropy sampling (tick 64)
+    for t in 0..70u64 {
+        acts[0] = ((t & 7) + 1).to_f32()
+        step_world(mut w, acts, 0, mut rew, mut term, 0, mut log)
+        write_obs_and_mask(w, mut obs, mut mask, 0)
+    }
+    // Exercise death + 4096-tick episode flush + reset_world
+    kill_person(mut w, 1, 1)
+    w.tick = EPISODE_TICKS - 2
+    for _ in 0..4u64 {
+        step_world(mut w, acts, 0, mut rew, mut term, 0, mut log)
+        write_obs_and_mask(w, mut obs, mut mask, 0)
+    }
+    assert(log[4] == 1.0)
+    assert_invariants(w)
+}
+
+test "zero_heap_allocs_in_step" {
+    run_zero_alloc_full_lifecycle()
+}
+
+test "barter_atomicity_and_cap_conservation" {
+    let worlds = [make_empty_world(99)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut worlds, mut obs, mut mask)
+
+    // Case 1: Normal lossless bilateral trade (3 fruit <-> 3 timber)
+    move_person_for_test(mut worlds[0], 0, 20, 20)
+    move_person_for_test(mut worlds[0], 1, 21, 20)
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FRUIT] = 3
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_MEAT] = 0
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_TIMB] = 0
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FLINT] = 0
+
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_FRUIT] = 0
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_MEAT] = 0
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_TIMB] = 3
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_FLINT] = 0
+
+    let acts: [f32; 16] = [0.0; 16]
+    acts[0] = 42.0 // Trade East (40+2)
+    acts[1] = 46.0 // Trade West (40+6)
+    bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(worlds[0].people_u8[0 * PERSON_STRIDE + P_FRUIT] == 2)
+    assert(worlds[0].people_u8[0 * PERSON_STRIDE + P_TIMB] == 1)
+    assert(worlds[0].people_u8[1 * PERSON_STRIDE + P_FRUIT] == 1)
+    assert(worlds[0].people_u8[1 * PERSON_STRIDE + P_TIMB] == 2)
+    assert(worlds[0].ep_barters == 1)
+    let ev0 = 0 * EVENT_LANES * EVENT_BYTES + 2 * EVENT_BYTES
+    assert(worlds[0].events[ev0 + 4] == EV_TRADE)
+    assert(worlds[0].events[ev0] == (worlds[0].people_tok[1] & 255).to_u8())
+
+    // Case 2 (Astra P0 exploit regression!): Agent 0 has 2 fruit, Agent 1 has 8 fruit + 1 timber.
+    // Trade MUST be rejected as illegal so ZERO fruit is destroyed!
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FRUIT] = 2
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_MEAT] = 0
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_TIMB] = 0
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FLINT] = 0
+
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_FRUIT] = 8
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_MEAT] = 0
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_TIMB] = 1
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_FLINT] = 0
+
+    assert(!can_trade_pair(worlds[0], 0, 1))
+    assert(!is_action_legal(worlds[0], 0, 42))
+    assert(!is_action_legal(worlds[0], 1, 46))
+    write_obs_and_mask(worlds[0], mut obs, mut mask, 0)
+    assert(mask[0 * NUM_ATNS + 42] == 0)
+    assert(mask[1 * NUM_ATNS + 46] == 0)
+
+    bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    // Exact conservation: 2 + 8 = 10 fruit, 0 + 1 = 1 timber, no new trade counted!
+    assert(worlds[0].people_u8[0 * PERSON_STRIDE + P_FRUIT] == 2)
+    assert(worlds[0].people_u8[1 * PERSON_STRIDE + P_FRUIT] == 8)
+    assert(worlds[0].people_u8[1 * PERSON_STRIDE + P_TIMB] == 1)
+    assert(worlds[0].ep_barters == 1)
+    assert_invariants(worlds[0])
+}
+
+test "gather_cap_and_coop_hunting_exact_conservation" {
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+
+    // 1. Gather capacity enforcement: 15 total items blocks R_GAME (+2), 8 fruit blocks R_FRUIT (+1)
+    let wg = [make_empty_world(333)]
+    bp_civ_reset_batch(mut wg, mut obs, mut mask)
+    move_person_for_test(mut wg[0], 0, 10, 10)
+    t_set_res(mut wg[0], tile_idx(10, 10), R_GAME, 2)
+    wg[0].people_u8[P_FRUIT] = 8
+    wg[0].people_u8[P_TIMB] = 7
+    wg[0].people_u8[P_MEAT] = 0
+    wg[0].people_u8[P_FLINT] = 0
+    assert(person_total_items(wg[0], 0) == 15)
+    assert(!can_gather_tile(wg[0], 0, tile_idx(10, 10)))
+    assert(!is_action_legal(wg[0], 0, 9))
+    t_set_res(mut wg[0], tile_idx(10, 10), R_FRUIT, 2)
+    assert(!can_gather_tile(wg[0], 0, tile_idx(10, 10))) // already at 8 fruit!
+    wg[0].people_u8[P_FRUIT] = 7
+    assert(can_gather_tile(wg[0], 0, tile_idx(10, 10))) // 7+1 <= 8 and 14+1 <= 16 -> legal!
+
+    // 2. Cooperative hunting exact yield & conservation on BOTH stock == 1 AND stock == 2
+    let checked_s1 = false
+    let checked_s2_helper = false
+    let checked_s2_overflow = false
+    for trial in 0..40u32 {
+        // Test stock == 2 with helper having space: hunter gets +2 meat, helper gets +2 meat directly!
+        let w = [make_empty_world(4000 + trial)]
+        bp_civ_reset_batch(mut w, mut obs, mut mask)
+        for s in 2..INIT_FOUNDERS {
+            move_person_for_test(mut w[0], s, (40 + s).to_u8(), 40)
+        }
+        move_person_for_test(mut w[0], 0, 10, 10)
+        move_person_for_test(mut w[0], 1, 11, 10)
+        t_set_res(mut w[0], tile_idx(10, 10), R_GAME, 2)
+        w[0].people_u8[0 * PERSON_STRIDE + P_MEAT] = 0
+        w[0].people_u8[1 * PERSON_STRIDE + P_MEAT] = 0
+        let acts: [f32; 16] = [0.0; 16]
+        acts[0] = 9.0
+        bp_civ_step_batch(mut w, acts, mut obs, mut rew, mut term, mut mask, mut log)
+        if w[0].people_u8[0 * PERSON_STRIDE + P_MEAT] == 2 {
+            // Exact 4 meat yield preserved (2 hunter + 2 helper), tile still holds stock 1 R_GAME!
+            assert(w[0].people_u8[1 * PERSON_STRIDE + P_MEAT] == 2)
+            assert(t_kind(w[0], tile_idx(10, 10)) == R_GAME)
+            assert(t_stock(w[0], tile_idx(10, 10)) == 1)
+            checked_s2_helper = true
+        }
+
+        // Test stock == 2 when helper is FULL (8 meat): surplus MUST overflow losslessly onto adjacent tile!
+        let wo = [make_empty_world(4000 + trial)]
+        bp_civ_reset_batch(mut wo, mut obs, mut mask)
+        for s in 2..INIT_FOUNDERS {
+            move_person_for_test(mut wo[0], s, (40 + s).to_u8(), 40)
+        }
+        move_person_for_test(mut wo[0], 0, 10, 10)
+        move_person_for_test(mut wo[0], 1, 11, 10)
+        // Clear 3x3 around (10,10) so we can count exact dropped surplus
+        for dy in -1..2i32 {
+            for dx in -1..2i32 {
+                t_set_res(mut wo[0], tile_idx((10 + dx).to_u8(), (10 + dy).to_u8()), R_EMPTY, 0)
+            }
+        }
+        t_set_res(mut wo[0], tile_idx(10, 10), R_GAME, 2)
+        wo[0].people_u8[0 * PERSON_STRIDE + P_MEAT] = 0
+        wo[0].people_u8[1 * PERSON_STRIDE + P_MEAT] = 8
+        bp_civ_step_batch(mut wo, acts, mut obs, mut rew, mut term, mut mask, mut log)
+        if wo[0].people_u8[0 * PERSON_STRIDE + P_MEAT] == 2 {
+            let drop_sum: u32 = 0
+            for dy in -1..2i32 {
+                for dx in -1..2i32 {
+                    let ti = tile_idx((10 + dx).to_u8(), (10 + dy).to_u8())
+                    if t_kind(wo[0], ti) == R_DROP_FOOD {
+                        drop_sum += t_stock(wo[0], ti).to_u32()
+                    }
+                }
+            }
+            assert(drop_sum == 2)
+            assert(t_kind(wo[0], tile_idx(10, 10)) == R_GAME && t_stock(wo[0], tile_idx(10, 10)) == 1)
+            checked_s2_overflow = true
+        }
+
+        // Test stock == 1 with helper full: tile empties -> drop lands directly on (10,10)!
+        let w1 = [make_empty_world(4000 + trial)]
+        bp_civ_reset_batch(mut w1, mut obs, mut mask)
+        for s in 2..INIT_FOUNDERS {
+            move_person_for_test(mut w1[0], s, (40 + s).to_u8(), 40)
+        }
+        move_person_for_test(mut w1[0], 0, 10, 10)
+        move_person_for_test(mut w1[0], 1, 11, 10)
+        t_set_res(mut w1[0], tile_idx(10, 10), R_GAME, 1)
+        w1[0].people_u8[0 * PERSON_STRIDE + P_MEAT] = 0
+        w1[0].people_u8[1 * PERSON_STRIDE + P_MEAT] = 8
+        bp_civ_step_batch(mut w1, acts, mut obs, mut rew, mut term, mut mask, mut log)
+        if w1[0].people_u8[0 * PERSON_STRIDE + P_MEAT] == 2 {
+            assert(t_kind(w1[0], tile_idx(10, 10)) == R_DROP_FOOD)
+            assert(t_stock(w1[0], tile_idx(10, 10)) == 2)
+            checked_s1 = true
+        }
+        if checked_s1 && checked_s2_helper && checked_s2_overflow { break }
+    }
+    assert(checked_s1 && checked_s2_helper && checked_s2_overflow)
+}
+
+test "natural_12_founder_reproduction_slot_reservation_and_parent_token" {
+    let wb = [make_empty_world(555)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut wb, mut obs, mut mask)
+
+    // NO artificial kill_person! Slots 12..15 are naturally vacant!
+    for s in 0..INIT_FOUNDERS {
+        move_person_for_test(mut wb[0], s, (10 + s * 2).to_u8(), 10)
+        wb[0].people_u8[s * PERSON_STRIDE + P_FOOD] = 14
+    }
+    // Place mother (slot 0, female, clan root 7) at (20,20) and father (slot 1, male) at (21,20)
+    move_person_for_test(mut wb[0], 0, 20, 20)
+    move_person_for_test(mut wb[0], 1, 21, 20)
+    wb[0].people_u8[0 * PERSON_STRIDE + P_SEX] = 0
+    wb[0].people_u8[0 * PERSON_STRIDE + P_NAME] = (7 << 4) | 3
+    wb[0].people_u8[1 * PERSON_STRIDE + P_SEX] = 1
+    let mom_tok = wb[0].people_tok[0]
+
+    // Tick 1: reciprocal mate -> reserves slot 12 (SM_RESERVED)!
+    let acts: [f32; 16] = [0.0; 16]
+    acts[0] = 50.0 // East (48+2)
+    acts[1] = 54.0 // West (48+6)
+    bp_civ_step_batch(mut wb, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert((wb[0].people_u8[0 * PERSON_STRIDE + P_STAT] & ST_GEST) != 0)
+    let rslot = wb[0].people_u8[0 * PERSON_STRIDE + P_CHILD_SLOT].to_u64()
+    assert(rslot == 12)
+    assert(wb[0].people_u8[rslot * PERSON_STRIDE + P_SLOT_MODE] == SM_RESERVED)
+    assert_invariants(wb[0])
+
+    // Sub-test A: verify maternal death releases reserved slot cleanly!
+    let wd = [wb[0]]
+    kill_person(mut wd[0], 0, 1)
+    assert(wd[0].people_u8[rslot * PERSON_STRIDE + P_SLOT_MODE] == SM_VACANT)
+    assert_invariants(wd[0])
+
+    // Sub-test B: carry pregnancy to delivery (23 more ticks; total 24)
+    acts[0] = 0.0
+    acts[1] = 0.0
+    for s in 0..INIT_FOUNDERS { wb[0].people_u8[s * PERSON_STRIDE + P_FOOD] = 14 }
+    let birth_tick_seen = false
+    for _ in 0..25u64 {
+        bp_civ_step_batch(mut wb, acts, mut obs, mut rew, mut term, mut mask, mut log)
+        if is_alive(wb[0], rslot) {
+            // Birth happened in Phase 8b AFTER metabolism:
+            // (1) newborn age MUST be 0 (zero slot-order aging bias even though rslot=12 > mom=0!),
+            // (2) terminal[rslot] MUST be 1.0 for clean RNN reset,
+            // (3) reward[rslot] MUST be exact 0.0 on pre-entry transition,
+            // (4) mother got positive relative birth reward!
+            assert(wb[0].people_age[rslot] == 0)
+            assert(term[rslot] == 1.0)
+            assert(rew[rslot] == 0.0)
+            assert(rew[0] > 0.03)
+            birth_tick_seen = true
+            break
+        }
+    }
+    assert(birth_tick_seen)
+    assert(wb[0].people_namer[rslot] == mom_tok)
+    assert(((wb[0].people_u8[rslot * PERSON_STRIDE + P_NAME] >> 4) & 15) == 7)
+    assert(wb[0].births_total == 1)
+    assert_invariants(wb[0])
+
+    // Sub-test C: P1 #7 parent-token check on maturation!
+    // Advance child to age 63, then replace slot 0 with a DIFFERENT founder (new token!).
+    // On tick 64 maturation, slot 0 MUST NOT receive the +0.15 maturation reward!
+    wb[0].people_age[rslot] = MATURE_AGE - 1
+    for s in 0..NUM_AGENTS {
+        if is_alive(wb[0], s) { wb[0].people_u8[s * PERSON_STRIDE + P_FOOD] = 14 }
+    }
+    let wb_real_mom = [wb[0]]
+    bp_civ_step_batch(mut wb_real_mom, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(rew[0] > 0.10) // real mother gets +0.15 centered maturation credit!
+
+    // Now kill real mother & put a stranger in slot 0 before maturation!
+    kill_person(mut wb[0], 0, 1)
+    spawn_person_at(mut wb[0], 0, 20, 20, 0, 1, 1, 0, NONE_U8, false)
+    assert(wb[0].people_tok[0] != mom_tok)
+    bp_civ_step_batch(mut wb, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    // Stranger in slot 0 MUST get ~0.0 (exact same as every other non-parent survivor!), NOT +0.15!
+    let diff = rew[0] - rew[1]
+    let adiff = if diff < 0.0 { -diff } else { diff }
+    assert(adiff < 1.0e-5)
+    assert_invariants(wb[0])
+}
+
+test "anti_kos_protection_zero_food_corpse_loot_and_camp_cleanup" {
+    let worlds = [make_empty_world(777)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut worlds, mut obs, mut mask)
+
+    for s in 0..INIT_FOUNDERS {
+        move_person_for_test(mut worlds[0], s, (10 + s * 2).to_u8(), 10)
+    }
+    move_person_for_test(mut worlds[0], 0, 30, 30)
+    move_person_for_test(mut worlds[0], 1, 31, 30)
+    move_person_for_test(mut worlds[0], 2, 29, 30)
+
+    // Clear 3x3 around (30,30) and build a camp for slot 0 on (30,30)
+    for dy in -1..2i32 {
+        for dx in -1..2i32 {
+            let ti = tile_idx((30 + dx).to_u8(), (30 + dy).to_u8())
+            t_set_res(mut worlds[0], ti, R_EMPTY, 0)
+            t_set_camp(mut worlds[0], ti, NONE_OCC, false)
+        }
+    }
+    t_set_camp(mut worlds[0], tile_idx(30, 30), 0, true)
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_CAMP_X] = 30
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_CAMP_Y] = 30
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_HP] = 10
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FOOD] = 10
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FRUIT] = 5
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_TIMB] = 4
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_WEAP] = 2 // raw atk = 7
+    worlds[0].people_u8[2 * PERSON_STRIDE + P_FRUIT] = 3
+
+    let atk_tok = worlds[0].people_tok[1]
+    let prot_tok = worlds[0].people_tok[2]
+
+    // Tick 1: Attacker strikes West (22), Protector shields East (58)
+    let acts: [f32; 16] = [0.0; 16]
+    acts[1] = 22.0
+    acts[2] = 58.0
+    bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(worlds[0].people_u8[0 * PERSON_STRIDE + P_HP] == 7)
+    let ev_e = 0 * EVENT_LANES * EVENT_BYTES + 2 * EVENT_BYTES
+    let ev_w = 0 * EVENT_LANES * EVENT_BYTES + 6 * EVENT_BYTES
+    assert(worlds[0].events[ev_e + 4] == EV_DAMAGE && worlds[0].events[ev_e] == (atk_tok & 255).to_u8())
+    assert(worlds[0].events[ev_w + 4] == EV_PROTECT && worlds[0].events[ev_w] == (prot_tok & 255).to_u8())
+
+    // Zero-food target protected MUST NOT heal HP!
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_FOOD] = 0
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_HP] = 10
+    worlds[0].people_hclk[0] = 0
+    acts[1] = 0.0
+    acts[2] = 58.0
+    bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(worlds[0].people_u8[0 * PERSON_STRIDE + P_HP] == 10) // no free heal when starving!
+    assert(worlds[0].events[ev_e + 4] == EV_NONE) // prior tick damage event cleared!
+
+    // Tick 3: Lethal hit -> BOTH 5 food AND 4 mat conserved in 3x3 nearby drops AND camp structure cleared!
+    worlds[0].people_u8[0 * PERSON_STRIDE + P_HP] = 2
+    worlds[0].people_u8[1 * PERSON_STRIDE + P_CD] = 0
+    acts[1] = 22.0
+    acts[2] = 0.0
+    bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(!is_alive(worlds[0], 0))
+    assert(term[0] == 1.0)
+    assert(worlds[0].kills_total == 1)
+    assert(t_struct(worlds[0], tile_idx(30, 30)) == 0) // camp ruin cleanly cleared!
+    assert(t_owner(worlds[0], tile_idx(30, 30)) == NONE_OCC)
+    let food_drops: u32 = 0
+    let mat_drops: u32 = 0
+    for dy in -1..2i32 {
+        for dx in -1..2i32 {
+            let ti = tile_idx((30 + dx).to_u8(), (30 + dy).to_u8())
+            let kd = t_kind(worlds[0], ti)
+            let st = t_stock(worlds[0], ti).to_u32()
+            if kd == R_DROP_FOOD { food_drops += st }
+            else if kd == R_DROP_MAT { mat_drops += st }
+        }
+    }
+    assert(food_drops == 5 && mat_drops == 4)
+    assert_invariants(worlds[0])
+}
+
+test "acyclic_hierarchy_and_active_faction_propagation" {
+    let w = [make_empty_world(888)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut w, mut obs, mut mask)
+
+    for s in 0..INIT_FOUNDERS {
+        move_person_for_test(mut w[0], s, (5 + s * 2).to_u8(), 5)
+        w[0].people_u8[s * PERSON_STRIDE + P_FOOD] = 12
+        w[0].people_u8[s * PERSON_STRIDE + P_SEX] = 1 // same sex -> recruitment, not mating
+    }
+    // Build chain: 0 <- 1 <- 2, and give 2 three followers (3,4,5) so 2 has MORE followers than 0!
+    w[0].people_u8[1 * PERSON_STRIDE + P_LEAD] = 0
+    w[0].people_u8[0 * PERSON_STRIDE + P_FOLL] = 1
+    w[0].people_u8[2 * PERSON_STRIDE + P_LEAD] = 1
+    w[0].people_u8[1 * PERSON_STRIDE + P_FOLL] = 1
+    for f in 3..6u64 {
+        w[0].people_u8[f * PERSON_STRIDE + P_LEAD] = 2
+    }
+    w[0].people_u8[2 * PERSON_STRIDE + P_FOLL] = 3
+    assert_invariants(w[0])
+
+    // Now place 2 adjacent to ancestor 0 and attempt reciprocal recruit!
+    // Without cycle protection, 2 (foll=3) would recruit 0 (foll=1), forming 0 <- 1 <- 2 <- 0!
+    move_person_for_test(mut w[0], 0, 25, 25)
+    move_person_for_test(mut w[0], 2, 26, 25)
+    let acts: [f32; 16] = [0.0; 16]
+    acts[0] = 50.0 // East
+    acts[2] = 54.0 // West
+    bp_civ_step_batch(mut w, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(w[0].people_u8[0 * PERSON_STRIDE + P_LEAD] == NONE_U8) // cycle blocked!
+    assert_invariants(w[0])
+
+    // Verify active faction propagation: set slot 6's active faction to 11 (different from name root),
+    // recruit slot 7 -> slot 7 must adopt active faction 11!
+    move_person_for_test(mut w[0], 6, 35, 35)
+    move_person_for_test(mut w[0], 7, 36, 35)
+    w[0].people_u8[6 * PERSON_STRIDE + P_FACT] = 11
+    w[0].people_u8[6 * PERSON_STRIDE + P_NAME] = (2 << 4) | 1
+    w[0].people_u8[6 * PERSON_STRIDE + P_FOLL] = 0
+    w[0].people_u8[7 * PERSON_STRIDE + P_FOLL] = 0
+    w[0].people_tok[6] = 900000
+    w[0].people_tok[7] = 100000
+    let acts2: [f32; 16] = [0.0; 16]
+    acts2[6] = 50.0
+    acts2[7] = 54.0
+    bp_civ_step_batch(mut w, acts2, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(w[0].people_u8[7 * PERSON_STRIDE + P_LEAD] == 6)
+    assert(w[0].people_u8[7 * PERSON_STRIDE + P_FACT] == 11)
+    assert_invariants(w[0])
+}
+
+test "full_4096_episode_telemetry_senescence_and_age_clamp" {
+    let w = [make_empty_world(1234)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut w, mut obs, mut mask)
+
+    // 1. P1 #11 regression: wide u16 age (4159) MUST clamp to 255 in obs byte 546+28 (NOT wrap to 3!)
+    w[0].people_age[0] = 4159
+    write_obs_and_mask(w[0], mut obs, mut mask, 0)
+    assert(obs[0 * OBS_SIZE + 546 + 28] == 255)
+    // Vacant slot 12 obs MUST be all zeros!
+    for k in 0..OBS_SIZE { assert(obs[12 * OBS_SIZE + k] == 0) }
+
+    // 2. Senescence check: founder reaching MAX_AGE (1024) dies cleanly of old age!
+    w[0].people_age[0] = MAX_AGE - 1
+    let acts: [f32; 16] = [0.0; 16]
+    bp_civ_step_batch(mut w, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    assert(!is_alive(w[0], 0))
+    assert(term[0] == 1.0)
+    assert(w[0].ep_age_deaths == 1)
+
+    // 3. P0 #1 regression: full 4096-tick death-free survival (kept fed & reset age before 1024)
+    // MUST still flush log[4] == 1.0 (so eval NEVER hangs!) with positive perf/score/episode_length!
+    bp_civ_reset_batch(mut w, mut obs, mut mask)
+    for k in 0..16u64 { log[k] = 0.0 }
+    for t in 0..4096u64 {
+        for s in 0..INIT_FOUNDERS {
+            let pb = s * PERSON_STRIDE
+            w[0].people_u8[pb + P_FOOD] = 12
+            w[0].people_age[s] = 100
+        }
+        bp_civ_step_batch(mut w, acts, mut obs, mut rew, mut term, mut mask, mut log)
+        if t < 4095 {
+            assert(log[4] == 0.0)
+        }
+    }
+    // Exactly 1 completed world logged! Zero deaths, 12/16 = 0.75 perf, 3072.0 mean ticks!
+    assert(log[4] == 1.0)
+    assert(log[7] == 0.0 && log[8] == 0.0)
+    assert(log[0] > 0.74 && log[0] < 0.76)
+    assert(log[1] > 3070.0 && log[1] < 3074.0)
+    assert(log[15] == 1.0)
+    for s in 0..NUM_AGENTS { assert(term[s] == 1.0) }
+    assert(w[0].tick == 0) // cleanly reset for next episode!
+    assert_invariants(w[0])
+}
+
+test "ecology_hotspots_shift_and_supply_bounded" {
+    let worlds = [make_empty_world(2026)]
+    let obs: [u8; 9216] = [0; 9216]
+    let mask: [u8; 1024] = [0; 1024]
+    let acts: [f32; 16] = [0.0; 16]
+    let rew: [f32; 16] = [0.0; 16]
+    let term: [f32; 16] = [0.0; 16]
+    let log: [f32; 16] = [0.0; 16]
+    bp_civ_reset_batch(mut worlds, mut obs, mut mask)
+    let hx0 = worlds[0].hotspots[0]
+    let hy0 = worlds[0].hotspots[1]
+    for _ in 0..64u64 {
+        bp_civ_step_batch(mut worlds, acts, mut obs, mut rew, mut term, mut mask, mut log)
+    }
+    assert(worlds[0].hotspots[0] != hx0 || worlds[0].hotspots[1] != hy0)
+    let f3: u32 = 0
+    let f0: u32 = 0
+    for idx in 0..MAP_N {
+        let f = t_fert(worlds[0], idx << 2)
+        if f == 3 { f3 += 1 } else if f == 0 { f0 += 1 }
+    }
+    assert(f3 > 400 && f0 > 1000)
+    assert_invariants(worlds[0])
+}

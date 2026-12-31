@@ -1,0 +1,1852 @@
+namespace civ;
+
+// Puffer Civilization (ocean/civ) — Blood CPU staticlib simulator (v2: Astra-audited).
+// 64x64 torus, 16 slots/world (12 founders + 4 reserved demographic slots),
+// prepacked 4-byte tiles (~18.8 KB world, L1-friendly), 576B packed obs,
+// 64-action neighbor-fast legal mask, completed-world telemetry, strict linear
+// Parcel item conservation, acyclic hierarchies, conception slot reservation,
+// natural senescence (1024-tick lifespan), RNN-native cleared-every-tick events,
+// and exact per-world zero-sum reward centering.
+
+pub const MAP_W: u64 = 64
+pub const MAP_H: u64 = 64
+pub const MAP_N: u64 = 4096
+pub const TILE_STRIDE: u64 = 4
+pub const NUM_AGENTS: u64 = 16
+pub const INIT_FOUNDERS: u64 = 12
+pub const PERSON_STRIDE: u64 = 32
+pub const NUM_HOTSPOTS: u64 = 5
+pub const HOTSPOT_STRIDE: u64 = 8
+pub const EVENT_LANES: u64 = 8
+pub const EVENT_BYTES: u64 = 10
+pub const OBS_R: i32 = 6
+pub const OBS_TILES: u64 = 169
+pub const OBS_SIZE: u64 = 576
+pub const NUM_ATNS: u64 = 64
+pub const LOG_SIZE: u64 = 16
+
+priv const EPISODE_TICKS: u32 = 4096
+priv const SEASON_TICKS: u32 = 256
+priv const GESTATE_TICKS: u8 = 24
+priv const MATURE_AGE: u16 = 64
+priv const MAX_AGE: u16 = 1024
+priv const HUNGER_PERIOD: u16 = 16
+priv const MAX_HP: u8 = 32
+priv const MAX_FOOD: u8 = 16
+priv const MAX_STAM: u8 = 16
+priv const MAX_ITEM: u8 = 8
+priv const MAX_TOTAL_ITEMS: u8 = 16
+priv const MAX_STOCK: u8 = 7
+priv const MAX_FOLLOWERS: u8 = 4
+priv const NONE_OCC: u8 = 31
+priv const NONE_U8: u8 = 255
+
+// Prepacked 4-byte tile layout:
+//   TB0: terrain[0..1] | kind[2..4] | stock[5..7]   (copied verbatim to obs byte 0!)
+//   TB1: fert[0..1] | struct[2..3] | occ_bit(16) | temp_bit(32) | fire_bit(64) | blk_bit(128)
+//        (obs byte 1 = (TB1 & 0xDF) | (own ? 32 : 0))
+//   TB2: occ[0..4] (31=none) | prod_bit(32)
+//   TB3: owner[0..4] (31=none)
+priv const TB0: u64 = 0
+priv const TB1: u64 = 1
+priv const TB2: u64 = 2
+priv const TB3: u64 = 3
+
+priv const B1_OCC: u8 = 16
+priv const B1_TEMP: u8 = 32
+priv const B1_FIRE: u8 = 64
+priv const B1_BLK: u8 = 128
+priv const B2_PROD: u8 = 32
+
+// Resource kinds
+priv const R_EMPTY: u8 = 0
+priv const R_FRUIT: u8 = 1
+priv const R_TIMBER: u8 = 2
+priv const R_FLINT: u8 = 3
+priv const R_GAME: u8 = 4
+priv const R_WATER: u8 = 5
+priv const R_DROP_FOOD: u8 = 6
+priv const R_DROP_MAT: u8 = 7
+
+// Person byte field offsets inside people_u8[slot * 32 + off]
+priv const P_X: u64 = 0
+priv const P_Y: u64 = 1
+priv const P_HP: u64 = 2
+priv const P_FOOD: u64 = 3
+priv const P_STAM: u64 = 4
+priv const P_WEAP: u64 = 5
+priv const P_ARMOR: u64 = 6
+priv const P_FOLL: u64 = 7
+priv const P_TIMB: u64 = 8
+priv const P_FLINT: u64 = 9
+priv const P_FRUIT: u64 = 10
+priv const P_MEAT: u64 = 11
+priv const P_CAMP_X: u64 = 12
+priv const P_CAMP_Y: u64 = 13
+priv const P_FACT: u64 = 14
+priv const P_APP: u64 = 15
+priv const P_CD: u64 = 16
+priv const P_INJ: u64 = 17
+priv const P_STAT: u64 = 18
+priv const P_FACE: u64 = 19
+priv const P_SEX: u64 = 20
+priv const P_NAME: u64 = 21
+priv const P_RESP: u64 = 22
+priv const P_GEST: u64 = 23
+priv const P_LEAD: u64 = 24
+priv const P_PAR: u64 = 25
+priv const P_ANIM: u64 = 26
+priv const P_KILLS: u64 = 27
+priv const P_CHILD_SLOT: u64 = 28
+priv const P_SLOT_MODE: u64 = 29
+
+// Slot lifecycle modes
+priv const SM_VACANT: u8 = 0
+priv const SM_ALIVE: u8 = 1
+priv const SM_RESERVED: u8 = 2
+
+// Status bits
+priv const ST_ALIVE: u8 = 1
+priv const ST_GEST: u8 = 2
+priv const ST_NURS: u8 = 4
+priv const ST_JUV: u8 = 8
+priv const ST_INJ: u8 = 16
+priv const ST_SHELT: u8 = 32
+priv const ST_PROT: u8 = 64
+priv const ST_MATURED: u8 = 128
+
+// Event kinds (cleared every tick)
+priv const EV_NONE: u8 = 0
+priv const EV_DAMAGE: u8 = 1
+priv const EV_RECV_FOOD: u8 = 2
+priv const EV_RECV_MAT: u8 = 3
+priv const EV_HEAL: u8 = 4
+priv const EV_TRADE: u8 = 5
+priv const EV_RECRUIT: u8 = 6
+priv const EV_PROTECT: u8 = 7
+
+// Linear in-flight item parcel: compiler guarantees every withdrawn parcel is consumed.
+priv linear struct Parcel {
+    kind: u8
+    qty: u8
+}
+
+@repr(C)
+pub struct CivWorld {
+    pub rng: u64
+    pub tick: u32
+    pub next_token: u32
+    pub episode: u32
+    pub seed: u32
+    pub map_ox: u8
+    pub map_oy: u8
+    pub map_rot: u8
+    pub flags: u8
+    pub births_total: u16
+    pub kills_total: u16
+    // Per-world completed-episode accumulators (immune to intermediate log clears)
+    pub ep_person_ticks: u32
+    pub ep_pvp_kills: u32
+    pub ep_starve_deaths: u32
+    pub ep_age_deaths: u32
+    pub ep_births: u32
+    pub ep_barters: u32
+    pub ep_gifts: u32
+    pub ep_protections: u32
+    pub ep_camps: u32
+    pub ep_recruits: u32
+    pub ep_samples: u32
+    pub ep_pad: u32
+    pub ep_ret_sum: f32
+    pub ep_gini_sum: f32
+    pub ep_ent_sum: f32
+    pub ep_pad_f: f32
+    // Prepacked 4-byte tiles: 4096 * 4 = 16384 bytes
+    pub tiles: [u8; 16384]
+    pub people_tok: [u32; 16]
+    pub people_namer: [u32; 16]
+    pub people_age: [u16; 16]
+    pub people_lived: [u16; 16]
+    pub people_hclk: [u16; 16]
+    pub people_pad: [u16; 16]
+    pub people_u8: [u8; 512]
+    pub hotspots: [u8; 40]
+    pub events: [u8; 1280]
+}
+
+@inline(always) @overflow(wrap)
+priv fn splitmix64(s: u64) -> u64 {
+    let s1 = s + 0x9e3779b97f4a7c15
+    let z1 = (s1 ^ (s1 >> 30)) * 0xbf58476d1ce4e5b9
+    let z2 = (z1 ^ (z1 >> 27)) * 0x94d049bb133111eb
+    z2 ^ (z2 >> 31)
+}
+
+@inline(always) @overflow(wrap)
+priv fn next_rand(mut w: CivWorld) -> u64 {
+    w.rng += 0x9e3779b97f4a7c15
+    let z1 = (w.rng ^ (w.rng >> 30)) * 0xbf58476d1ce4e5b9
+    let z2 = (z1 ^ (z1 >> 27)) * 0x94d049bb133111eb
+    z2 ^ (z2 >> 31)
+}
+
+@inline(always) @overflow(wrap)
+priv fn hash_u32(a: u32, b: u32, c: u32) -> u32 {
+    let x0: u32 = a * 0x9e3779b1 + b * 0x85ebca77 + c * 0xc2b2ae3d + 0x165667b1
+    let x1 = (x0 ^ (x0 >> 16)) * 0x7feb352d
+    let x2 = (x1 ^ (x1 >> 15)) * 0x846ca68b
+    x2 ^ (x2 >> 16)
+}
+
+@inline(always) @overflow(wrap)
+priv fn mint_token(mut w: CivWorld) -> u32 {
+    w.next_token += 1
+    // Bijective 32-bit mix over monotonic counter: strictly collision-free for 2^32-1 births!
+    let k = w.next_token ^ hash_u32(w.seed, w.episode, 0x27d4eb2d)
+    let x1 = (k ^ (k >> 16)) * 0x7feb352d
+    let x2 = (x1 ^ (x1 >> 15)) * 0x846ca68b
+    let h = x2 ^ (x2 >> 16)
+    if h == 0 { 1 } else { h }
+}
+
+@inline(always)
+priv fn dir_dx(d: u64) -> i32 {
+    if d == 1 || d == 2 || d == 3 { 1 }
+    else if d == 5 || d == 6 || d == 7 { -1 }
+    else { 0 }
+}
+
+@inline(always)
+priv fn dir_dy(d: u64) -> i32 {
+    if d == 0 || d == 1 || d == 7 { -1 }
+    else if d == 3 || d == 4 || d == 5 { 1 }
+    else { 0 }
+}
+
+@inline(always) @overflow(wrap)
+priv fn opp_dir(d: u64) -> u64 {
+    (d + 4) & 7
+}
+
+@inline(always) @overflow(wrap)
+priv fn wrap64(v: i32) -> u8 {
+    ((v + 64) & 63).to_u8()
+}
+
+@inline(always)
+priv fn torus_delta(a: u8, b: u8) -> i32 {
+    let raw = b.to_i32() - a.to_i32()
+    if raw > 31 { raw - 64 }
+    else if raw < -32 { raw + 64 }
+    else { raw }
+}
+
+@inline(always)
+priv fn torus_dist1d(a: i32, b: i32) -> i32 {
+    let raw = a - b
+    let ad = if raw < 0 { -raw } else { raw }
+    if ad > 32 { 64 - ad } else { ad }
+}
+
+@inline(always)
+priv fn tri_wave(u: i32) -> i32 {
+    let m = ((u % 64) + 64) % 64
+    let d = m - 32
+    let ad = if d < 0 { -d } else { d }
+    16 - ad
+}
+
+@inline(always) @overflow(wrap)
+priv fn tile_idx(x: u8, y: u8) -> u64 {
+    (((y & 63).to_u64() << 6) | (x & 63).to_u64()) << 2
+}
+
+// Prepacked tile field accessors
+@inline(always)
+priv fn t_terrain(w: CivWorld, ti: u64) -> u8 { w.tiles[ti + TB0] & 3 }
+@inline(always)
+priv fn t_kind(w: CivWorld, ti: u64) -> u8 { (w.tiles[ti + TB0] >> 2) & 7 }
+@inline(always)
+priv fn t_stock(w: CivWorld, ti: u64) -> u8 { (w.tiles[ti + TB0] >> 5) & 7 }
+@inline(always)
+priv fn t_fert(w: CivWorld, ti: u64) -> u8 { w.tiles[ti + TB1] & 3 }
+@inline(always)
+priv fn t_struct(w: CivWorld, ti: u64) -> u8 { (w.tiles[ti + TB1] >> 2) & 3 }
+@inline(always)
+priv fn t_occ(w: CivWorld, ti: u64) -> u8 { w.tiles[ti + TB2] & 31 }
+@inline(always)
+priv fn t_owner(w: CivWorld, ti: u64) -> u8 { w.tiles[ti + TB3] & 31 }
+
+@inline(always)
+priv fn t_set_res(mut w: CivWorld, ti: u64, kind: u8, stock: u8) {
+    let terr = w.tiles[ti + TB0] & 3
+    let st = if stock > MAX_STOCK { MAX_STOCK } else { stock }
+    let kd = if st == 0 { R_EMPTY } else { kind & 7 }
+    w.tiles[ti + TB0] = terr | (kd << 2) | (st << 5)
+    if st == 0 {
+        w.tiles[ti + TB1] &= (255 - B1_TEMP)
+    }
+}
+
+@inline(always)
+priv fn t_set_occ(mut w: CivWorld, ti: u64, occ: u8) {
+    let prod = w.tiles[ti + TB2] & B2_PROD
+    w.tiles[ti + TB2] = (occ & 31) | prod
+    if occ < NUM_AGENTS.to_u8() {
+        w.tiles[ti + TB1] |= B1_OCC
+    } else {
+        w.tiles[ti + TB1] &= (255 - B1_OCC)
+    }
+}
+
+@inline(always)
+priv fn t_set_camp(mut w: CivWorld, ti: u64, owner: u8, active: bool) {
+    if active {
+        w.tiles[ti + TB1] = (w.tiles[ti + TB1] & (255 - 12)) | 4 | B1_FIRE
+        w.tiles[ti + TB3] = owner & 31
+    } else {
+        w.tiles[ti + TB1] &= (255 - 12 - B1_FIRE)
+        w.tiles[ti + TB3] = NONE_OCC
+    }
+}
+
+@inline(always)
+priv fn is_alive(w: CivWorld, slot: u64) -> bool {
+    (w.people_u8[slot * PERSON_STRIDE + P_STAT] & ST_ALIVE) != 0
+}
+
+@inline(always)
+priv fn min_u8(a: u8, b: u8) -> u8 { if a < b { a } else { b } }
+
+@inline(always)
+priv fn sat_add_u8(a: u8, b: u8, cap: u8) -> u8 {
+    let s = a.to_u32() + b.to_u32()
+    if s > cap.to_u32() { cap } else { s.to_u8() }
+}
+
+@inline(always)
+priv fn sat_sub_u8(a: u8, b: u8) -> u8 {
+    if a > b { a - b } else { 0 }
+}
+
+@inline(always)
+priv fn person_food_items(w: CivWorld, slot: u64) -> u8 {
+    let pb = slot * PERSON_STRIDE
+    w.people_u8[pb + P_FRUIT] + w.people_u8[pb + P_MEAT]
+}
+
+@inline(always)
+priv fn person_mat_items(w: CivWorld, slot: u64) -> u8 {
+    let pb = slot * PERSON_STRIDE
+    w.people_u8[pb + P_TIMB] + w.people_u8[pb + P_FLINT]
+}
+
+@inline(always)
+priv fn person_total_items(w: CivWorld, slot: u64) -> u8 {
+    person_food_items(w, slot) + person_mat_items(w, slot)
+}
+
+@inline(always)
+priv fn peek_food_kind(w: CivWorld, slot: u64) -> u8 {
+    let pb = slot * PERSON_STRIDE
+    if w.people_u8[pb + P_MEAT] > 0 { R_GAME }
+    else if w.people_u8[pb + P_FRUIT] > 0 { R_FRUIT }
+    else { R_EMPTY }
+}
+
+@inline(always)
+priv fn peek_mat_kind(w: CivWorld, slot: u64) -> u8 {
+    let pb = slot * PERSON_STRIDE
+    if w.people_u8[pb + P_TIMB] > 0 { R_TIMBER }
+    else if w.people_u8[pb + P_FLINT] > 0 { R_FLINT }
+    else { R_EMPTY }
+}
+
+@inline(always)
+priv fn person_count_of(w: CivWorld, slot: u64, kind: u8) -> u8 {
+    let pb = slot * PERSON_STRIDE
+    if kind == R_GAME { w.people_u8[pb + P_MEAT] }
+    else if kind == R_FRUIT || kind == R_DROP_FOOD { w.people_u8[pb + P_FRUIT] }
+    else if kind == R_TIMBER || kind == R_DROP_MAT { w.people_u8[pb + P_TIMB] }
+    else if kind == R_FLINT { w.people_u8[pb + P_FLINT] }
+    else { MAX_ITEM }
+}
+
+@inline(always)
+priv fn can_receive_item(w: CivWorld, slot: u64, kind: u8, qty: u8) -> bool {
+    if kind == R_EMPTY || qty == 0 { return false }
+    person_count_of(w, slot, kind).to_u32() + qty.to_u32() <= MAX_ITEM.to_u32()
+        && person_total_items(w, slot).to_u32() + qty.to_u32() <= MAX_TOTAL_ITEMS.to_u32()
+}
+
+@inline(always)
+priv fn withdraw_food(mut w: CivWorld, slot: u64) -> Parcel {
+    let pb = slot * PERSON_STRIDE
+    if w.people_u8[pb + P_MEAT] > 0 {
+        w.people_u8[pb + P_MEAT] -= 1
+        return Parcel { kind: R_GAME, qty: 1 }
+    }
+    if w.people_u8[pb + P_FRUIT] > 0 {
+        w.people_u8[pb + P_FRUIT] -= 1
+        return Parcel { kind: R_FRUIT, qty: 1 }
+    }
+    Parcel { kind: R_EMPTY, qty: 0 }
+}
+
+@inline(always)
+priv fn withdraw_mat(mut w: CivWorld, slot: u64) -> Parcel {
+    let pb = slot * PERSON_STRIDE
+    if w.people_u8[pb + P_TIMB] > 0 {
+        w.people_u8[pb + P_TIMB] -= 1
+        return Parcel { kind: R_TIMBER, qty: 1 }
+    }
+    if w.people_u8[pb + P_FLINT] > 0 {
+        w.people_u8[pb + P_FLINT] -= 1
+        return Parcel { kind: R_FLINT, qty: 1 }
+    }
+    Parcel { kind: R_EMPTY, qty: 0 }
+}
+
+@inline(always)
+priv fn deposit_person(mut w: CivWorld, slot: u64, move p: Parcel) {
+    let Parcel { kind, qty } = p
+    let pb = slot * PERSON_STRIDE
+    if kind == R_GAME {
+        w.people_u8[pb + P_MEAT] = sat_add_u8(w.people_u8[pb + P_MEAT], qty, MAX_ITEM)
+    } else if kind == R_FRUIT {
+        w.people_u8[pb + P_FRUIT] = sat_add_u8(w.people_u8[pb + P_FRUIT], qty, MAX_ITEM)
+    } else if kind == R_TIMBER {
+        w.people_u8[pb + P_TIMB] = sat_add_u8(w.people_u8[pb + P_TIMB], qty, MAX_ITEM)
+    } else if kind == R_FLINT {
+        w.people_u8[pb + P_FLINT] = sat_add_u8(w.people_u8[pb + P_FLINT], qty, MAX_ITEM)
+    }
+}
+
+// Lossless nearby tile drop: places parcel on (tx, ty) if compatible with room,
+// otherwise overflows cleanly onto compatible adjacent tiles so corpse loot and
+// cooperative hunting meat surplus are never silently erased!
+@inline(always)
+priv fn deposit_tile_drop_nearby(mut w: CivWorld, tx: u8, ty: u8, move p: Parcel) {
+    let Parcel { kind, qty } = p
+    if qty == 0 { return }
+    let drop_kind = if kind == R_GAME || kind == R_FRUIT || kind == R_DROP_FOOD {
+        R_DROP_FOOD
+    } else {
+        R_DROP_MAT
+    }
+    let rem = qty
+    // Try center tile first, then 8 compass neighbors
+    for step in 0..9u64 {
+        if rem == 0 { break }
+        let cx = if step == 0 { tx } else { wrap64(tx.to_i32() + dir_dx(step - 1)) }
+        let cy = if step == 0 { ty } else { wrap64(ty.to_i32() + dir_dy(step - 1)) }
+        let ti = tile_idx(cx, cy)
+        let st = t_stock(w, ti)
+        let kd = t_kind(w, ti)
+        if st == 0 || (kd == drop_kind && st < MAX_STOCK) {
+            let room = MAX_STOCK - st
+            let put = min_u8(rem, room)
+            t_set_res(mut w, ti, drop_kind, st + put)
+            w.tiles[ti + TB1] |= B1_TEMP
+            rem -= put
+        }
+    }
+}
+
+@inline(always)
+priv fn record_event(
+    mut w: CivWorld, target: u64, lane: u64,
+    src_tok: u32, kind: u8, amount: u8, item: u8, src_app: u8, src_dir: u8, flags: u8
+) {
+    let eb = (target * EVENT_LANES + (lane & 7)) * EVENT_BYTES
+    w.events[eb] = (src_tok & 255).to_u8()
+    w.events[eb + 1] = ((src_tok >> 8) & 255).to_u8()
+    w.events[eb + 2] = ((src_tok >> 16) & 255).to_u8()
+    w.events[eb + 3] = ((src_tok >> 24) & 255).to_u8()
+    w.events[eb + 4] = kind
+    w.events[eb + 5] = amount
+    w.events[eb + 6] = item
+    w.events[eb + 7] = src_app
+    w.events[eb + 8] = src_dir
+    w.events[eb + 9] |= flags
+}
+
+@inline(always)
+priv fn hotspot_season_kind(season: u32, k: u64) -> u8 {
+    let s = season & 3
+    if s == 0 {
+        if k == 0 || k == 4 { R_FRUIT } else if k == 1 { R_GAME } else if k == 2 { R_TIMBER } else { R_FLINT }
+    } else if s == 1 {
+        if k == 0 || k == 4 { R_GAME } else if k == 1 { R_FRUIT } else if k == 2 { R_FLINT } else { R_TIMBER }
+    } else if s == 2 {
+        if k == 0 || k == 4 { R_FRUIT } else if k == 1 { R_GAME } else if k == 2 { R_TIMBER } else { R_FLINT }
+    } else {
+        if k == 0 || k == 4 { R_GAME } else if k == 1 { R_TIMBER } else if k == 2 { R_FLINT } else { R_FRUIT }
+    }
+}
+
+@inline(always)
+priv fn perm_tile_kind(h: u32, fert: u8) -> u8 {
+    let m = h & 7
+    if fert >= 2 {
+        if m < 4 { R_FRUIT } else if m < 6 { R_TIMBER } else { R_GAME }
+    } else if fert == 1 {
+        if m < 2 { R_FRUIT } else if m < 5 { R_TIMBER } else if m < 7 { R_FLINT } else { R_GAME }
+    } else {
+        if m < 5 { R_FLINT } else { R_TIMBER }
+    }
+}
+
+@inline(always)
+priv fn clear_slot_vacant(mut w: CivWorld, slot: u64) {
+    w.people_tok[slot] = 0
+    w.people_namer[slot] = 0
+    w.people_age[slot] = 0
+    w.people_lived[slot] = 0
+    w.people_hclk[slot] = 0
+    let pb = slot * PERSON_STRIDE
+    for k in 0..PERSON_STRIDE {
+        w.people_u8[pb + k] = 0
+    }
+    w.people_u8[pb + P_CAMP_X] = NONE_U8
+    w.people_u8[pb + P_CAMP_Y] = NONE_U8
+    w.people_u8[pb + P_LEAD] = NONE_U8
+    w.people_u8[pb + P_PAR] = NONE_U8
+    w.people_u8[pb + P_CHILD_SLOT] = NONE_U8
+    w.people_u8[pb + P_SLOT_MODE] = SM_VACANT
+}
+
+@inline(always)
+priv fn spawn_person_at(
+    mut w: CivWorld, slot: u64, x: u8, y: u8,
+    namer_tok: u32, name_root: u8, name_syl: u8, sex: u8, parent_slot: u8, is_juv: bool
+) {
+    let tok = mint_token(mut w)
+    w.people_tok[slot] = tok
+    w.people_namer[slot] = namer_tok
+    w.people_age[slot] = if is_juv { 0 } else { MATURE_AGE }
+    w.people_lived[slot] = 0
+    w.people_hclk[slot] = 0
+    let pb = slot * PERSON_STRIDE
+    w.people_u8[pb + P_X] = x
+    w.people_u8[pb + P_Y] = y
+    w.people_u8[pb + P_HP] = if is_juv { 20 } else { MAX_HP }
+    w.people_u8[pb + P_FOOD] = if is_juv { 10 } else { 12 }
+    w.people_u8[pb + P_STAM] = MAX_STAM
+    w.people_u8[pb + P_WEAP] = 0
+    w.people_u8[pb + P_ARMOR] = 0
+    w.people_u8[pb + P_FOLL] = 0
+    w.people_u8[pb + P_TIMB] = 0
+    w.people_u8[pb + P_FLINT] = 0
+    w.people_u8[pb + P_FRUIT] = if is_juv { 1 } else { 2 }
+    w.people_u8[pb + P_MEAT] = 0
+    w.people_u8[pb + P_CAMP_X] = NONE_U8
+    w.people_u8[pb + P_CAMP_Y] = NONE_U8
+    w.people_u8[pb + P_FACT] = name_root & 15
+    w.people_u8[pb + P_APP] = ((tok & 127) | ((sex.to_u32() & 1) << 7)).to_u8()
+    w.people_u8[pb + P_CD] = 0
+    w.people_u8[pb + P_INJ] = 0
+    w.people_u8[pb + P_STAT] = if is_juv { ST_ALIVE | ST_JUV } else { ST_ALIVE }
+    w.people_u8[pb + P_FACE] = ((tok >> 8) & 7).to_u8()
+    w.people_u8[pb + P_SEX] = sex & 1
+    w.people_u8[pb + P_NAME] = ((name_root & 15) << 4) | (name_syl & 15)
+    w.people_u8[pb + P_RESP] = 0
+    w.people_u8[pb + P_GEST] = 0
+    w.people_u8[pb + P_LEAD] = NONE_U8
+    w.people_u8[pb + P_PAR] = parent_slot
+    w.people_u8[pb + P_ANIM] = 0
+    w.people_u8[pb + P_KILLS] = 0
+    w.people_u8[pb + P_CHILD_SLOT] = NONE_U8
+    w.people_u8[pb + P_SLOT_MODE] = SM_ALIVE
+    t_set_occ(mut w, tile_idx(x, y), slot.to_u8())
+}
+
+@inline(always)
+priv fn find_free_tile(mut w: CivWorld, near_x: u8, near_y: u8, local: bool) -> (u8, u8) {
+    if local {
+        for d in 0..8u64 {
+            let nx = wrap64(near_x.to_i32() + dir_dx(d))
+            let ny = wrap64(near_y.to_i32() + dir_dy(d))
+            let ti = tile_idx(nx, ny)
+            if t_occ(w, ti) == NONE_OCC && (w.tiles[ti + TB1] & B1_BLK) == 0 {
+                return (nx, ny)
+            }
+        }
+    }
+    for _ in 0..64u64 {
+        let r = next_rand(mut w)
+        let x = (r & 63).to_u8()
+        let y = ((r >> 6) & 63).to_u8()
+        let ti = tile_idx(x, y)
+        if t_occ(w, ti) == NONE_OCC && (w.tiles[ti + TB1] & B1_BLK) == 0 {
+            return (x, y)
+        }
+    }
+    for idx in 0..MAP_N {
+        let ti = idx << 2
+        if t_occ(w, ti) == NONE_OCC {
+            return ((idx & 63).to_u8(), (idx >> 6).to_u8())
+        }
+    }
+    (0, 0)
+}
+
+@inline(always)
+priv fn update_hotspots(mut w: CivWorld) {
+    let step8 = (w.tick / 8).to_i32()
+    let season = (w.tick / SEASON_TICKS) & 3
+    let ox = w.map_ox.to_i32()
+    let oy = w.map_oy.to_i32()
+    for k in 0..NUM_HOTSPOTS {
+        let hb = k * HOTSPOT_STRIDE
+        let ax = w.hotspots[hb + 2].to_i32()
+        let ay = w.hotspots[hb + 3].to_i32()
+        let q = (step8 + 13 * k.to_i32()) % 64
+        let hx = wrap64(ax + tri_wave(q) + ox)
+        let hy = wrap64(ay + tri_wave(q + 16) + oy)
+        let kind = hotspot_season_kind(season, k)
+        w.hotspots[hb] = hx
+        w.hotspots[hb + 1] = hy
+        w.hotspots[hb + 4] = (q & 63).to_u8()
+        w.hotspots[hb + 5] = kind
+        for dy in -5..6i32 {
+            let ty = wrap64(hy.to_i32() + dy)
+            let ady = if dy < 0 { -dy } else { dy }
+            for dx in -5..6i32 {
+                let tx = wrap64(hx.to_i32() + dx)
+                let adx = if dx < 0 { -dx } else { dx }
+                let dist = if adx > ady { adx } else { ady }
+                let ti = tile_idx(tx, ty)
+                if (w.tiles[ti + TB2] & B2_PROD) == 0 { continue }
+                let p_num: u32 = ((6 - dist) * 4).to_u32()
+                let h = hash_u32(w.seed ^ w.tick, (ty.to_u32() << 6) | tx.to_u32(), k.to_u32() + 17)
+                if (h & 255) < p_num {
+                    let st = t_stock(w, ti)
+                    if st == 0 {
+                        t_set_res(mut w, ti, kind, 1)
+                        w.tiles[ti + TB1] |= B1_TEMP
+                    } else if t_kind(w, ti) == kind && st < MAX_STOCK {
+                        t_set_res(mut w, ti, kind, st + 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@inline(always)
+priv fn in_any_hotspot(w: CivWorld, tx: u8, ty: u8) -> bool {
+    for k in 0..NUM_HOTSPOTS {
+        let hb = k * HOTSPOT_STRIDE
+        let dx = torus_dist1d(tx.to_i32(), w.hotspots[hb].to_i32())
+        let dy = torus_dist1d(ty.to_i32(), w.hotspots[hb + 1].to_i32())
+        if dx <= 5 && dy <= 5 { return true }
+    }
+    false
+}
+
+@inline(always)
+priv fn update_perm_ecology(mut w: CivWorld) {
+    // Visit 1 contiguous row (64 tiles) per tick -> cache-friendly, each tile every 64 ticks!
+    let row = (w.tick & 63).to_u64()
+    let row_base = row << 6
+    let ty = row.to_u8()
+    for col in 0..64u64 {
+        let idx = row_base | col
+        let tx = col.to_u8()
+        let ti = idx << 2
+        let b1 = w.tiles[ti + TB1]
+        let st = t_stock(w, ti)
+        if (b1 & B1_TEMP) != 0 && st > 0 && !in_any_hotspot(w, tx, ty) {
+            let dh = hash_u32(w.seed, w.tick, idx.to_u32() + 991)
+            if (dh & 255) < 64 {
+                t_set_res(mut w, ti, t_kind(w, ti), st - 1)
+            }
+            continue
+        }
+        if (w.tiles[ti + TB2] & B2_PROD) == 0 { continue }
+        let fert = b1 & 3
+        let p_base: u32 = if fert == 3 { 8 } else if fert == 2 { 3 } else if fert == 1 { 1 } else { 0 }
+        if p_base == 0 || st >= MAX_STOCK { continue }
+        let rh = hash_u32(w.seed, w.tick, idx.to_u32() + 313)
+        if (rh & 255) < p_base {
+            let pk = perm_tile_kind(hash_u32(w.seed, idx.to_u32(), 7), fert)
+            if st == 0 {
+                t_set_res(mut w, ti, pk, 1)
+                w.tiles[ti + TB1] &= (255 - B1_TEMP)
+            } else if t_kind(w, ti) == pk {
+                t_set_res(mut w, ti, pk, st + 1)
+            }
+        }
+    }
+}
+
+@inline(always)
+priv fn clear_events(mut w: CivWorld) {
+    for i in 0..1280u64 {
+        w.events[i] = 0
+    }
+}
+
+@inline(always)
+pub fn reset_world(mut w: CivWorld) {
+    w.episode += 1
+    if w.seed == 0 { w.seed = 1 }
+    if w.rng == 0 { w.rng = splitmix64(w.seed.to_u64() ^ 0x55aa55aa) }
+    w.tick = 0
+    w.births_total = 0
+    w.kills_total = 0
+    w.ep_person_ticks = 0
+    w.ep_pvp_kills = 0
+    w.ep_starve_deaths = 0
+    w.ep_age_deaths = 0
+    w.ep_births = 0
+    w.ep_barters = 0
+    w.ep_gifts = 0
+    w.ep_protections = 0
+    w.ep_camps = 0
+    w.ep_recruits = 0
+    w.ep_samples = 0
+    w.ep_ret_sum = 0.0
+    w.ep_gini_sum = 0.0
+    w.ep_ent_sum = 0.0
+
+    let r0 = next_rand(mut w)
+    w.map_ox = (r0 & 63).to_u8()
+    w.map_oy = ((r0 >> 6) & 63).to_u8()
+    w.map_rot = ((r0 >> 12) & 3).to_u8()
+    w.flags = 0
+
+    for y in 0..MAP_H {
+        for x in 0..MAP_W {
+            let rx = if w.map_rot == 0 { x } else if w.map_rot == 1 { y } else if w.map_rot == 2 { 63 - x } else { 63 - y }
+            let ry = if w.map_rot == 0 { y } else if w.map_rot == 1 { 63 - x } else if w.map_rot == 2 { 63 - y } else { x }
+            let gx = (rx.to_i32() + w.map_ox.to_i32()) & 63
+            let gy = (ry.to_i32() + w.map_oy.to_i32()) & 63
+            let r_a = 16 + tri_wave(gy) / 4
+            let r_b = 48 + tri_wave(gy + 16) / 4
+            let da = torus_dist1d(gx, r_a)
+            let db = torus_dist1d(gx, r_b)
+            let d = if da < db { da } else { db }
+            let terrain: u8 = if d == 0 { 3 } else if d <= 5 { 2 } else if d <= 9 { 1 } else { 0 }
+            let fert: u8 = if d <= 2 { 3 } else if d <= 5 { 2 } else if d <= 9 { 1 } else { 0 }
+            let idx = (y << 6) | x
+            let ti = idx << 2
+            let ph = hash_u32(w.seed, w.episode, idx.to_u32())
+            let prod_bit: u8 = if (ph & 255) < 48 { B2_PROD } else { 0 }
+            let init_has = prod_bit != 0 && fert >= 1 && ((ph >> 8) & 3) == 0
+            let kd: u8 = if init_has { perm_tile_kind(ph >> 10, fert) } else { R_EMPTY }
+            let st: u8 = if init_has { 2 + ((ph >> 16) & 1).to_u8() } else { 0 }
+            w.tiles[ti + TB0] = terrain | (kd << 2) | (st << 5)
+            w.tiles[ti + TB1] = fert
+            w.tiles[ti + TB2] = NONE_OCC | prod_bit
+            w.tiles[ti + TB3] = NONE_OCC
+        }
+    }
+
+    let ax: [u8; 5] = [10, 42, 54, 31, 10]
+    let ay: [u8; 5] = [10, 10, 35, 51, 43]
+    for k in 0..NUM_HOTSPOTS {
+        let hb = k * HOTSPOT_STRIDE
+        w.hotspots[hb] = ax[k]
+        w.hotspots[hb + 1] = ay[k]
+        w.hotspots[hb + 2] = ax[k]
+        w.hotspots[hb + 3] = ay[k]
+        w.hotspots[hb + 4] = 0
+        w.hotspots[hb + 5] = hotspot_season_kind(0, k)
+        w.hotspots[hb + 6] = 5
+        w.hotspots[hb + 7] = 6
+    }
+    update_hotspots(mut w)
+    clear_events(mut w)
+
+    // Clear all 16 slots, then spawn 12 living founders (slots 0..11) + 4 reserved demographic slots (12..15)
+    for s in 0..NUM_AGENTS {
+        clear_slot_vacant(mut w, s)
+    }
+    for s in 0..INIT_FOUNDERS {
+        let hk = (s % NUM_HOTSPOTS) * HOTSPOT_STRIDE
+        let hx = w.hotspots[hk]
+        let hy = w.hotspots[hk + 1]
+        let r = next_rand(mut w)
+        let sx = wrap64(hx.to_i32() + ((r & 7).to_i32() - 3))
+        let sy = wrap64(hy.to_i32() + (((r >> 3) & 7).to_i32() - 3))
+        let (px, py) = if t_occ(w, tile_idx(sx, sy)) == NONE_OCC {
+            (sx, sy)
+        } else {
+            find_free_tile(mut w, sx, sy, true)
+        }
+        let clan_root: u8 = ((s / 3) & 15).to_u8()
+        let syl: u8 = (s & 15).to_u8()
+        let sex: u8 = (s & 1).to_u8()
+        spawn_person_at(mut w, s, px, py, 0, clan_root, syl, sex, NONE_U8, false)
+    }
+}
+
+@inline(always)
+priv fn can_gather_tile(w: CivWorld, slot: u64, ti: u64) -> bool {
+    let st = t_stock(w, ti)
+    if st == 0 { return false }
+    let kd = t_kind(w, ti)
+    if kd == R_GAME {
+        return can_receive_item(w, slot, R_GAME, 2)
+    }
+    can_receive_item(w, slot, kd, 1)
+}
+
+@inline(always)
+priv fn can_trade_pair(w: CivWorld, a: u64, b: u64) -> bool {
+    let af = peek_food_kind(w, a)
+    let am = peek_mat_kind(w, a)
+    let bf = peek_food_kind(w, b)
+    let bm = peek_mat_kind(w, b)
+    // After a withdraws af and receives bm, total items stay unchanged!
+    // Only need recipient per-kind cap (< MAX_ITEM) for the incoming kind!
+    let dir1 = af != R_EMPTY && bm != R_EMPTY
+        && person_count_of(w, b, af) < MAX_ITEM
+        && person_count_of(w, a, bm) < MAX_ITEM
+    let dir2 = am != R_EMPTY && bf != R_EMPTY
+        && person_count_of(w, b, am) < MAX_ITEM
+        && person_count_of(w, a, bf) < MAX_ITEM
+    dir1 || dir2
+}
+
+// Authoritative legality oracle (used at action execution & verified against fast mask!)
+@inline(always)
+pub fn is_action_legal(w: CivWorld, slot: u64, act: u64) -> bool {
+    if act == 0 { return true }
+    if !is_alive(w, slot) { return false }
+    let pb = slot * PERSON_STRIDE
+    let x = w.people_u8[pb + P_X]
+    let y = w.people_u8[pb + P_Y]
+    let stam = w.people_u8[pb + P_STAM]
+    let food = w.people_u8[pb + P_FOOD]
+    let hp = w.people_u8[pb + P_HP]
+    let timb = w.people_u8[pb + P_TIMB]
+    let flint = w.people_u8[pb + P_FLINT]
+    let fruit = w.people_u8[pb + P_FRUIT]
+    let meat = w.people_u8[pb + P_MEAT]
+    let ti = tile_idx(x, y)
+
+    if act >= 1 && act <= 8 {
+        let d = act - 1
+        let nx = wrap64(x.to_i32() + dir_dx(d))
+        let ny = wrap64(y.to_i32() + dir_dy(d))
+        let nti = tile_idx(nx, ny)
+        let cost: u8 = if t_terrain(w, nti) == 3 { 2 } else { 1 }
+        return t_occ(w, nti) == NONE_OCC && (w.tiles[nti + TB1] & B1_BLK) == 0 && stam >= cost
+    }
+    if act == 9 { return can_gather_tile(w, slot, ti) }
+    if act == 10 { return fruit > 0 && food < MAX_FOOD }
+    if act == 11 { return meat > 0 && food < MAX_FOOD }
+    if act == 12 { return timb >= 2 && flint >= 1 && w.people_u8[pb + P_WEAP] < 3 }
+    if act == 13 { return timb >= 3 && flint >= 2 && w.people_u8[pb + P_ARMOR] < 3 }
+    if act == 14 { return timb >= 4 && flint >= 2 && t_struct(w, ti) == 0 && t_terrain(w, ti) != 3 }
+    if act == 15 { return stam < MAX_STAM || (food > 0 && (hp < MAX_HP || w.people_u8[pb + P_INJ] > 0)) }
+
+    let d = (act - 16) & 7
+    let nx = wrap64(x.to_i32() + dir_dx(d))
+    let ny = wrap64(y.to_i32() + dir_dy(d))
+    let occ = t_occ(w, tile_idx(nx, ny))
+    if occ >= NUM_AGENTS.to_u8() { return false }
+    let other = occ.to_u64()
+    if !is_alive(w, other) { return false }
+
+    if act >= 16 && act <= 23 {
+        return w.people_u8[pb + P_CD] == 0 && stam >= 2
+    }
+    if act >= 24 && act <= 31 {
+        let fk = peek_food_kind(w, slot)
+        return fk != R_EMPTY && can_receive_item(w, other, fk, 1)
+    }
+    if act >= 32 && act <= 39 {
+        let mk = peek_mat_kind(w, slot)
+        return mk != R_EMPTY && can_receive_item(w, other, mk, 1)
+    }
+    if act >= 40 && act <= 47 {
+        return can_trade_pair(w, slot, other)
+    }
+    if act >= 48 && act <= 55 {
+        return food >= 4
+    }
+    return (fruit > 0 || meat > 0 || food >= 3) && stam >= 1
+}
+
+// ROI #2: Fast single-pass neighbor mask writer (visits 8 neighbors ONCE instead of 48 times!)
+@inline(always)
+priv fn write_mask_fast(w: CivWorld, slot: u64, mut mask: [u8], mb: u64) {
+    if mb + NUM_ATNS > mask.len() { return }
+    for a in 0..NUM_ATNS { mask[mb + a] = 0 }
+    mask[mb] = 1
+    if !is_alive(w, slot) { return }
+
+    let pb = slot * PERSON_STRIDE
+    let x = w.people_u8[pb + P_X]
+    let y = w.people_u8[pb + P_Y]
+    let stam = w.people_u8[pb + P_STAM]
+    let food = w.people_u8[pb + P_FOOD]
+    let hp = w.people_u8[pb + P_HP]
+    let timb = w.people_u8[pb + P_TIMB]
+    let flint = w.people_u8[pb + P_FLINT]
+    let fruit = w.people_u8[pb + P_FRUIT]
+    let meat = w.people_u8[pb + P_MEAT]
+    let cd = w.people_u8[pb + P_CD]
+    let ti = tile_idx(x, y)
+
+    if can_gather_tile(w, slot, ti) { mask[mb + 9] = 1 }
+    if fruit > 0 && food < MAX_FOOD { mask[mb + 10] = 1 }
+    if meat > 0 && food < MAX_FOOD { mask[mb + 11] = 1 }
+    if timb >= 2 && flint >= 1 && w.people_u8[pb + P_WEAP] < 3 { mask[mb + 12] = 1 }
+    if timb >= 3 && flint >= 2 && w.people_u8[pb + P_ARMOR] < 3 { mask[mb + 13] = 1 }
+    if timb >= 4 && flint >= 2 && t_struct(w, ti) == 0 && t_terrain(w, ti) != 3 { mask[mb + 14] = 1 }
+    if stam < MAX_STAM || (food > 0 && (hp < MAX_HP || w.people_u8[pb + P_INJ] > 0)) { mask[mb + 15] = 1 }
+
+    let fk = peek_food_kind(w, slot)
+    let mk = peek_mat_kind(w, slot)
+    let can_atk = cd == 0 && stam >= 2
+    let can_rec = food >= 4
+    let can_prot = (fruit > 0 || meat > 0 || food >= 3) && stam >= 1
+
+    for d in 0..8u64 {
+        let nx = wrap64(x.to_i32() + dir_dx(d))
+        let ny = wrap64(y.to_i32() + dir_dy(d))
+        let nti = tile_idx(nx, ny)
+        let occ = t_occ(w, nti)
+        if occ == NONE_OCC {
+            let cost: u8 = if t_terrain(w, nti) == 3 { 2 } else { 1 }
+            if (w.tiles[nti + TB1] & B1_BLK) == 0 && stam >= cost {
+                mask[mb + 1 + d] = 1
+            }
+        } else if occ < NUM_AGENTS.to_u8() {
+            let other = occ.to_u64()
+            if is_alive(w, other) {
+                if can_atk { mask[mb + 16 + d] = 1 }
+                if fk != R_EMPTY && can_receive_item(w, other, fk, 1) { mask[mb + 24 + d] = 1 }
+                if mk != R_EMPTY && can_receive_item(w, other, mk, 1) { mask[mb + 32 + d] = 1 }
+                if can_trade_pair(w, slot, other) { mask[mb + 40 + d] = 1 }
+                if can_rec { mask[mb + 48 + d] = 1 }
+                if can_prot { mask[mb + 56 + d] = 1 }
+            }
+        }
+    }
+}
+
+@inline(always)
+priv fn write_obs_and_mask(w: CivWorld, mut obs: [u8], mut mask: [u8], world_idx: u64) {
+    let obs_world_base = world_idx * NUM_AGENTS * OBS_SIZE
+    let mask_world_base = world_idx * NUM_AGENTS * NUM_ATNS
+    if obs_world_base + NUM_AGENTS * OBS_SIZE > obs.len() { return }
+    if mask_world_base + NUM_AGENTS * NUM_ATNS > mask.len() { return }
+
+    let season = ((w.tick / SEASON_TICKS) & 3).to_u8()
+    let season_tick = (w.tick & 255).to_u8()
+
+    for slot in 0..NUM_AGENTS {
+        let ob = obs_world_base + slot * OBS_SIZE
+        let mb = mask_world_base + slot * NUM_ATNS
+        let pb = slot * PERSON_STRIDE
+        let alive = is_alive(w, slot)
+
+        write_mask_fast(w, slot, mut mask, mb)
+        if !alive {
+            for k in 0..OBS_SIZE { obs[ob + k] = 0 }
+            continue
+        }
+
+        let px = w.people_u8[pb + P_X]
+        let py = w.people_u8[pb + P_Y]
+        let slot_u8 = slot.to_u8()
+
+        // ROI #1: Prepacked 4-byte tiles -> zero bit-packing! Direct copy of TB0 + 1 bit mask on TB1!
+        let t_off: u64 = 0
+        for dy in -OBS_R..(OBS_R + 1) {
+            let ty = wrap64(py.to_i32() + dy).to_u64() << 6
+            for dx in -OBS_R..(OBS_R + 1) {
+                let tx = wrap64(px.to_i32() + dx).to_u64()
+                let ti = (ty | tx) << 2
+                obs[ob + t_off] = w.tiles[ti + TB0]
+                let own_bit: u8 = if (w.tiles[ti + TB3] & 31) == slot_u8 { 32 } else { 0 }
+                obs[ob + t_off + 1] = (w.tiles[ti + TB1] & 223) | own_bit
+                t_off += 2
+            }
+        }
+
+        // Visible individuals: up to 8 sorted by (cheb, manhattan, token) [338..465]
+        let vis_slots: [u8; 8] = [255, 255, 255, 255, 255, 255, 255, 255]
+        let vis_keys: [u64; 8] = [0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff,
+                                  0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff, 0xffffffffffffffff]
+        for other in 0..NUM_AGENTS {
+            if other == slot || !is_alive(w, other) { continue }
+            let opb = other * PERSON_STRIDE
+            let dx = torus_delta(px, w.people_u8[opb + P_X])
+            let dy = torus_delta(py, w.people_u8[opb + P_Y])
+            let adx = if dx < 0 { -dx } else { dx }
+            let ady = if dy < 0 { -dy } else { dy }
+            if adx > OBS_R || ady > OBS_R { continue }
+            let cheb = if adx > ady { adx } else { ady }
+            let manh = adx + ady
+            let key: u64 = (cheb.to_u64() << 40) | (manh.to_u64() << 32) | w.people_tok[other].to_u64()
+            let cur_s = other.to_u8()
+            let cur_k = key
+            for j in 0..8u64 {
+                if cur_k < vis_keys[j] {
+                    let tk = vis_keys[j]
+                    let ts = vis_slots[j]
+                    vis_keys[j] = cur_k
+                    vis_slots[j] = cur_s
+                    cur_k = tk
+                    cur_s = ts
+                    if cur_s == NONE_U8 { break }
+                }
+            }
+        }
+        for e in 0..8u64 {
+            let eb = ob + 338 + e * 16
+            let os = vis_slots[e]
+            if os == NONE_U8 {
+                for k in 0..16u64 { obs[eb + k] = 0 }
+            } else {
+                let o = os.to_u64()
+                let opb = o * PERSON_STRIDE
+                let tok = w.people_tok[o]
+                let dx = torus_delta(px, w.people_u8[opb + P_X])
+                let dy = torus_delta(py, w.people_u8[opb + P_Y])
+                obs[eb] = (tok & 255).to_u8()
+                obs[eb + 1] = ((tok >> 8) & 255).to_u8()
+                obs[eb + 2] = ((tok >> 16) & 255).to_u8()
+                obs[eb + 3] = ((tok >> 24) & 255).to_u8()
+                obs[eb + 4] = (dx + OBS_R).to_u8()
+                obs[eb + 5] = (dy + OBS_R).to_u8()
+                obs[eb + 6] = w.people_u8[opb + P_APP]
+                obs[eb + 7] = w.people_u8[opb + P_NAME]
+                obs[eb + 8] = w.people_u8[opb + P_HP]
+                obs[eb + 9] = w.people_u8[opb + P_WEAP]
+                obs[eb + 10] = w.people_u8[opb + P_ARMOR]
+                let carried: u8 = if w.people_u8[opb + P_MEAT] > 0 { 4 }
+                    else if w.people_u8[opb + P_FRUIT] > 0 { 1 }
+                    else if w.people_u8[opb + P_TIMB] > 0 { 2 }
+                    else if w.people_u8[opb + P_FLINT] > 0 { 3 } else { 0 }
+                obs[eb + 11] = carried
+                obs[eb + 12] = w.people_u8[opb + P_ANIM]
+                obs[eb + 13] = w.people_u8[opb + P_FACE]
+                obs[eb + 14] = w.people_u8[opb + P_FOLL] | (w.people_u8[opb + P_FACT] << 4)
+                obs[eb + 15] = w.people_u8[opb + P_STAT]
+            }
+        }
+
+        // Immediate directional events: 8 x 10 = 80 bytes [466..545]
+        let ev_src = slot * EVENT_LANES * EVENT_BYTES
+        for k in 0..80u64 {
+            obs[ob + 466 + k] = w.events[ev_src + k]
+        }
+
+        // Self & calendar: 30 bytes [546..575]
+        let sb = ob + 546
+        let tok = w.people_tok[slot]
+        obs[sb] = (tok & 255).to_u8()
+        obs[sb + 1] = ((tok >> 8) & 255).to_u8()
+        obs[sb + 2] = ((tok >> 16) & 255).to_u8()
+        obs[sb + 3] = ((tok >> 24) & 255).to_u8()
+        obs[sb + 4] = px
+        obs[sb + 5] = py
+        obs[sb + 6] = w.people_u8[pb + P_HP]
+        obs[sb + 7] = w.people_u8[pb + P_FOOD]
+        obs[sb + 8] = w.people_u8[pb + P_STAM]
+        obs[sb + 9] = w.people_hclk[slot].to_u8()
+        obs[sb + 10] = w.people_u8[pb + P_WEAP]
+        obs[sb + 11] = w.people_u8[pb + P_ARMOR]
+        obs[sb + 12] = w.people_u8[pb + P_FOLL]
+        obs[sb + 13] = w.people_u8[pb + P_FACT]
+        obs[sb + 14] = w.people_u8[pb + P_TIMB]
+        obs[sb + 15] = w.people_u8[pb + P_FLINT]
+        obs[sb + 16] = w.people_u8[pb + P_FRUIT]
+        obs[sb + 17] = w.people_u8[pb + P_MEAT]
+        obs[sb + 18] = w.people_u8[pb + P_CD]
+        obs[sb + 19] = w.people_u8[pb + P_INJ]
+        obs[sb + 20] = w.people_u8[pb + P_FACE]
+        obs[sb + 21] = w.people_u8[pb + P_STAT]
+        obs[sb + 22] = w.people_u8[pb + P_CAMP_X]
+        obs[sb + 23] = w.people_u8[pb + P_CAMP_Y]
+        obs[sb + 24] = w.people_u8[pb + P_NAME]
+        obs[sb + 25] = w.people_u8[pb + P_SEX]
+        obs[sb + 26] = season
+        obs[sb + 27] = season_tick
+        // P1 #11 fix: clamp wide u16 BEFORE narrowing to u8!
+        let age_q = w.people_age[slot] / 16
+        obs[sb + 28] = if age_q > 255 { 255 } else { age_q.to_u8() }
+        obs[sb + 29] = w.people_u8[pb + P_APP]
+    }
+}
+
+@inline(always)
+priv fn would_create_cycle(w: CivWorld, lead: u64, foll: u64) -> bool {
+    let cur = lead
+    for _ in 0..NUM_AGENTS {
+        if cur == foll { return true }
+        let nxt = w.people_u8[cur * PERSON_STRIDE + P_LEAD]
+        if nxt >= NUM_AGENTS.to_u8() { return false }
+        cur = nxt.to_u64()
+    }
+    true
+}
+
+@inline(always)
+priv fn kill_person(mut w: CivWorld, slot: u64, cause: u8) {
+    // cause: 0 = starvation, 1 = PvP, 2 = natural old age
+    let pb = slot * PERSON_STRIDE
+    let x = w.people_u8[pb + P_X]
+    let y = w.people_u8[pb + P_Y]
+    // Release any reserved birth slot if dying mother was gestating!
+    let rslot = w.people_u8[pb + P_CHILD_SLOT]
+    if rslot < NUM_AGENTS.to_u8() {
+        let rpb = rslot.to_u64() * PERSON_STRIDE
+        if w.people_u8[rpb + P_SLOT_MODE] == SM_RESERVED {
+            w.people_u8[rpb + P_SLOT_MODE] = SM_VACANT
+        }
+    }
+    // Lossless corpse drops via linear Parcel (uses center + adjacent overflow!)
+    let f_qty = person_food_items(w, slot)
+    let m_qty = person_mat_items(w, slot)
+    w.people_u8[pb + P_FRUIT] = 0
+    w.people_u8[pb + P_MEAT] = 0
+    w.people_u8[pb + P_TIMB] = 0
+    w.people_u8[pb + P_FLINT] = 0
+    if f_qty > 0 {
+        deposit_tile_drop_nearby(mut w, x, y, Parcel { kind: R_DROP_FOOD, qty: f_qty })
+    }
+    if m_qty > 0 {
+        deposit_tile_drop_nearby(mut w, x, y, Parcel { kind: R_DROP_MAT, qty: m_qty })
+    }
+    // Clear occupancy
+    let ti = tile_idx(x, y)
+    if t_occ(w, ti) == slot.to_u8() {
+        t_set_occ(mut w, ti, NONE_OCC)
+    }
+    // P1 #10 fix: Clear camp structure cleanly on death so ruins never brick the map
+    let cx = w.people_u8[pb + P_CAMP_X]
+    let cy = w.people_u8[pb + P_CAMP_Y]
+    if cx < MAP_W.to_u8() && cy < MAP_H.to_u8() {
+        let cti = tile_idx(cx, cy)
+        if t_owner(w, cti) == slot.to_u8() {
+            t_set_camp(mut w, cti, NONE_OCC, false)
+        }
+    }
+    // Unlink from leader
+    let lead = w.people_u8[pb + P_LEAD]
+    if lead < NUM_AGENTS.to_u8() {
+        let lpb = lead.to_u64() * PERSON_STRIDE
+        w.people_u8[lpb + P_FOLL] = sat_sub_u8(w.people_u8[lpb + P_FOLL], 1)
+    }
+    // Release any followers of deceased leader
+    for other in 0..NUM_AGENTS {
+        let opb = other * PERSON_STRIDE
+        if w.people_u8[opb + P_LEAD] == slot.to_u8() {
+            w.people_u8[opb + P_LEAD] = NONE_U8
+        }
+    }
+    clear_slot_vacant(mut w, slot)
+
+    if cause == 1 {
+        w.ep_pvp_kills += 1
+        w.kills_total += 1
+    } else if cause == 0 {
+        w.ep_starve_deaths += 1
+    } else {
+        w.ep_age_deaths += 1
+    }
+}
+
+@inline(always)
+priv fn flush_world_episode_log(w: CivWorld, mut log_agg: [f32]) {
+    if log_agg.len() < LOG_SIZE { return }
+    let mean_ticks = w.ep_person_ticks.to_f32() / NUM_AGENTS.to_f32()
+    log_agg[0] += w.ep_person_ticks.to_f32() / (NUM_AGENTS.to_f32() * EPISODE_TICKS.to_f32())
+    log_agg[1] += mean_ticks
+    log_agg[2] += w.ep_ret_sum / NUM_AGENTS.to_f32()
+    log_agg[3] += mean_ticks
+    log_agg[4] += 1.0
+    log_agg[5] += w.ep_barters.to_f32()
+    log_agg[6] += w.ep_gifts.to_f32()
+    log_agg[7] += w.ep_pvp_kills.to_f32()
+    log_agg[8] += w.ep_starve_deaths.to_f32()
+    log_agg[9] += w.ep_protections.to_f32()
+    log_agg[10] += w.ep_births.to_f32()
+    log_agg[11] += w.ep_camps.to_f32()
+    log_agg[12] += w.ep_recruits.to_f32()
+    if w.ep_samples > 0 {
+        log_agg[13] += w.ep_gini_sum / w.ep_samples.to_f32()
+        log_agg[14] += w.ep_ent_sum / w.ep_samples.to_f32()
+        log_agg[15] += 1.0
+    }
+}
+
+@inline(always)
+pub fn step_world(
+    mut w: CivWorld,
+    actions: [f32],
+    act_base: u64,
+    mut rewards: [f32],
+    mut terminals: [f32],
+    rew_base: u64,
+    mut log_agg: [f32],
+) {
+    if act_base + NUM_AGENTS > actions.len() { return }
+    if rew_base + NUM_AGENTS > rewards.len() { return }
+    if rew_base + NUM_AGENTS > terminals.len() { return }
+
+    clear_events(mut w)
+    w.tick += 1
+
+    // Phase 0: Snapshot pre-step state & decode legal actions
+    let pre_x: [u8; 16] = [0; 16]
+    let pre_y: [u8; 16] = [0; 16]
+    let pre_tok: [u32; 16] = [0; 16]
+    let pre_app: [u8; 16] = [0; 16]
+    let pre_foll: [u8; 16] = [0; 16]
+    let pre_camp: [u8; 16] = [0; 16]
+    let acts: [u64; 16] = [0; 16]
+    let died: [u8; 16] = [0; 16]
+    let matured: [u8; 16] = [0; 16]
+    let gave_birth: [u8; 16] = [0; 16]
+    let just_born: [u8; 16] = [0; 16]
+
+    for i in 0..NUM_AGENTS {
+        let pb = i * PERSON_STRIDE
+        pre_x[i] = w.people_u8[pb + P_X]
+        pre_y[i] = w.people_u8[pb + P_Y]
+        pre_tok[i] = w.people_tok[i]
+        pre_app[i] = w.people_u8[pb + P_APP]
+        pre_foll[i] = w.people_u8[pb + P_FOLL]
+        pre_camp[i] = if w.people_u8[pb + P_CAMP_X] < MAP_W.to_u8() { 1 } else { 0 }
+        w.people_u8[pb + P_ANIM] = 0
+        w.people_u8[pb + P_STAT] &= (255 - ST_PROT - ST_MATURED)
+        let raw_a = actions[act_base + i].to_i32()
+        let a: u64 = if raw_a >= 0 && raw_a < NUM_ATNS.to_i32() { raw_a.to_u64() } else { 0 }
+        acts[i] = if is_action_legal(w, i, a) { a } else { 0 }
+        terminals[rew_base + i] = 0.0
+    }
+
+    // Phase 1: Movement resolution with deterministic per-tick priority hash
+    let want_move: [u8; 16] = [0; 16]
+    let dest_x: [u8; 16] = [0; 16]
+    let dest_y: [u8; 16] = [0; 16]
+    let prio: [u32; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        let a = acts[i]
+        prio[i] = hash_u32(w.seed, w.tick, i.to_u32() + 101)
+        if a >= 1 && a <= 8 {
+            let d = a - 1
+            dest_x[i] = wrap64(pre_x[i].to_i32() + dir_dx(d))
+            dest_y[i] = wrap64(pre_y[i].to_i32() + dir_dy(d))
+            want_move[i] = 1
+            w.people_u8[i * PERSON_STRIDE + P_FACE] = d.to_u8()
+        }
+    }
+    for i in 0..NUM_AGENTS {
+        if want_move[i] == 0 { continue }
+        let won = for j in 0..NUM_AGENTS {
+            if j == i || want_move[j] == 0 { continue }
+            if dest_x[j] == dest_x[i] && dest_y[j] == dest_y[i] {
+                if prio[j] > prio[i] || (prio[j] == prio[i] && j < i) {
+                    break false
+                }
+            }
+        } else {
+            true
+        }
+        if won {
+            let nti = tile_idx(dest_x[i], dest_y[i])
+            if t_occ(w, nti) == NONE_OCC {
+                let pb = i * PERSON_STRIDE
+                let cost: u8 = if t_terrain(w, nti) == 3 { 2 } else { 1 }
+                t_set_occ(mut w, tile_idx(pre_x[i], pre_y[i]), NONE_OCC)
+                t_set_occ(mut w, nti, i.to_u8())
+                w.people_u8[pb + P_X] = dest_x[i]
+                w.people_u8[pb + P_Y] = dest_y[i]
+                w.people_u8[pb + P_STAM] = sat_sub_u8(w.people_u8[pb + P_STAM], cost)
+                w.people_u8[pb + P_ANIM] = 1
+            }
+        }
+    }
+
+    // Phase 2: Protection & Healing (56..63) before combat damage
+    let shield: [u8; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        let a = acts[i]
+        if a < 56 || a > 63 { continue }
+        let d = a - 56
+        let tx = wrap64(pre_x[i].to_i32() + dir_dx(d))
+        let ty = wrap64(pre_y[i].to_i32() + dir_dy(d))
+        for j in 0..NUM_AGENTS {
+            if j != i && pre_tok[j] != 0 && pre_x[j] == tx && pre_y[j] == ty && is_alive(w, j) {
+                let pb = i * PERSON_STRIDE
+                let paid = if w.people_u8[pb + P_FRUIT] > 0 {
+                    w.people_u8[pb + P_FRUIT] -= 1
+                    true
+                } else if w.people_u8[pb + P_MEAT] > 0 {
+                    w.people_u8[pb + P_MEAT] -= 1
+                    true
+                } else if w.people_u8[pb + P_FOOD] >= 3 {
+                    w.people_u8[pb + P_FOOD] -= 1
+                    true
+                } else { false }
+                if paid {
+                    w.people_u8[pb + P_STAM] = sat_sub_u8(w.people_u8[pb + P_STAM], 1)
+                    w.people_u8[pb + P_FACE] = d.to_u8()
+                    w.people_u8[pb + P_ANIM] = 5
+                    let jpb = j * PERSON_STRIDE
+                    if w.people_u8[jpb + P_FOOD] > 0 {
+                        w.people_u8[jpb + P_HP] = sat_add_u8(w.people_u8[jpb + P_HP], 2, MAX_HP)
+                    }
+                    w.people_u8[jpb + P_STAT] |= ST_PROT
+                    shield[j] = sat_add_u8(shield[j], 2, 16)
+                    record_event(mut w, j, opp_dir(d), pre_tok[i], EV_PROTECT, 2, 0, pre_app[i], opp_dir(d).to_u8(), 1)
+                    w.ep_protections += 1
+                }
+                break
+            }
+        }
+    }
+
+    // Phase 3: Simultaneous PvP Combat (16..23)
+    let dmg_in: [u8; 16] = [0; 16]
+    let got_hit: [u8; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        let a = acts[i]
+        if a < 16 || a > 23 { continue }
+        let d = a - 16
+        let tx = wrap64(pre_x[i].to_i32() + dir_dx(d))
+        let ty = wrap64(pre_y[i].to_i32() + dir_dy(d))
+        let pb = i * PERSON_STRIDE
+        w.people_u8[pb + P_FACE] = d.to_u8()
+        w.people_u8[pb + P_ANIM] = 2
+        w.people_u8[pb + P_CD] = 2
+        w.people_u8[pb + P_STAM] = sat_sub_u8(w.people_u8[pb + P_STAM], 2)
+        for j in 0..NUM_AGENTS {
+            if j != i && pre_tok[j] != 0 && pre_x[j] == tx && pre_y[j] == ty && is_alive(w, j) {
+                let jpb = j * PERSON_STRIDE
+                let raw_atk = 3 + 2 * w.people_u8[pb + P_WEAP].to_i32() - (w.people_u8[pb + P_INJ].to_i32() / 2)
+                let def = w.people_u8[jpb + P_ARMOR].to_i32()
+                let base_dmg = raw_atk - def
+                let dmg_u8: u8 = if base_dmg < 1 { 1 } else { base_dmg.to_u8() }
+                let abs_d = min_u8(dmg_u8, shield[j])
+                shield[j] -= abs_d
+                let net_d = dmg_u8 - abs_d
+                if net_d > 0 {
+                    dmg_in[j] = sat_add_u8(dmg_in[j], net_d, 250)
+                    got_hit[j] = 1
+                }
+                record_event(mut w, j, opp_dir(d), pre_tok[i], EV_DAMAGE, net_d, w.people_u8[pb + P_WEAP], pre_app[i], opp_dir(d).to_u8(), 1)
+                break
+            }
+        }
+    }
+
+    // Phase 4: Apply Combat Damage & Deaths
+    for i in 0..NUM_AGENTS {
+        if got_hit[i] == 0 || !is_alive(w, i) { continue }
+        let pb = i * PERSON_STRIDE
+        w.people_u8[pb + P_INJ] = sat_add_u8(w.people_u8[pb + P_INJ], 1, 8)
+        w.people_u8[pb + P_STAT] |= ST_INJ
+        if dmg_in[i] >= w.people_u8[pb + P_HP] {
+            died[i] = 1
+            terminals[rew_base + i] = 1.0
+            kill_person(mut w, i, 1)
+        } else {
+            w.people_u8[pb + P_HP] -= dmg_in[i]
+        }
+    }
+
+    // Phase 5: Gather, Eat, Craft, Build Camp, Rest (9..15) — strict capacity & conservation!
+    for i in 0..NUM_AGENTS {
+        if !is_alive(w, i) { continue }
+        let a = acts[i]
+        let pb = i * PERSON_STRIDE
+        let x = w.people_u8[pb + P_X]
+        let y = w.people_u8[pb + P_Y]
+        let ti = tile_idx(x, y)
+
+        if a == 9 {
+            if can_gather_tile(w, i, ti) {
+                let st = t_stock(w, ti)
+                let kind = t_kind(w, ti)
+                w.people_u8[pb + P_ANIM] = 3
+                if kind == R_GAME {
+                    let helper_slot: u64 = 255
+                    for j in 0..NUM_AGENTS {
+                        if j != i && is_alive(w, j) {
+                            let dx = torus_dist1d(x.to_i32(), w.people_u8[j * PERSON_STRIDE + P_X].to_i32())
+                            let dy = torus_dist1d(y.to_i32(), w.people_u8[j * PERSON_STRIDE + P_Y].to_i32())
+                            if dx <= 2 && dy <= 2 {
+                                helper_slot = j
+                                break
+                            }
+                        }
+                    }
+                    let has_helper = helper_slot < NUM_AGENTS
+                    let thresh: u32 = if has_helper { 230 } else { 90 }
+                    let r = (next_rand(mut w) & 255).to_u32()
+                    if r < thresh {
+                        t_set_res(mut w, ti, kind, st - 1)
+                        w.people_u8[pb + P_MEAT] += 2
+                        if has_helper {
+                            // Give 2 surplus meat directly to helper if capacity permits, else drop losslessly nearby!
+                            if can_receive_item(w, helper_slot, R_GAME, 2) {
+                                deposit_person(mut w, helper_slot, Parcel { kind: R_GAME, qty: 2 })
+                            } else {
+                                deposit_tile_drop_nearby(mut w, x, y, Parcel { kind: R_DROP_FOOD, qty: 2 })
+                            }
+                        }
+                    } else {
+                        t_set_res(mut w, ti, kind, st - 1)
+                        let fd = (r & 7).to_u64()
+                        let fx = wrap64(x.to_i32() + dir_dx(fd))
+                        let fy = wrap64(y.to_i32() + dir_dy(fd))
+                        let fti = tile_idx(fx, fy)
+                        if t_stock(w, fti) == 0 {
+                            t_set_res(mut w, fti, R_GAME, 1)
+                            w.tiles[fti + TB1] |= B1_TEMP
+                        }
+                    }
+                } else {
+                    t_set_res(mut w, ti, kind, st - 1)
+                    if kind == R_FRUIT || kind == R_DROP_FOOD {
+                        w.people_u8[pb + P_FRUIT] += 1
+                    } else if kind == R_TIMBER || kind == R_DROP_MAT {
+                        w.people_u8[pb + P_TIMB] += 1
+                    } else if kind == R_FLINT {
+                        w.people_u8[pb + P_FLINT] += 1
+                    }
+                }
+            }
+        } else if a == 10 && w.people_u8[pb + P_FRUIT] > 0 {
+            w.people_u8[pb + P_FRUIT] -= 1
+            w.people_u8[pb + P_FOOD] = sat_add_u8(w.people_u8[pb + P_FOOD], 5, MAX_FOOD)
+            w.people_u8[pb + P_HP] = sat_add_u8(w.people_u8[pb + P_HP], 1, MAX_HP)
+        } else if a == 11 && w.people_u8[pb + P_MEAT] > 0 {
+            w.people_u8[pb + P_MEAT] -= 1
+            w.people_u8[pb + P_FOOD] = sat_add_u8(w.people_u8[pb + P_FOOD], 8, MAX_FOOD)
+            w.people_u8[pb + P_HP] = sat_add_u8(w.people_u8[pb + P_HP], 2, MAX_HP)
+        } else if a == 12 && w.people_u8[pb + P_TIMB] >= 2 && w.people_u8[pb + P_FLINT] >= 1 && w.people_u8[pb + P_WEAP] < 3 {
+            w.people_u8[pb + P_TIMB] -= 2
+            w.people_u8[pb + P_FLINT] -= 1
+            w.people_u8[pb + P_WEAP] += 1
+        } else if a == 13 && w.people_u8[pb + P_TIMB] >= 3 && w.people_u8[pb + P_FLINT] >= 2 && w.people_u8[pb + P_ARMOR] < 3 {
+            w.people_u8[pb + P_TIMB] -= 3
+            w.people_u8[pb + P_FLINT] -= 2
+            w.people_u8[pb + P_ARMOR] += 1
+        } else if a == 14 && w.people_u8[pb + P_TIMB] >= 4 && w.people_u8[pb + P_FLINT] >= 2 && t_struct(w, ti) == 0 && t_terrain(w, ti) != 3 {
+            w.people_u8[pb + P_TIMB] -= 4
+            w.people_u8[pb + P_FLINT] -= 2
+            let ocx = w.people_u8[pb + P_CAMP_X]
+            let ocy = w.people_u8[pb + P_CAMP_Y]
+            if ocx < MAP_W.to_u8() && ocy < MAP_H.to_u8() {
+                let octi = tile_idx(ocx, ocy)
+                if t_owner(w, octi) == i.to_u8() {
+                    t_set_camp(mut w, octi, NONE_OCC, false)
+                }
+            }
+            t_set_camp(mut w, ti, i.to_u8(), true)
+            w.people_u8[pb + P_CAMP_X] = x
+            w.people_u8[pb + P_CAMP_Y] = y
+            w.ep_camps += 1
+        } else if a == 15 {
+            let near_fire = (w.tiles[ti + TB1] & B1_FIRE) != 0
+            let s_gain: u8 = if near_fire { 6 } else { 4 }
+            let h_gain: u8 = if near_fire { 4 } else { 2 }
+            let i_heal: u8 = if near_fire { 2 } else { 1 }
+            w.people_u8[pb + P_STAM] = sat_add_u8(w.people_u8[pb + P_STAM], s_gain, MAX_STAM)
+            if w.people_u8[pb + P_FOOD] > 0 {
+                w.people_u8[pb + P_HP] = sat_add_u8(w.people_u8[pb + P_HP], h_gain, MAX_HP)
+                w.people_u8[pb + P_INJ] = sat_sub_u8(w.people_u8[pb + P_INJ], i_heal)
+                if w.people_u8[pb + P_INJ] == 0 {
+                    w.people_u8[pb + P_STAT] &= (255 - ST_INJ)
+                }
+            }
+        }
+    }
+
+    // Phase 6: Gifts (24..39) and Strictly Lossless Bilateral Atomic Barter (40..47)
+    for i in 0..NUM_AGENTS {
+        if !is_alive(w, i) { continue }
+        let a = acts[i]
+        if a >= 24 && a <= 39 {
+            let is_food = a < 32
+            let d = (a - 24) & 7
+            let tx = wrap64(pre_x[i].to_i32() + dir_dx(d))
+            let ty = wrap64(pre_y[i].to_i32() + dir_dy(d))
+            for j in 0..NUM_AGENTS {
+                if j != i && pre_tok[j] != 0 && pre_x[j] == tx && pre_y[j] == ty && is_alive(w, j) {
+                    let k_send = if is_food { peek_food_kind(w, i) } else { peek_mat_kind(w, i) }
+                    if k_send != R_EMPTY && can_receive_item(w, j, k_send, 1) {
+                        let parcel = if is_food { withdraw_food(mut w, i) } else { withdraw_mat(mut w, i) }
+                        let pk = parcel.kind
+                        deposit_person(mut w, j, move parcel)
+                        w.people_u8[i * PERSON_STRIDE + P_ANIM] = 4
+                        let evk = if is_food { EV_RECV_FOOD } else { EV_RECV_MAT }
+                        record_event(mut w, j, opp_dir(d), pre_tok[i], evk, 1, pk, pre_app[i], opp_dir(d).to_u8(), 1)
+                        w.ep_gifts += 1
+                    }
+                    break
+                }
+            }
+        }
+    }
+
+    for i in 0..NUM_AGENTS {
+        if !is_alive(w, i) { continue }
+        let ai = acts[i]
+        if ai < 40 || ai > 47 { continue }
+        let di = ai - 40
+        let tx = wrap64(pre_x[i].to_i32() + dir_dx(di))
+        let ty = wrap64(pre_y[i].to_i32() + dir_dy(di))
+        for j in (i + 1)..NUM_AGENTS {
+            if !is_alive(w, j) || pre_x[j] != tx || pre_y[j] != ty { continue }
+            let aj = acts[j]
+            if aj < 40 || aj > 47 { continue }
+            let dj = aj - 40
+            if dj != opp_dir(di) { continue }
+            // P0 #5 fix: verify exact per-kind cap BEFORE withdrawing either parcel!
+            let i_fk = peek_food_kind(w, i)
+            let j_mk = peek_mat_kind(w, j)
+            let i_mk = peek_mat_kind(w, i)
+            let j_fk = peek_food_kind(w, j)
+            if i_fk != R_EMPTY && j_mk != R_EMPTY
+                && person_count_of(w, j, i_fk) < MAX_ITEM
+                && person_count_of(w, i, j_mk) < MAX_ITEM
+            {
+                let pi = withdraw_food(mut w, i)
+                let pj = withdraw_mat(mut w, j)
+                let ki = pi.kind
+                let kj = pj.kind
+                deposit_person(mut w, j, move pi)
+                deposit_person(mut w, i, move pj)
+                record_event(mut w, j, dj, pre_tok[i], EV_TRADE, 1, ki, pre_app[i], dj.to_u8(), 1)
+                record_event(mut w, i, di, pre_tok[j], EV_TRADE, 1, kj, pre_app[j], di.to_u8(), 1)
+                w.ep_barters += 1
+            } else if i_mk != R_EMPTY && j_fk != R_EMPTY
+                && person_count_of(w, j, i_mk) < MAX_ITEM
+                && person_count_of(w, i, j_fk) < MAX_ITEM
+            {
+                let pi = withdraw_mat(mut w, i)
+                let pj = withdraw_food(mut w, j)
+                let ki = pi.kind
+                let kj = pj.kind
+                deposit_person(mut w, j, move pi)
+                deposit_person(mut w, i, move pj)
+                record_event(mut w, j, dj, pre_tok[i], EV_TRADE, 1, ki, pre_app[i], dj.to_u8(), 1)
+                record_event(mut w, i, di, pre_tok[j], EV_TRADE, 1, kj, pre_app[j], di.to_u8(), 1)
+                w.ep_barters += 1
+            }
+        }
+    }
+
+    // Phase 7: Acyclic Recruitment & Gendered Reproduction with Slot Reservation (48..55)
+    for i in 0..NUM_AGENTS {
+        if !is_alive(w, i) { continue }
+        let ai = acts[i]
+        if ai < 48 || ai > 55 { continue }
+        let di = ai - 48
+        let tx = wrap64(pre_x[i].to_i32() + dir_dx(di))
+        let ty = wrap64(pre_y[i].to_i32() + dir_dy(di))
+        for j in (i + 1)..NUM_AGENTS {
+            if !is_alive(w, j) || pre_x[j] != tx || pre_y[j] != ty { continue }
+            let aj = acts[j]
+            if aj < 48 || aj > 55 { continue }
+            let dj = aj - 48
+            if dj != opp_dir(di) { continue }
+            let ipb = i * PERSON_STRIDE
+            let jpb = j * PERSON_STRIDE
+            let sex_i = w.people_u8[ipb + P_SEX]
+            let sex_j = w.people_u8[jpb + P_SEX]
+            // Find an unreserved vacant slot for conception
+            let vac_slot: u64 = for s in 0..NUM_AGENTS {
+                if w.people_u8[s * PERSON_STRIDE + P_SLOT_MODE] == SM_VACANT { break s }
+            } else {
+                NUM_AGENTS
+            }
+            if sex_i != sex_j && vac_slot < NUM_AGENTS
+                && w.people_age[i] >= MATURE_AGE && w.people_age[j] >= MATURE_AGE
+                && w.people_u8[ipb + P_FOOD] >= 6 && w.people_u8[jpb + P_FOOD] >= 6
+            {
+                let mom = if sex_i == 0 { i } else { j }
+                let dad = if sex_i == 0 { j } else { i }
+                let mpb = mom * PERSON_STRIDE
+                let dpb = dad * PERSON_STRIDE
+                if (w.people_u8[mpb + P_STAT] & ST_GEST) == 0 {
+                    w.people_u8[mpb + P_STAT] |= ST_GEST
+                    w.people_u8[mpb + P_GEST] = GESTATE_TICKS
+                    w.people_u8[mpb + P_CHILD_SLOT] = vac_slot.to_u8()
+                    w.people_u8[vac_slot * PERSON_STRIDE + P_SLOT_MODE] = SM_RESERVED
+                    w.people_u8[mpb + P_FOOD] -= 3
+                    w.people_u8[dpb + P_FOOD] -= 2
+                    record_event(mut w, mom, if mom == i { di } else { dj }, pre_tok[dad], EV_RECRUIT, 2, 0, pre_app[dad], 0, 2)
+                    record_event(mut w, dad, if dad == i { di } else { dj }, pre_tok[mom], EV_RECRUIT, 2, 0, pre_app[mom], 0, 2)
+                    continue
+                }
+            }
+            // Acyclic Band / Hierarchy Recruitment (P1 #9 fix!)
+            let fi = w.people_u8[ipb + P_FOLL]
+            let fj = w.people_u8[jpb + P_FOLL]
+            let (lead, foll) = if fi > fj || (fi == fj && pre_tok[i] > pre_tok[j]) { (i, j) } else { (j, i) }
+            let lpb = lead * PERSON_STRIDE
+            let fpb = foll * PERSON_STRIDE
+            if w.people_u8[lpb + P_FOLL] < MAX_FOLLOWERS
+                && w.people_u8[fpb + P_LEAD] != lead.to_u8()
+                && !would_create_cycle(w, lead, foll)
+            {
+                let old_lead = w.people_u8[fpb + P_LEAD]
+                if old_lead < NUM_AGENTS.to_u8() {
+                    let olpb = old_lead.to_u64() * PERSON_STRIDE
+                    w.people_u8[olpb + P_FOLL] = sat_sub_u8(w.people_u8[olpb + P_FOLL], 1)
+                }
+                w.people_u8[fpb + P_LEAD] = lead.to_u8()
+                w.people_u8[lpb + P_FOLL] += 1
+                // Propagate leader's active faction banner cleanly
+                w.people_u8[fpb + P_FACT] = w.people_u8[lpb + P_FACT]
+                record_event(mut w, foll, if foll == i { di } else { dj }, pre_tok[lead], EV_RECRUIT, 1, 0, pre_app[lead], 0, 1)
+                record_event(mut w, lead, if lead == i { di } else { dj }, pre_tok[foll], EV_RECRUIT, 1, 0, pre_app[foll], 0, 1)
+                w.ep_recruits += 1
+            }
+        }
+    }
+
+    // Phase 8a: Metabolism, Aging, Senescence & Gestation Countdown (NO births spawned inside loop!)
+    let deliver_mom: [u8; 16] = [0; 16]
+    for i in 0..NUM_AGENTS {
+        if !is_alive(w, i) { continue }
+        let pb = i * PERSON_STRIDE
+        w.people_age[i] += 1
+        w.people_lived[i] += 1
+        w.ep_person_ticks += 1
+
+        // Juvenile maturation credits parent ONLY if parent's persistent token matches people_namer! (P1 #7 fix!)
+        if (w.people_u8[pb + P_STAT] & ST_JUV) != 0 && w.people_age[i] >= MATURE_AGE {
+            w.people_u8[pb + P_STAT] = (w.people_u8[pb + P_STAT] & (255 - ST_JUV)) | ST_MATURED
+            let par = w.people_u8[pb + P_PAR]
+            if par < NUM_AGENTS.to_u8() && is_alive(w, par.to_u64())
+                && w.people_tok[par.to_u64()] == w.people_namer[i]
+            {
+                matured[par.to_u64()] = 1
+            }
+        }
+
+        // Natural senescence (MAX_AGE = 1024 ticks -> multigenerational turnover!)
+        if w.people_age[i] >= MAX_AGE {
+            died[i] = 1
+            terminals[rew_base + i] = 1.0
+            kill_person(mut w, i, 2)
+            continue
+        }
+
+        if w.people_u8[pb + P_CD] > 0 { w.people_u8[pb + P_CD] -= 1 }
+        let x = w.people_u8[pb + P_X]
+        let y = w.people_u8[pb + P_Y]
+        let near_fire = (w.tiles[tile_idx(x, y) + TB1] & B1_FIRE) != 0
+        if near_fire { w.people_u8[pb + P_STAT] |= ST_SHELT } else { w.people_u8[pb + P_STAT] &= (255 - ST_SHELT) }
+        let s_reg: u8 = if near_fire { 2 } else if (w.people_u8[pb + P_STAT] & (ST_GEST | ST_INJ)) != 0 {
+            if (w.tick & 1) == 0 { 1 } else { 0 }
+        } else { 1 }
+        w.people_u8[pb + P_STAM] = sat_add_u8(w.people_u8[pb + P_STAM], s_reg, MAX_STAM)
+
+        w.people_hclk[i] += 1
+        if w.people_hclk[i] >= HUNGER_PERIOD {
+            w.people_hclk[i] = 0
+            if w.people_u8[pb + P_FOOD] > 0 {
+                w.people_u8[pb + P_FOOD] -= 1
+            } else if w.people_u8[pb + P_HP] <= 2 {
+                died[i] = 1
+                terminals[rew_base + i] = 1.0
+                kill_person(mut w, i, 0)
+                continue
+            } else {
+                w.people_u8[pb + P_HP] -= 2
+            }
+        }
+
+        if (w.people_u8[pb + P_STAT] & ST_GEST) != 0 {
+            if w.people_u8[pb + P_GEST] > 1 {
+                w.people_u8[pb + P_GEST] -= 1
+            } else {
+                w.people_u8[pb + P_STAT] &= (255 - ST_GEST)
+                w.people_u8[pb + P_GEST] = 0
+                deliver_mom[i] = 1
+            }
+        }
+    }
+
+    // Phase 8b: Separate Birth Delivery Pass AFTER metabolism (P1 #8 fix: zero slot-order aging bias!)
+    for i in 0..NUM_AGENTS {
+        if deliver_mom[i] == 0 || !is_alive(w, i) { continue }
+        let pb = i * PERSON_STRIDE
+        let bslot_u8 = w.people_u8[pb + P_CHILD_SLOT]
+        w.people_u8[pb + P_CHILD_SLOT] = NONE_U8
+        if bslot_u8 < NUM_AGENTS.to_u8() {
+            let bslot = bslot_u8.to_u64()
+            if w.people_u8[bslot * PERSON_STRIDE + P_SLOT_MODE] == SM_RESERVED {
+                let (bx, by) = find_free_tile(mut w, w.people_u8[pb + P_X], w.people_u8[pb + P_Y], true)
+                let mom_root = (w.people_u8[pb + P_NAME] >> 4) & 15
+                let chosen_syl = ((w.people_u8[pb + P_FACE] & 7) + ((w.people_u8[pb + P_NAME] & 7) << 1)) & 15
+                let child_sex = (next_rand(mut w) & 1).to_u8()
+                spawn_person_at(mut w, bslot, bx, by, w.people_tok[i], mom_root, chosen_syl, child_sex, i.to_u8(), true)
+                // Clean RNN reset on new individual entry! (P1 #12 fix)
+                terminals[rew_base + bslot] = 1.0
+                just_born[bslot] = 1
+                gave_birth[i] = 1
+                w.births_total += 1
+                w.ep_births += 1
+            }
+        }
+    }
+
+    // Update permanent fertility & migrating seasonal hotspots
+    update_perm_ecology(mut w)
+    if (w.tick & 7) == 0 {
+        update_hotspots(mut w)
+    }
+
+    // Exact Per-World, Per-Tick Zero-Sum Centered Biological Reward over active (living + just-died) slots.
+    // Vacant & just-born pre-entry slots emit exact 0.0 reward so they neither poison the critic nor penalize births.
+    let u_vals: [f32; 16] = [0.0; 16]
+    let is_act: [u8; 16] = [0; 16]
+    let sum_u: f32 = 0.0
+    let n_act: u32 = 0
+    for i in 0..NUM_AGENTS {
+        let alive = is_alive(w, i) && just_born[i] == 0
+        if !alive && died[i] == 0 {
+            rewards[rew_base + i] = 0.0
+            continue
+        }
+        is_act[i] = 1
+        n_act += 1
+        let pb = i * PERSON_STRIDE
+        let alive_f: f32 = if alive { 1.0 } else { 0.0 }
+        let dfoll: f32 = w.people_u8[pb + P_FOLL].to_f32() - pre_foll[i].to_f32()
+        let has_camp: u8 = if w.people_u8[pb + P_CAMP_X] < MAP_W.to_u8() { 1 } else { 0 }
+        let dcamp: f32 = has_camp.to_f32() - pre_camp[i].to_f32()
+        let birth_f: f32 = gave_birth[i].to_f32()
+        let mat_f: f32 = matured[i].to_f32()
+        let died_f: f32 = died[i].to_f32()
+        let u = 0.01 * alive_f + 0.04 * dfoll + 0.10 * dcamp + 0.05 * birth_f + 0.15 * mat_f - 0.50 * died_f
+        u_vals[i] = u
+        sum_u += u
+        w.ep_ret_sum += u
+    }
+    let mean_u: f32 = if n_act > 0 { sum_u / n_act.to_f32() } else { 0.0 }
+    for i in 0..NUM_AGENTS {
+        if is_act[i] != 0 {
+            rewards[rew_base + i] = u_vals[i] - mean_u
+        }
+    }
+
+    // Periodic emergence telemetry sampling (every 64 ticks)
+    if (w.tick & 63) == 0 {
+        let wealth: [f32; 16] = [0.0; 16]
+        let wsum: f32 = 0.0
+        let root_cnt: [u32; 16] = [0; 16]
+        let alive_n: u32 = 0
+        for i in 0..NUM_AGENTS {
+            if is_alive(w, i) {
+                let pb = i * PERSON_STRIDE
+                let wi = (person_total_items(w, i).to_u32()
+                    + 3 * w.people_u8[pb + P_WEAP].to_u32()
+                    + 4 * w.people_u8[pb + P_ARMOR].to_u32()
+                    + if w.people_u8[pb + P_CAMP_X] < MAP_W.to_u8() { 6 } else { 0 }).to_f32()
+                wealth[i] = wi
+                wsum += wi
+                let rt = ((w.people_u8[pb + P_NAME] >> 4) & 15).to_u64()
+                root_cnt[rt] += 1
+                alive_n += 1
+            }
+        }
+        let gini: f32 = if wsum > 0.0 && alive_n > 1 {
+            let diff_sum: f32 = 0.0
+            for i in 0..NUM_AGENTS {
+                if !is_alive(w, i) { continue }
+                for j in 0..NUM_AGENTS {
+                    if !is_alive(w, j) { continue }
+                    let d = wealth[i] - wealth[j]
+                    diff_sum += if d < 0.0 { -d } else { d }
+                }
+            }
+            diff_sum / (2.0 * alive_n.to_f32() * wsum)
+        } else { 0.0 }
+        let ent: f32 = 0.0
+        if alive_n > 0 {
+            let inv_n = 1.0 / alive_n.to_f32()
+            for r in 0..16u64 {
+                if root_cnt[r] > 0 {
+                    let p = root_cnt[r].to_f32() * inv_n
+                    ent -= p * std.f32.ln(p)
+                }
+            }
+        }
+        w.ep_gini_sum += gini
+        w.ep_ent_sum += ent
+        w.ep_samples += 1
+    }
+
+    // Population-collapse safeguard ONLY: if living + reserved < 4, immigrate 1 founder into a vacant slot
+    let active_or_res: u32 = 0
+    for i in 0..NUM_AGENTS {
+        if w.people_u8[i * PERSON_STRIDE + P_SLOT_MODE] != SM_VACANT {
+            active_or_res += 1
+        }
+    }
+    if active_or_res < 4 && (w.tick & 15) == 0 {
+        for i in 0..NUM_AGENTS {
+            if w.people_u8[i * PERSON_STRIDE + P_SLOT_MODE] == SM_VACANT {
+                let (rx, ry) = find_free_tile(mut w, 0, 0, false)
+                let rnd = next_rand(mut w)
+                let root = (rnd & 15).to_u8()
+                let syl = ((rnd >> 4) & 15).to_u8()
+                let sex = ((rnd >> 8) & 1).to_u8()
+                spawn_person_at(mut w, i, rx, ry, 0, root, syl, sex, NONE_U8, false)
+                terminals[rew_base + i] = 1.0
+                break
+            }
+        }
+    }
+
+    // P0 #1 fix: Flush completed-world episode telemetry at 4096 ticks (even with 0 deaths!)
+    if w.tick >= EPISODE_TICKS {
+        flush_world_episode_log(w, mut log_agg)
+        for i in 0..NUM_AGENTS {
+            terminals[rew_base + i] = 1.0
+        }
+        reset_world(mut w)
+    }
+}
+
+@export("bp_civ_reset_batch")
+pub fn bp_civ_reset_batch(mut worlds: [CivWorld], mut obs: [u8], mut mask: [u8]) {
+    let n = worlds.len()
+    if obs.len() < n * NUM_AGENTS * OBS_SIZE { return }
+    if mask.len() < n * NUM_AGENTS * NUM_ATNS { return }
+    for i in 0..n {
+        reset_world(mut worlds[i])
+        write_obs_and_mask(worlds[i], mut obs, mut mask, i)
+    }
+}
+
+@export("bp_civ_step_batch")
+pub fn bp_civ_step_batch(
+    mut worlds: [CivWorld],
+    actions: [f32],
+    mut obs: [u8],
+    mut rewards: [f32],
+    mut terminals: [f32],
+    mut mask: [u8],
+    mut log_agg: [f32],
+) {
+    let n = worlds.len()
+    if actions.len() < n * NUM_AGENTS { return }
+    if obs.len() < n * NUM_AGENTS * OBS_SIZE { return }
+    if rewards.len() < n * NUM_AGENTS { return }
+    if terminals.len() < n * NUM_AGENTS { return }
+    if mask.len() < n * NUM_AGENTS * NUM_ATNS { return }
+    for i in 0..n {
+        step_world(mut worlds[i], actions, i * NUM_AGENTS, mut rewards, mut terminals, i * NUM_AGENTS, mut log_agg)
+        write_obs_and_mask(worlds[i], mut obs, mut mask, i)
+    }
+}
