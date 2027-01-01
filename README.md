@@ -38,6 +38,7 @@ puffer_explore/
 │   ├── nmmo3/                     # NMMO3 2048-feat CUDA Spatial MLP (+75% training SPS) + env bugfixes
 │   └── civ/                       # Pure-Blood multi-agent civilization sim (lib.blood) + CUDA Spatial MLP (WIP)
 ├── config/                        # Default configs + presets (strategy_lock/, craftax/, nethack*.ini)
+├── docs/                          # Figures, Atari notes, and WIP agent skill (docs/skills/rl-autopsy-and-blindness/)
 ├── tools/                         # Offline autopsy/replay/video renderers (nethack/, civ/, nmmo3/)
 └── tests/                         # CPU ASan/UBSan and GPU parity/verification tests
 ```
@@ -125,9 +126,23 @@ Using **Forward KL to uniform over the `K` legal actions**, `KL(Unif(K) || pi) =
 
 ---
 
-## 3. `strategy_lock` Benchmark & Mode-2 School (WIP)
+## 3. How Mode-2 School Works (and Universal Failure Rewind)
 
-`strategy_lock` (`ocean/strategy_lock/strategy_lock.cu`, `40` bytes/agent) is a GPU-native benchmark built to isolate action-freezing and safe-trap mechanics without waiting on slow 2D/3D simulators:
+![Mode-2 School — Automatic Bottleneck Replay Curriculum](docs/images/school_how_it_works.png)
+
+Forward KL keeps actions from freezing, but on deep multi-stage games (8 floors in Craftax, 25+ floors and branches in NetHack) even a healthy policy wastes 95%+ of its rollouts replaying Floor 1 before it ever gets enough reps on the late-game wall that actually kills it.
+
+**Mode-2 School** (`ocean/craftax/craftax.h`, `ocean/nethack/nethack_school.h`, `ocean/strategy_lock/strategy_lock.cu`) fixes that automatically without hand-tuned curricula or scripted resets:
+
+1. **Normal games run from scratch (`1 - share`):** Most environments play full normal episodes from Step 0. Whenever a normal game reaches a milestone (e.g., entering a new Craftax floor or NetHack branch) and passes a simple **readiness gate** (so naked shortcut rushes like XL 1 pickaxe digging can't pollute the bank), it saves a copy-on-write state snapshot into a fixed ring buffer — preserving wrapper high-water marks so already-earned progress is never double-paid.
+2. **Failure-Mass EMA finds today's bottleneck automatically:** Every normal-game death adds failure mass to the stage where it died. Practice slots automatically allocate to whichever stages are actually killing runs right now. In the real 22B Craftax run above (Panel B), School starts with **73% focus on F0 Overworld**, then automatically shifts practice up to **F6 Fire / F7 Ice / F8 Necromancer Boss (57% combined mass)** as earlier floors get mastered.
+3. **Backward Predecessor Chains fix the setup before the wall:** When an agent keeps dying on a boss or deep floor because it arrived undergeared, School also saves predecessor states from the steps *leading into* that milestone so the agent practices preparing, not just fighting.
+4. **Cosine-annealed to `0` + strict `pool = 0` eval:** The practice share (`pool_share`) cosine-anneals cleanly to `0` by the end of training so the final policy runs 100% end-to-end. Every eval number in this repo runs strictly with `pool = 0` from scratch.
+5. **Mode-4 Universal Failure Rewind (`src/rewind_school.h`):** A game-agnostic version with **zero game-specific stages or floor labels** — it clusters normal-game failures by 64-bit SimHash of observation/action rings, rewinds `d` steps before the failure, runs bounded-horizon practice (`H = min(2d, 512)` with proper PPO truncation sentinels), and graduates chains once solved.
+
+### `strategy_lock` Benchmark (`ocean/strategy_lock/strategy_lock.cu`)
+
+`strategy_lock` (`40` bytes/agent) is a GPU-native benchmark built to isolate action-freezing, safe traps, and School readiness gating without waiting on slow 2D/3D simulators:
 
 - **End-to-end PPO training speed (RTX 5090):** **`~6.5M` training SPS** on default `preset_4` (2-layer `hidden=128`, School ON, `33M` steps in `~5.0s`), scaling up to **`27.1M` training SPS** on tuned 1-layer `hidden=64` (solving in **`0.48s`**).
 - **Local GTX 1060:** **`~0.82M` training SPS** (`~41s` on `preset_4`), and `116.2M` (School OFF) / `70.8M` (School ON) raw env-step SPS.
@@ -137,15 +152,25 @@ Using **Forward KL to uniform over the `K` legal actions**, `KL(Unif(K) || pi) =
 | `preset_1_needle_hold.ini` | Sustained multi-step action hold without collapsing | `1` |
 | `preset_2_investment_ladder.ini` | Early negative payoff vs an easy Safe `+50` trap | `1` |
 | `preset_3_reversal_corridor.ini` | Mid-corridor reversal + decoy actions under hazards | `1` |
-| `preset_4_multi_stage_school.ini` | 8-stage compound chain (needs both Forward KL + School) | `8` |
-| `preset_5_shortcut_trap_school.ini` | Premature shortcut teleport (tests archive readiness gate) | `8` |
+| `preset_4_multi_stage_school.ini` | 8-stage compound chain (needs both Forward KL + School: `40/52` & `30/30` vs `0/78` Ent) | `8` |
+| `preset_5_shortcut_trap_school.ini` | Premature shortcut teleport (tests readiness gate: `37/52` vs `0/78` Ent) | `8` |
 | `preset_6_memory_school.ini` | 64-step delayed memory reveal (honest failure boundary: `0/286`) | `6` |
-
-**Mode-2 School (WIP)** stores verified stage states in a fixed GPU ring buffer and spawns a pure-cosine annealing fraction (`pool_share -> 0`, zero heuristics) of agents into past milestones so long chains don't get stuck on stage 1. An exact `atomicCAS` readiness gate (`stage_cap[s]`) prevents shortcut teleports from polluting deep buckets before earlier stages are mastered. All evaluations run strictly with `pool = 0`.
 
 ---
 
-## 4. Craftax v4 Bundle (Spatial Encoders + School + All Knobs Labeled)
+## 4. Native Autopsies, Blindness Probing & Future-State Testing (WIP Skill)
+
+![Autopsy, Native CUDA Blindness Probes & Future-State Stress Testing](docs/images/autopsy_blindness_loop.png)
+
+A huge share of "RL exploration problems" are actually silent bugs: missing observations, encoder bottlenecks crushing features before the RNN, zero-turn action-mask loops, or broken late-game rewards. Instead of guessing from reward curves, we built a fast native C/CUDA diagnostic loop (started on Craftax, expanded on NetHack, and now being packaged into a reusable agent skill — **WIP**: [`docs/skills/rl-autopsy-and-blindness/SKILL.md`](docs/skills/rl-autopsy-and-blindness/SKILL.md)):
+
+- **Stage 0 — Pre-Flight Future-State Synthesis (`nh_edge_test.c`, `<2s`):** Don't wait billions of steps to die on late-game zones you've never reached. Force-spawn every special zone, endgame plane, and class-unique map up front (`nle_build` across 19 late-game NetHack zones + all 13 roles' Quest Homes) and run adversarial reward-hack loops. Caught and fixed before training: D1 `UP` permanently masking off Ascension with the Amulet, underleveled arrivals burning `special`/`gear`/`intr` reward bits for `0`, negative depths (`D=-1..-5`) skipping Elemental Plane floor rewards, `ZAP` ray-locking off the Castle drawbridge, and `2,522` blank radar tiles across Valkyrie Quest Home and Plane of Air.
+- **Stage 1 — Fast Native Unbiased Autopsy (`cx_eval_autopsy.cu`, `nh_eval_autopsy.cu`):** Standalone forward-only C/CUDA evaluators (`pool = 0`, `N >= 256`, `~15–30s`) that dump true score percentiles, per-stage `CLEARED / DIED HERE / RETREATED` arrival snapshots, attributed `<Actor> via <Mechanism>` death walls, unused resources at death, **100% reward-component sums** asserted equal to `ep_return`, repeat-chain / zero-turn / top-repeated-message loop telemetry, and automatic `>3σ` outlier deterministic `.nhtape` replay recordings. On NetHack V7, this immediately caught `899/1,011` known-trap walk-ins caused by `RUN` sending uppercase VI keys instead of `'G'+dir` — fixing it dropped `KnRUN` by **60×–112×** (`3.51/ep -> 0.03–0.06/ep`) and cut died-while-trapped from **`7.0% -> 1.2%`** (Panel A).
+- **Stage 2 — Native CUDA Blindness Probes (`nh_probe.cu`, `14–30s`, zero PyTorch):** Runs 40 linear + MLP probes (including directional/spatial geometry, positive controls, and hidden-state cheat controls) across `raw_obs -> enc_concat -> enc_out -> rnn_h` on 48K real rollout frames with strict episode-level splits. That separated what V7 was blind to vs what the encoder was squashing — and showed at 524M steps that adding head-gated pure **BYOL-Repr** (`byol_coef = 0.05`, zero curiosity reward) raised `enc_out` probe scores by **`+0.072` average** across 26 active probes and cut encoder bottlenecks from **`11 -> 6`** (Panel B). The same directional/spatial diagnostic loop on Craftax is how we went from flat MLP → ResCNN → CNN-free `spatial_mlp` / `spatial_mixer`.
+
+---
+
+## 5. Craftax v4 Bundle (Spatial Encoders + School + All Knobs Labeled)
 
 `ocean/craftax/` replaces stock Craftax with our complete **Craftax v4** codebase — the exact environment, encoders, and School machinery used to reach **`226/226` clears / `175.75` unseen-seed mean / `50%` Necromancer wins** (`results/r22_4b_true_unseen1024.txt`). Everything extra is **off (`0`) by default** in `config/craftax.ini` and cleanly labeled by section so you can run pure unshaped Craftax or toggle any curriculum piece.
 
@@ -167,7 +192,7 @@ Using **Forward KL to uniform over the `K` legal actions**, `KL(Unif(K) || pi) =
 
 ---
 
-## 5. GPU Curiosity Baselines (`src/rnd.cu`: RND, PufferNet, MinGRU, BYOL)
+## 6. GPU Curiosity Baselines (`src/rnd.cu`: RND, PufferNet, MinGRU, BYOL)
 
 Upstream PufferLib 5.0 does not ship curiosity modules. While Forward KL solved our action-freezing bottlenecks without needing curiosity, we kept our complete, CUDA-graph-safe, multi-GPU NCCL curiosity suite in `src/rnd.cu` (`train.rnd = 0` off by default, zero overhead when off) for anyone who wants to benchmark or build on it:
 
@@ -182,7 +207,7 @@ All 4 modes include a dedicated intrinsic value head `V_int(s)` on the policy tr
 
 ---
 
-## 6. Neural MMO 3 (`ocean/nmmo3`) & Pure-Blood Civilization (`ocean/civ`)
+## 7. Neural MMO 3 (`ocean/nmmo3`) & Pure-Blood Civilization (`ocean/civ`)
 
 ### Neural MMO 3 (`ocean/nmmo3/` — `+75%` Training Speedup + Env Fixes)
 - **2048-Feature CUDA Spatial MLP (`ocean/nmmo3/spatial.cu`, `--policy.encoder=spatial`):** Replaces the multi-layer CNN with a single-CTA spatial feature extractor (tiles + 12-category × 9-sector nearest radar + top-8 entity records + player/market tail → single `puf_mm`) and removes a redundant `saved_obs` GPU copy in `nmmo3.cu`.
@@ -201,7 +226,7 @@ All 4 modes include a dedicated intrinsic value head `V_int(s)` on the policy tr
 
 ---
 
-## 7. Core PufferLib 5.0 Bugfixes & Speedups
+## 8. Core PufferLib 5.0 Bugfixes & Speedups
 
 All built directly on top of upstream `PufferAI/PufferLib` (`64e4570`):
 
@@ -219,7 +244,7 @@ All built directly on top of upstream `PufferAI/PufferLib` (`64e4570`):
 
 ---
 
-## 8. Quickstart
+## 9. Quickstart
 
 > Omit `--float` on Ampere/Ada/Blackwell GPUs (BF16); keep `--float` on Pascal/GTX 1060.
 
