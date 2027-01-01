@@ -53,14 +53,17 @@ run four mandatory automated checks:
    a prerequisite gate (`ready == 0`). Assert `paid` bits are ONLY set when reward actually
    fires (never burned for `0` reward on early arrival, while keeping telemetry `seen` separate).
 
-## Stage 1: Native Unbiased Behavioral Autopsy
+## Stage 1: Single-Pass Unified Eval = Autopsy (Never Duplicate Eval & Autopsy)
 
-Build a standalone C/CUDA forward-only evaluator (`cx_eval_autopsy.cu`, `nh_eval_autopsy.cu`)
-reusing the exact inference model (no rollout buffers, no gradients, no optimizer) on a fixed
-seed cohort (`N >= 256`) with **all training crutches OFF** (`pool=0`, `mirror_worlds=0`,
-`flip_aug=0`, `verb_eps=0`, evaluation action mask matching real play).
+**Never build a throwaway `eval` binary AND a separate `autopsy` binary.** Unify them so a
+single `./puffer eval` (and end-of-training eval) uses the unbiased per-env quota loop and
+automatically produces the full behavioral autopsy — zero wasted double-runs, zero risk of
+an autopsy binary drifting stale behind `./puffer`'s obs/encoder/mask changes, and **zero**
+memory or runtime overhead during `train` (hooks only activate inside eval).
 
-Every autopsy report must include:
+Always evaluate on a fixed seed cohort (`N >= 256`) with **all training crutches OFF**
+(`pool=0`, `mirror_worlds=0`, `flip_aug=0`, `verb_eps=0`, evaluation action mask matching
+real play). Every single eval pass must emit:
 1. **True Metric Percentiles:** `mean, std, p25, p50, p75, p90, p95, max` on true game score,
    progression/mastery, achievements, and episode length.
 2. **Stage Arrival Funnel (`CLEARED` vs `DIED HERE` vs `RETREATED`):** Snapshot agent kit,
