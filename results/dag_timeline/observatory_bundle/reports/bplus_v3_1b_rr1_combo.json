@@ -1,0 +1,27 @@
+{
+  "title": "Option B+ v3 1.0B rr=1 Combo (ent 0.08->0.004 + veps 0.02, 5m58s)",
+  "summary": {
+    "Wall Time / SPS": "5m 58s @ 3.0M SPS (3.4x faster than 500M HIGH_AE1)",
+    "Free-Pick vs HIGH_AE1": "60.56% (+74 Elo, 4,222g — NEW RECORD!)",
+    "Free-Pick vs CTRL_BASE": "52.44% (+17 Elo, 4,342g)",
+    "Free-Pick vs B+ rr=2 500M": "46.72% (-23 Elo, 4,183g)",
+    "4-Team Mirror Avg vs HIGH_AE1": "38.9% (-78 Elo, 9,044g)",
+    "Smogon Set Rate (Free)": "11.8%",
+    "Eff. Species (Q4)": "11.43 (Tauros 90%, Lax 89%, Zam 87%, Jynx 86%)"
+  },
+  "bars": [
+    {"label": "Free-Pick vs Stock HIGH_AE1 (4,222g)", "pct": 60.6, "detail": "SEAT0 61.1% / SWAPPED 40.0% (+74 Elo, zero experts!)"},
+    {"label": "Free-Pick vs CTRL_BASE (4,342g)", "pct": 52.4, "detail": "SEAT0 52.8% / SWAPPED 47.9%"},
+    {"label": "Free-Pick vs B+ rr=2 500M (4,183g)", "pct": 46.7, "detail": "SEAT0 46.3% / SWAPPED 52.9%"},
+    {"label": "Mirror M3 Jynx/Zap vs HIGH_AE1 (2,155g)", "pct": 45.1, "detail": "Strongest on Jynx lead mirror"},
+    {"label": "Mirror M4 Gar/Cloy vs HIGH_AE1 (2,385g)", "pct": 42.3, "detail": ""},
+    {"label": "Mirror M2 Zam/Zap vs HIGH_AE1 (2,271g)", "pct": 36.7, "detail": ""},
+    {"label": "Mirror M1 Starmie/Don vs HIGH_AE1 (2,133g)", "pct": 32.2, "detail": ""}
+  ],
+  "sections": [
+    {
+      "heading": "Emergent Big-3 + Jynx Lead Meta (Q4)",
+      "body": "Tauros 90.1%, Snorlax 88.8%, Alakazam 86.8%, Jynx 85.6%, Starmie 44.9%, Lapras 37.7%, Exeggutor 35.2%, Chansey 33.9%, Zapdos 25.7%, Golem 16.1%, Rhydon 12.0%. Crushed stock HIGH_AE1 +74 Elo in Free-Pick in 5m58s, while trailing rr=2 in fixed-team mirrors (38.9% vs 46.8%) — pointing straight to B+ v3 rr=2 at 1B-2B steps!"
+    }
+  ]
+}

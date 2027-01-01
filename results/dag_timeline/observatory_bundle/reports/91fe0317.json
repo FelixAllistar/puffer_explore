@@ -1,0 +1,35 @@
+{
+  "model": "checkpoints/nethack/sweep_1798741309569_0002/0000002389180416.bin",
+  "episodes": 256,
+  "elapsed_sec": 9.701,
+  "decisions_per_sec": 78787.5,
+  "vram_used_mib": 383,
+  "mastery": {"mean": 17.7558, "std": 9.4431, "p50": 16.5015, "p90": 31.4286, "p95": 35.1510, "max": 45.8333},
+  "balrog": {"mean": 0.13185, "p50": 0.09771, "p95": 0.35265, "max": 0.42584},
+  "score": {"mean": 7401.71, "p50": 3942.00, "p95": 22269.00, "max": 108538.00},
+  "max_depth": {"mean": 9.488, "p50": 9.0, "p95": 18.0, "max": 23.0},
+  "top_killers": [
+    {"name": "Woodland-elf", "count": 11, "pct": 4.30},
+    {"name": "soldier ant", "count": 9, "pct": 3.52},
+    {"name": "an orcish arrow", "count": 8, "pct": 3.12},
+    {"name": "wand", "count": 7, "pct": 2.73},
+    {"name": "Green-elf", "count": 7, "pct": 2.73},
+    {"name": "rothe", "count": 6, "pct": 2.34},
+    {"name": "giant ant", "count": 5, "pct": 1.95},
+    {"name": "bolt of fire", "count": 5, "pct": 1.95},
+    {"name": "gnome lord", "count": 4, "pct": 1.56},
+    {"name": "system shock", "count": 4, "pct": 1.56},
+    {"name": "a crossbow bolt", "count": 4, "pct": 1.56},
+    {"name": "Elvenking", "count": 4, "pct": 1.56},
+    {"name": "blast of fire", "count": 4, "pct": 1.56},
+    {"name": "mumak", "count": 4, "pct": 1.56},
+    {"name": "rotted glob of gray ooze", "count": 4, "pct": 1.56}
+  ],
+  "heroes": {
+    "mastery": [{"file": "heroes/mastery_001.nhtape", "ep_id": 71, "seed": "6855ce5643eec108", "role": "Bar", "mastery": 45.833, "depth": 23, "xl": 11, "ac": -4, "soko": 0, "mines": 4, "score": 52847}, {"file": "heroes/mastery_002.nhtape", "ep_id": 177, "seed": "d257429b2b5ffe4c", "role": "Bar", "mastery": 44.881, "depth": 23, "xl": 11, "ac": -2, "soko": 1, "mines": 2, "score": 61305}, {"file": "heroes/mastery_003.nhtape", "ep_id": 211, "seed": "369172bb8b08c845", "role": "Mon", "mastery": 42.449, "depth": 20, "xl": 10, "ac": -16, "soko": 1, "mines": 9, "score": 16731}],
+    "deepest": [{"file": "heroes/deepest_001.nhtape", "ep_id": 71, "seed": "6855ce5643eec108", "role": "Bar", "mastery": 45.833, "depth": 23, "xl": 11, "ac": -4, "soko": 0, "mines": 4, "score": 52847}, {"file": "heroes/deepest_002.nhtape", "ep_id": 177, "seed": "d257429b2b5ffe4c", "role": "Bar", "mastery": 44.881, "depth": 23, "xl": 11, "ac": -2, "soko": 1, "mines": 2, "score": 61305}, {"file": "heroes/deepest_003.nhtape", "ep_id": 130, "seed": "b5145f14d921c666", "role": "Pri", "mastery": 42.137, "depth": 23, "xl": 10, "ac": -5, "soko": 0, "mines": 6, "score": 38423}],
+    "sokoban": [{"file": "heroes/sokoban_001.nhtape", "ep_id": 177, "seed": "d257429b2b5ffe4c", "role": "Bar", "mastery": 44.881, "depth": 23, "xl": 11, "ac": -2, "soko": 1, "mines": 2, "score": 61305}, {"file": "heroes/sokoban_002.nhtape", "ep_id": 211, "seed": "369172bb8b08c845", "role": "Mon", "mastery": 42.449, "depth": 20, "xl": 10, "ac": -16, "soko": 1, "mines": 9, "score": 16731}, {"file": "heroes/sokoban_003.nhtape", "ep_id": 214, "seed": "7de1334446061d63", "role": "Ran", "mastery": 41.774, "depth": 21, "xl": 10, "ac": -7, "soko": 1, "mines": 3, "score": 27100}],
+    "mines": [{"file": "heroes/mines_001.nhtape", "ep_id": 211, "seed": "369172bb8b08c845", "role": "Mon", "mastery": 42.449, "depth": 20, "xl": 10, "ac": -16, "soko": 1, "mines": 9, "score": 16731}, {"file": "heroes/mines_002.nhtape", "ep_id": 169, "seed": "71f1f1d4ce980385", "role": "Mon", "mastery": 34.387, "depth": 16, "xl": 9, "ac": -6, "soko": 0, "mines": 9, "score": 12147}, {"file": "heroes/mines_003.nhtape", "ep_id": 174, "seed": "6ba8674fe24001fb", "role": "Pri", "mastery": 28.471, "depth": 12, "xl": 12, "ac": -6, "soko": 0, "mines": 9, "score": 108538}],
+    "score": [{"file": "heroes/score_001.nhtape", "ep_id": 174, "seed": "6ba8674fe24001fb", "role": "Pri", "mastery": 28.471, "depth": 12, "xl": 12, "ac": -6, "soko": 0, "mines": 9, "score": 108538}, {"file": "heroes/score_002.nhtape", "ep_id": 177, "seed": "d257429b2b5ffe4c", "role": "Bar", "mastery": 44.881, "depth": 23, "xl": 11, "ac": -2, "soko": 1, "mines": 2, "score": 61305}, {"file": "heroes/score_003.nhtape", "ep_id": 71, "seed": "6855ce5643eec108", "role": "Bar", "mastery": 45.833, "depth": 23, "xl": 11, "ac": -4, "soko": 0, "mines": 4, "score": 52847}]
+  }
+}

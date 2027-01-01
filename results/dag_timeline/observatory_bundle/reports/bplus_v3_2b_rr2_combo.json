@@ -1,0 +1,31 @@
+{
+  "title": "Option B+ v3 2.0B rr=2 Combo (ent 0.08->0.004 + verb_eps 0.02, 20m33s)",
+  "summary": {
+    "Wall Time / SPS": "20m 33s @ 1.65M SPS",
+    "Free-Pick vs Stock HIGH_AE1": "76.33% (+203 Elo, 4,376g)",
+    "Free-Pick vs CTRL_BASE": "76.37% (+204 Elo, 4,154g)",
+    "Free-Pick vs 2B AE1": "29.48% (-151 Elo, 4,367g)",
+    "4-Team Mirror Avg vs HIGH_AE1": "62.10% (+86 Elo, 9,557g)",
+    "4-Team Mirror Avg vs 2B AE1": "44.78% (-36 Elo, 8,786g)",
+    "Smogon Set Rate (Free)": "27.9%",
+    "Monotonic Progression": "99.88% vs own 500M | 98.93% vs own 1.0B"
+  },
+  "bars": [
+    {"label": "Free-Pick vs own 500M (4,331g)", "pct": 99.9, "detail": ""},
+    {"label": "Free-Pick vs own 1.0B (4,117g)", "pct": 98.9, "detail": ""},
+    {"label": "Free-Pick vs CTRL_BASE (4,154g)", "pct": 76.4, "detail": "+204 Elo"},
+    {"label": "Free-Pick vs Stock HIGH_AE1 (4,376g)", "pct": 76.3, "detail": "+203 Elo"},
+    {"label": "Mirror M2 Zam/Zap vs HIGH_AE1 (2,326g)", "pct": 65.7, "detail": ""},
+    {"label": "Mirror M4 Gar/Cloy vs HIGH_AE1 (2,532g)", "pct": 65.0, "detail": ""},
+    {"label": "Mirror M3 Jynx/Zap vs HIGH_AE1 (2,367g)", "pct": 59.9, "detail": ""},
+    {"label": "Mirror M1 Starmie/Don vs HIGH_AE1 (2,332g)", "pct": 57.7, "detail": ""},
+    {"label": "Free-Pick vs 2B AE1 (4,367g)", "pct": 29.5, "detail": "-151 Elo (verb_eps=0.02 hurt both draft & battle vs pure AE1)"},
+    {"label": "Smogon Set Rate (Free)", "pct": 27.9, "detail": "vs 46.9% for pure AE1"}
+  ],
+  "sections": [
+    {
+      "heading": "Takeaway vs Pure AE1",
+      "body": "Adding verb_eps=0.02 on top of ent 0.08->0.004 lost decisively to pure AE1 across every axis at 2.0B (-151 Elo free-pick, -36 Elo across all 4 OU mirrors, 27.9% vs 46.9% Smogon sets, 9.98 vs 12.01 eff species). Once annealed entropy prevents early collapse, extra uniform noise over 149 species/164 moves just degrades self-play signal quality."
+    }
+  ]
+}

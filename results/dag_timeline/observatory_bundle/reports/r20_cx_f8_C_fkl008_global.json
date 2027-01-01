@@ -1,0 +1,24 @@
+{
+  "title": "R20 Craftax v4 4-Arm 67M F8 Recovery Pilot (Parent 22B max_logit_abs=550)",
+  "summary": {
+    "Parent 22B Pre-Thaw": "Autopsy256 mean=152.99 (p50=184), F8=43.4%, ValF8 win=0%, max_logit_abs=520+",
+    "Arm A (Clean PPO)": "Autopsy256 mean=144.64, F8=31.3%, ValF8 bp=6.188 win=0%, F8_fire=0%",
+    "Arm B (F8-only 0.008)": "Autopsy256 mean=143.47, F8=30.9%, ValF8 bp=6.318 win=0%, F8_fire=0%",
+    "Arm C (Global 0.008)": "Autopsy256 mean=138.95, F8=27.7%, ValF8 bp=6.232 win=0%, pstone/ep 3.15->5.43!",
+    "Arm D (Global 0.0025)": "Autopsy256 mean=138.88, F8=27.0%, ValF8 bp=6.379 (best!) win=0%, F8_fire=0%",
+    "Key Finding": "67M (1024 updates @ lr=6e-5) cannot dig out a -550 ossified logit (even F8-only failed); Global FKL woke up PLACE_STONE (+72%) with small collateral vs Arm A — must test FROM SCRATCH before logits hit 550!"
+  },
+  "bars": [
+    {"label": "Parent 22B F8 Reach (Autopsy256)", "pct": 43.36, "detail": "mean=152.99, F8_fire=0.00%"},
+    {"label": "Arm A Clean PPO F8 Reach", "pct": 31.25, "detail": "mean=144.64 (practice_share=0.75 drift)"},
+    {"label": "Arm B F8-only 0.008 F8 Reach", "pct": 30.86, "detail": "mean=143.47, ValF8 bp=6.318"},
+    {"label": "Arm C Global 0.008 F8 Reach", "pct": 27.73, "detail": "mean=138.95, pstone/ep +72% (5.43)"},
+    {"label": "Arm D Global 0.0025 F8 Reach", "pct": 26.95, "detail": "mean=138.88, ValF8 bp=6.379 (highest!)"}
+  ],
+  "sections": [
+    {
+      "heading": "Why 67M Was Too Short to Thaw a -550 Corpse",
+      "body": "Observatory telemetry showed max_logit_abs=520..592 and loss/fwd_kl=66.7 on the mature 22B checkpoint. At lr=6e-5 for 67M steps (~1024 updates), even the historical F8-only 0.008 arm stayed at F8_fire=0.00% and ValF8 win=0%. Meanwhile, Global 0.008 woke up PLACE_STONE on F0 (+72%: 3.15 -> 5.43/ep) and Global 0.0025 beat Clean PPO on ValF8 boss_progress (6.379 vs 6.188). Preventing ossification FROM SCRATCH (when logits start at 0, not -550) is the real test."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Gen 1 OU 500M — Run 3 Combo (ent 0.08->0.004 + verb_eps 0.02)",
+  "summary": {
+    "Free-Pick vs CTRL_BASE": "74.89% (+190 Elo, 4,480g)",
+    "Free-Pick vs HIGH_AE1": "47.63% (-16 Elo, 4,265g)",
+    "Free-Pick vs VEPS_AE1": "67.19% (+124 Elo, 4,183g)",
+    "Mirror OU vs CTRL_BASE": "50.63% (+4 Elo, 4,277g)",
+    "Mirror OU vs HIGH_AE1": "47.97% (-14 Elo, 4,180g)",
+    "Smogon Set Rate (Free)": "27.8% (2.3x HIGH_AE1)",
+    "Eff. Species (Q4)": "21.41 (141 unique)",
+    "500M vs_master": "97.3%"
+  },
+  "bars": [
+    {"label": "Free-Pick vs CTRL_BASE (4,480g)", "pct": 74.9, "detail": "SEAT0 75.5% / SWAPPED 25.7% (+190 Elo)"},
+    {"label": "Free-Pick vs VEPS_AE1 (4,183g)", "pct": 67.2, "detail": "SEAT0 67.7% / SWAPPED 33.3% (+124 Elo)"},
+    {"label": "Free-Pick vs HIGH_AE1 (4,265g)", "pct": 47.6, "detail": "SEAT0 48.0% / SWAPPED 52.7% (-16 Elo)"},
+    {"label": "Mirror OU vs CTRL_BASE (4,277g)", "pct": 50.6, "detail": "Starmie/Eggy/Rhydon/Chansey/Snorlax/Tauros"},
+    {"label": "Mirror OU vs HIGH_AE1 (4,180g)", "pct": 48.0, "detail": "SEAT0 48.2% / SWAPPED 52.3% (-14 Elo)"},
+    {"label": "Q4 Alakazam / Chansey / Tauros", "pct": 86.7, "detail": "Zam 86.7%, Chansey 85.8%, Tauros 73.3%, Lax 56.8%"},
+    {"label": "Smogon Set Rate (Free)", "pct": 27.8, "detail": "Highest Smogon set discovery across all 6 runs"},
+    {"label": "Q4 vs Frozen Experts", "pct": 86.2, "detail": "97.3% vs master, 94.4% vs zam_egg_zap"}
+  ],
+  "sections": [
+    {
+      "heading": "Draft + Battle vs Pure Mirror Battle",
+      "body": "R3_COMBO (ent 0.08->0.004 + verb_eps 0.02 [25->75%]) set a new record vs CTRL_BASE in full free-pick (74.89%, +190 Elo) and doubled Smogon set discovery (27.8% vs 12.2%), while staying dead even with HIGH_AE1 (47.6% free-pick, 48.0% pure mirror). Because Q1-Q2 spent longer exploring (0.36% vs_exp at Q2), it had fewer battle turns on Exeggutor/Starmie mirror teams than HIGH_AE1 (which beat CTRL_BASE 59.94% even in pure mirror battling)."
+    },
+    {
+      "heading": "Q4 Species Distribution (eff_sp=21.41)",
+      "body": "Alakazam 86.7%, Chansey 85.8%, Tauros 73.3%, Snorlax 56.8%, Zapdos 43.3%, Lapras 42.0%, Articuno 29.0%, Starmie 24.6%, Exeggutor 12.9%, Cloyster 11.5%, Rhydon 11.3%, Golem 5.1%, Slowbro 1.9%, Gengar 1.8%, Jolteon 1.3%."
+    }
+  ]
+}

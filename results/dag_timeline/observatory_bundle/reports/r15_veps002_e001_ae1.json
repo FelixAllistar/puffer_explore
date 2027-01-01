@@ -1,0 +1,28 @@
+{
+  "title": "Gen 1 OU 500M Fair Annealed verb_eps=0.02 (ent=0.01 -> 0.004, veps=0.02)",
+  "summary": {
+    "H2H vs Baseline": "65.92% (+115 Elo)",
+    "H2H vs HIGH_AE1": "37.34% (-90 Elo)",
+    "Q4 vs Experts": "95.46%",
+    "500M vs_master": "96.8%",
+    "500M smogon_set": "13.5%",
+    "Final Entropy": "0.960"
+  },
+  "bars": [
+    { "label": "H2H vs Baseline (4,179g swapped)", "pct": 65.9, "detail": "65.80% seat0 / 66.04% seat1" },
+    { "label": "H2H vs HIGH_AE1 (4,318g swapped)", "pct": 37.3, "detail": "38.77% seat0 / 35.91% seat1" },
+    { "label": "Tauros (Q4)", "pct": 99.5, "detail": "47.7 -> 60.3 -> 87.2 -> 99.5%" },
+    { "label": "Zapdos (Q4 - OSSIFIED)", "pct": 99.5, "detail": "44.2 -> 88.5 -> 92.9 -> 99.5%" },
+    { "label": "Jolteon (Q4 - OSSIFIED)", "pct": 98.4, "detail": "52.4 -> 91.0 -> 90.5 -> 98.4%" },
+    { "label": "Exeggutor (Q4)", "pct": 98.3, "detail": "17.7 -> 93.2 -> 90.0 -> 98.3%" },
+    { "label": "Alakazam (Q4)", "pct": 95.9, "detail": "51.0 -> 74.4 -> 79.5 -> 95.9%" },
+    { "label": "Lapras (Q4)", "pct": 88.0, "detail": "88.0% Q4" },
+    { "label": "Chansey / Rhydon / Golem (Q4)", "pct": 0.0, "detail": "All 0.0% in Q4 (eff_sp=6.88)" }
+  ],
+  "sections": [
+    {
+      "heading": "Ablation Verdict",
+      "body": "Adding verb_eps=0.02 on top of ent=0.01->0.004 lifted H2H vs baseline from 60.69% to 65.92% (+115 Elo), but starting at low ent=0.01 still let Chansey, Rhydon, Golem, and Snorlax go extinct (eff_sp=6.88), losing 37.34% to 62.66% (-90 Elo) vs HIGH_AE1."
+    }
+  ]
+}

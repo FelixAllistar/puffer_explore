@@ -1,0 +1,26 @@
+{
+  "title": "R20 2.0B Forward KL (uniform_kl_coef=0.05) — NEW TABULA RASA METAMON RECORD (48.6%)",
+  "summary": {
+    "Run": "bplus_v3_2b_rr2_fkl005 (20m 09s, 1.7M SPS, 255K params, 0 experts)",
+    "Metamon SyntheticRLV2 (144g)": "48.6% (W=70 L=74) vs 2B AE1 38.5%, HIGH_AE1 36.8%",
+    "Metamon TaurosV0 (144g)": "48.6% (W=70 L=74) vs 2B AE1 30.9%, HIGH_AE1 35.1%",
+    "Metamon Strong Mean": "48.6% (+13.9 pp over 2B AE1, +47.9 pp over historical tabula rasa 0.7%!)",
+    "vs TaurosV0 gar_egg_zap": "68.8% (vs 2B AE1 22.9% — +45.9 pp from keeping Golem/Rhydon alive!)",
+    "4-Team Mirror vs HIGH_AE1": "64.41% (+103 Elo, 4/4 wins)",
+    "Free-Pick vs 2B AE1": "25.18% (inbred draft matchup; 4-Team Mirror tied 49.1%)",
+    "Smogon Set Rate (Free)": "25.2% (Golem 39.8%, Rhydon 26.5%, Zapdos 97.0%)"
+  },
+  "bars": [
+    {"label": "Metamon Strong Mean (2B FKL — NEW TABULA RASA RECORD)", "pct": 48.6, "detail": "SyntheticRLV2 48.6% | TaurosV0 48.6% (144g each, seed 20261025)"},
+    {"label": "Metamon Strong Mean (2B AE1 — lost Ground/Electric check)", "pct": 34.7, "detail": "SyntheticRLV2 38.5% | TaurosV0 30.9% (-13.9 pp behind 2B FKL!)"},
+    {"label": "Metamon Strong Mean (Stock 500M HIGH_AE1, 14 experts)", "pct": 35.9, "detail": "SyntheticRLV2 36.8% | TaurosV0 35.1%"},
+    {"label": "Metamon TaurosV0 vs gar_egg_zap (Zapdos test!)", "pct": 68.8, "detail": "2B FKL 68.8% vs 2B AE1 22.9% (+45.9 pp!)"},
+    {"label": "4-Team Pure Mirror OU vs Stock HIGH_AE1", "pct": 64.41, "detail": "+103 Elo (9,123g, 4/4 wins)"}
+  ],
+  "sections": [
+    {
+      "heading": "Why Setting Up Metamon Changed Everything",
+      "body": "Internal Free-Pick H2H made 2B AE1 look +189 Elo ahead, but external 62M-param Metamon exposed that 2B AE1 had metagame-inbred without Ground types (Rhydon 4.8%, Golem 3.3%) and got farmed 22.9% by TaurosV0 gar_egg_zap. Forward KL kept Golem (39.8%) and Rhydon (26.5%) alive through 2B, jumping +45.9 pp on gar_egg_zap (68.8%) and shattering every historical tabula rasa Free-Pick record on leaderboard_20261023.md (0.7% -> 42.9% -> 48.6% with ZERO experts, ZERO forced cores, 255K params)."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "title": "NEW CHAMPION — Option B+ v3 2.0B rr=2 AE1 (Pure Tabula Rasa, 20m22s)",
+  "summary": {
+    "Wall Time / SPS": "20m 22s @ 1.7M SPS (matched wall-clock vs 500M HIGH_AE1!)",
+    "Free-Pick vs Stock HIGH_AE1": "82.38% (+268 Elo, 4,334g)",
+    "Free-Pick vs CTRL_BASE": "83.11% (+277 Elo, 4,281g)",
+    "Free-Pick vs 2B Combo": "70.52% (+151 Elo, 4,367g)",
+    "4-Team Mirror Avg vs HIGH_AE1": "66.65% (+120 Elo, 9,097g — won ALL 4!)",
+    "4-Team Mirror Avg vs 2B Combo": "55.22% (+36 Elo, 8,786g — won ALL 4!)",
+    "Smogon Set Rate (Free)": "46.9% (3.8x HIGH_AE1!)",
+    "Monotonic Progression": "99.88% vs own 500M | 99.18% vs own 1.0B"
+  },
+  "bars": [
+    {"label": "Free-Pick vs own 500M (4,268g)", "pct": 99.9, "detail": "Zero cycling — pure monotonic improvement"},
+    {"label": "Free-Pick vs own 1.0B (4,200g)", "pct": 99.2, "detail": "Still climbing massively from 1B to 2B"},
+    {"label": "Free-Pick vs CTRL_BASE (4,281g)", "pct": 83.1, "detail": "+277 Elo"},
+    {"label": "Free-Pick vs Stock HIGH_AE1 (4,334g)", "pct": 82.4, "detail": "+268 Elo in identical 20m wall clock, 0 frozen experts"},
+    {"label": "Free-Pick vs 2B Combo (4,367g)", "pct": 70.5, "detail": "+151 Elo over adding verb_eps=0.02"},
+    {"label": "Mirror M4 Gar/Cloy vs HIGH_AE1 (2,540g)", "pct": 69.5, "detail": "+143 Elo pure battling"},
+    {"label": "Mirror M3 Jynx/Zap vs HIGH_AE1 (2,172g)", "pct": 69.1, "detail": "+139 Elo pure battling"},
+    {"label": "Mirror M2 Zam/Zap vs HIGH_AE1 (2,303g)", "pct": 68.6, "detail": "+136 Elo pure battling"},
+    {"label": "Mirror M1 Starmie/Don vs HIGH_AE1 (2,082g)", "pct": 59.4, "detail": "+66 Elo pure battling"},
+    {"label": "Smogon Set Rate (Free)", "pct": 46.9, "detail": "Nearly half of all free-picked sets match exact Smogon OU!"}
+  ],
+  "sections": [
+    {
+      "heading": "Emergent Tabula Rasa RBY OU Meta (Q4, eff_sp=12.01, 64 unique)",
+      "body": "Zero frozen experts, zero forced cores, zero magnet: Tauros 95.9%, Alakazam 92.7%, Lapras 74.2%, Jynx 56.0%, Snorlax 53.1%, Exeggutor 50.9%, Chansey 45.5%, Zapdos 36.2%, Slowbro 29.9%, Starmie 23.0%, Gengar 12.2%, Articuno 5.5%, Rhydon 4.8%, Golem 3.3%, Jolteon 2.6%."
+    }
+  ]
+}

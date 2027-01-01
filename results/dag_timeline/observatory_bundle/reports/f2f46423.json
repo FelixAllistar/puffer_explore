@@ -1,0 +1,35 @@
+{
+  "model": "checkpoints/nethack/sweep_1798754834685_0005/0000002080374784.bin",
+  "episodes": 256,
+  "elapsed_sec": 5.929,
+  "decisions_per_sec": 83759.7,
+  "vram_used_mib": 383,
+  "mastery": {"mean": 18.9711, "std": 9.4329, "p50": 17.7009, "p90": 31.1860, "p95": 36.7091, "max": 45.4167},
+  "balrog": {"mean": 0.17284, "p50": 0.14343, "p95": 0.37896, "max": 0.42584},
+  "score": {"mean": 6874.70, "p50": 2991.50, "p95": 24602.25, "max": 77499.00},
+  "max_depth": {"mean": 11.051, "p50": 10.5, "p95": 20.0, "max": 23.0},
+  "top_killers": [
+    {"name": "soldier ant", "count": 11, "pct": 4.30},
+    {"name": "killer bee", "count": 8, "pct": 3.12},
+    {"name": "Green-elf", "count": 7, "pct": 2.73},
+    {"name": "mumak", "count": 7, "pct": 2.73},
+    {"name": "bolt of fire", "count": 6, "pct": 2.34},
+    {"name": "Woodland-elf", "count": 6, "pct": 2.34},
+    {"name": "rothe", "count": 5, "pct": 1.95},
+    {"name": "wand", "count": 5, "pct": 1.95},
+    {"name": "owlbear", "count": 5, "pct": 1.95},
+    {"name": "troll", "count": 5, "pct": 1.95},
+    {"name": "lieutenant", "count": 5, "pct": 1.95},
+    {"name": "bolt of cold", "count": 4, "pct": 1.56},
+    {"name": "pony", "count": 4, "pct": 1.56},
+    {"name": "Elvenking", "count": 4, "pct": 1.56},
+    {"name": "elf-lord", "count": 4, "pct": 1.56}
+  ],
+  "heroes": {
+    "mastery": [{"file": "heroes/mastery_001.nhtape", "ep_id": 79, "seed": "f40299ce8c16ea32", "role": "Val", "mastery": 45.417, "depth": 22, "xl": 11, "ac": -9, "soko": 0, "mines": 1, "score": 77499}, {"file": "heroes/mastery_002.nhtape", "ep_id": 30, "seed": "19e7518defa0f0b0", "role": "Sam", "mastery": 44.940, "depth": 22, "xl": 11, "ac": -8, "soko": 1, "mines": 1, "score": 54864}, {"file": "heroes/mastery_003.nhtape", "ep_id": 153, "seed": "9c52a3eb4fcdc34d", "role": "Val", "mastery": 44.643, "depth": 23, "xl": 11, "ac": -6, "soko": 1, "mines": 1, "score": 51173}],
+    "deepest": [{"file": "heroes/deepest_001.nhtape", "ep_id": 153, "seed": "9c52a3eb4fcdc34d", "role": "Val", "mastery": 44.643, "depth": 23, "xl": 11, "ac": -6, "soko": 1, "mines": 1, "score": 51173}, {"file": "heroes/deepest_002.nhtape", "ep_id": 159, "seed": "6bb5ba8e4c5a049f", "role": "Sam", "mastery": 41.923, "depth": 23, "xl": 10, "ac": -9, "soko": 1, "mines": 1, "score": 44528}, {"file": "heroes/deepest_003.nhtape", "ep_id": 79, "seed": "f40299ce8c16ea32", "role": "Val", "mastery": 45.417, "depth": 22, "xl": 11, "ac": -9, "soko": 0, "mines": 1, "score": 77499}],
+    "sokoban": [{"file": "heroes/sokoban_001.nhtape", "ep_id": 30, "seed": "19e7518defa0f0b0", "role": "Sam", "mastery": 44.940, "depth": 22, "xl": 11, "ac": -8, "soko": 1, "mines": 1, "score": 54864}, {"file": "heroes/sokoban_002.nhtape", "ep_id": 153, "seed": "9c52a3eb4fcdc34d", "role": "Val", "mastery": 44.643, "depth": 23, "xl": 11, "ac": -6, "soko": 1, "mines": 1, "score": 51173}, {"file": "heroes/sokoban_003.nhtape", "ep_id": 159, "seed": "6bb5ba8e4c5a049f", "role": "Sam", "mastery": 41.923, "depth": 23, "xl": 10, "ac": -9, "soko": 1, "mines": 1, "score": 44528}],
+    "mines": [{"file": "heroes/mines_001.nhtape", "ep_id": 79, "seed": "f40299ce8c16ea32", "role": "Val", "mastery": 45.417, "depth": 22, "xl": 11, "ac": -9, "soko": 0, "mines": 1, "score": 77499}, {"file": "heroes/mines_002.nhtape", "ep_id": 30, "seed": "19e7518defa0f0b0", "role": "Sam", "mastery": 44.940, "depth": 22, "xl": 11, "ac": -8, "soko": 1, "mines": 1, "score": 54864}, {"file": "heroes/mines_003.nhtape", "ep_id": 153, "seed": "9c52a3eb4fcdc34d", "role": "Val", "mastery": 44.643, "depth": 23, "xl": 11, "ac": -6, "soko": 1, "mines": 1, "score": 51173}],
+    "score": [{"file": "heroes/score_001.nhtape", "ep_id": 79, "seed": "f40299ce8c16ea32", "role": "Val", "mastery": 45.417, "depth": 22, "xl": 11, "ac": -9, "soko": 0, "mines": 1, "score": 77499}, {"file": "heroes/score_002.nhtape", "ep_id": 23, "seed": "6232969000262121", "role": "Kni", "mastery": 44.464, "depth": 22, "xl": 11, "ac": -7, "soko": 0, "mines": 1, "score": 64646}, {"file": "heroes/score_003.nhtape", "ep_id": 216, "seed": "94866d0599587e9e", "role": "Cav", "mastery": 44.464, "depth": 22, "xl": 11, "ac": -7, "soko": 0, "mines": 1, "score": 55766}]
+  }
+}

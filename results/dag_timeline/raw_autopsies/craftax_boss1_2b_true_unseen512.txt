@@ -1,0 +1,454 @@
+craftax: using spatial_mixer (9x11x16 features=1671 hidden=1024)
+train.minibatch_size 65536 -> 128: 128 learner rows in 1 minibatches, 0 pad rows
+Loaded checkpoints/craftax/r1_1024_ft2b_boss1/0000001999634432.bin | envs=128 | horizon=1 | target_episodes=512
+  [0.7s] steps=128000 finished=8/512 (174780 SPS)
+  [1.4s] steps=256000 finished=20/512 (183134 SPS)
+  [2.1s] steps=384000 finished=37/512 (186002 SPS)
+  [2.7s] steps=512000 finished=55/512 (187149 SPS)
+  [3.4s] steps=640000 finished=75/512 (187680 SPS)
+  [4.1s] steps=768000 finished=98/512 (187796 SPS)
+  [4.8s] steps=896000 finished=128/512 (187023 SPS)
+  [5.5s] steps=1024000 finished=149/512 (187363 SPS)
+  [6.2s] steps=1152000 finished=183/512 (186069 SPS)
+  [6.9s] steps=1280000 finished=197/512 (186569 SPS)
+  [7.5s] steps=1408000 finished=219/512 (186638 SPS)
+  [8.2s] steps=1536000 finished=231/512 (187333 SPS)
+  [8.9s] steps=1664000 finished=252/512 (187266 SPS)
+  [9.6s] steps=1792000 finished=275/512 (187053 SPS)
+  [10.3s] steps=1920000 finished=293/512 (187097 SPS)
+  [11.0s] steps=2048000 finished=319/512 (186995 SPS)
+  [11.6s] steps=2176000 finished=341/512 (187032 SPS)
+  [12.3s] steps=2304000 finished=359/512 (187428 SPS)
+  [13.0s] steps=2432000 finished=374/512 (187636 SPS)
+  [13.6s] steps=2560000 finished=389/512 (187839 SPS)
+  [14.3s] steps=2688000 finished=408/512 (187896 SPS)
+  [15.0s] steps=2816000 finished=427/512 (187858 SPS)
+  [15.7s] steps=2944000 finished=438/512 (187995 SPS)
+  [16.4s] steps=3072000 finished=452/512 (187843 SPS)
+  [17.0s] steps=3200000 finished=461/512 (188107 SPS)
+  [17.7s] steps=3328000 finished=464/512 (188514 SPS)
+  [18.3s] steps=3456000 finished=473/512 (188663 SPS)
+  [19.0s] steps=3584000 finished=480/512 (188802 SPS)
+  [19.6s] steps=3712000 finished=487/512 (188944 SPS)
+  [20.3s] steps=3840000 finished=492/512 (189243 SPS)
+  [21.0s] steps=3968000 finished=494/512 (189387 SPS)
+  [21.6s] steps=4096000 finished=497/512 (189495 SPS)
+  [22.3s] steps=4224000 finished=498/512 (189504 SPS)
+  [22.9s] steps=4352000 finished=498/512 (189934 SPS)
+  [23.6s] steps=4480000 finished=500/512 (190037 SPS)
+  [24.2s] steps=4608000 finished=500/512 (190212 SPS)
+  [24.9s] steps=4736000 finished=500/512 (190335 SPS)
+  [25.6s] steps=4864000 finished=500/512 (190330 SPS)
+  [26.2s] steps=4992000 finished=500/512 (190539 SPS)
+  [26.9s] steps=5120000 finished=502/512 (190606 SPS)
+  [27.5s] steps=5248000 finished=502/512 (190784 SPS)
+  [28.2s] steps=5376000 finished=503/512 (190977 SPS)
+  [28.8s] steps=5504000 finished=503/512 (191013 SPS)
+  [29.5s] steps=5632000 finished=503/512 (191181 SPS)
+  [30.1s] steps=5760000 finished=503/512 (191367 SPS)
+  [30.7s] steps=5888000 finished=503/512 (191514 SPS)
+  [31.4s] steps=6016000 finished=503/512 (191626 SPS)
+  [32.0s] steps=6144000 finished=503/512 (191706 SPS)
+  [32.7s] steps=6272000 finished=503/512 (191669 SPS)
+  [33.4s] steps=6400000 finished=503/512 (191710 SPS)
+  [34.0s] steps=6528000 finished=503/512 (191845 SPS)
+  [34.7s] steps=6656000 finished=503/512 (191987 SPS)
+  [35.3s] steps=6784000 finished=503/512 (192109 SPS)
+  [36.0s] steps=6912000 finished=503/512 (192229 SPS)
+  [36.6s] steps=7040000 finished=503/512 (192427 SPS)
+  [37.2s] steps=7168000 finished=503/512 (192457 SPS)
+  [37.9s] steps=7296000 finished=503/512 (192598 SPS)
+  [38.6s] steps=7424000 finished=503/512 (192566 SPS)
+  [39.2s] steps=7552000 finished=503/512 (192674 SPS)
+  [39.9s] steps=7680000 finished=503/512 (192682 SPS)
+  [40.5s] steps=7808000 finished=503/512 (192924 SPS)
+  [41.1s] steps=7936000 finished=503/512 (192948 SPS)
+  [41.8s] steps=8064000 finished=503/512 (192952 SPS)
+  [42.5s] steps=8192000 finished=503/512 (192952 SPS)
+  [43.1s] steps=8320000 finished=503/512 (192945 SPS)
+  [43.8s] steps=8448000 finished=503/512 (192988 SPS)
+  [44.4s] steps=8576000 finished=503/512 (193062 SPS)
+  [45.1s] steps=8704000 finished=503/512 (193149 SPS)
+  [45.7s] steps=8832000 finished=503/512 (193220 SPS)
+  [46.4s] steps=8960000 finished=503/512 (193232 SPS)
+  [47.0s] steps=9088000 finished=503/512 (193282 SPS)
+  [47.7s] steps=9216000 finished=503/512 (193393 SPS)
+  [48.3s] steps=9344000 finished=503/512 (193536 SPS)
+  [48.9s] steps=9472000 finished=503/512 (193584 SPS)
+  [49.6s] steps=9600000 finished=503/512 (193548 SPS)
+  [50.2s] steps=9728000 finished=503/512 (193630 SPS)
+  [50.9s] steps=9856000 finished=503/512 (193682 SPS)
+  [51.5s] steps=9984000 finished=503/512 (193754 SPS)
+  [52.2s] steps=10112000 finished=503/512 (193816 SPS)
+  [52.8s] steps=10240000 finished=503/512 (193882 SPS)
+  [53.5s] steps=10368000 finished=503/512 (193925 SPS)
+  [54.1s] steps=10496000 finished=503/512 (194029 SPS)
+  [54.8s] steps=10624000 finished=503/512 (194045 SPS)
+  [55.4s] steps=10752000 finished=503/512 (194088 SPS)
+  [56.0s] steps=10880000 finished=503/512 (194118 SPS)
+  [56.7s] steps=11008000 finished=503/512 (194207 SPS)
+  [57.3s] steps=11136000 finished=503/512 (194291 SPS)
+  [58.0s] steps=11264000 finished=503/512 (194357 SPS)
+  [58.6s] steps=11392000 finished=503/512 (194387 SPS)
+  [59.2s] steps=11520000 finished=503/512 (194452 SPS)
+  [59.9s] steps=11648000 finished=503/512 (194521 SPS)
+  [60.5s] steps=11776000 finished=503/512 (194550 SPS)
+  [61.2s] steps=11904000 finished=503/512 (194557 SPS)
+  [61.8s] steps=12032000 finished=503/512 (194549 SPS)
+  [62.5s] steps=12160000 finished=503/512 (194595 SPS)
+  [63.1s] steps=12288000 finished=503/512 (194614 SPS)
+  [63.8s] steps=12416000 finished=503/512 (194693 SPS)
+  [64.4s] steps=12544000 finished=503/512 (194754 SPS)
+  [65.1s] steps=12672000 finished=504/512 (194781 SPS)
+  [65.7s] steps=12800000 finished=505/512 (194856 SPS)
+  [66.3s] steps=12928000 finished=505/512 (194898 SPS)
+  [67.0s] steps=13056000 finished=505/512 (194979 SPS)
+  [67.6s] steps=13184000 finished=505/512 (195014 SPS)
+  [68.3s] steps=13312000 finished=505/512 (194986 SPS)
+  [68.9s] steps=13440000 finished=506/512 (194967 SPS)
+  [69.6s] steps=13568000 finished=506/512 (195023 SPS)
+  [70.2s] steps=13696000 finished=507/512 (195076 SPS)
+  [70.9s] steps=13824000 finished=508/512 (195038 SPS)
+  [71.5s] steps=13952000 finished=509/512 (195096 SPS)
+  [72.2s] steps=14080000 finished=509/512 (195104 SPS)
+  [72.8s] steps=14208000 finished=510/512 (195138 SPS)
+  [73.4s] steps=14336000 finished=510/512 (195207 SPS)
+  [74.1s] steps=14464000 finished=510/512 (195239 SPS)
+  [74.7s] steps=14592000 finished=510/512 (195239 SPS)
+  [75.4s] steps=14720000 finished=511/512 (195267 SPS)
+  [76.0s] steps=14848000 finished=511/512 (195312 SPS)
+  [76.7s] steps=14976000 finished=511/512 (195368 SPS)
+  [77.3s] steps=15104000 finished=511/512 (195400 SPS)
+
+=== OVERALL SUMMARY (N=512 games, 77.7s, 195413 SPS) ===
+Score:            164.5430
+Score Dist (n=512): mean=164.54 std=52.65 | min=7.0 p25=133.0 p50=177.5 p75=207.0 p90=214.0 p95=215.0 max=218.0
+Perf:             0.7281
+Achievement Rate: 83.20% (avg 55.75 / 67)
+Episode Length:   6071.9
+
+=== POTION USAGE & POTION ID SUMMARY (N=512 finished eps) ===
+  Avg distinct potion colors ID'd / ep : 3.48 / 6
+  Avg total potions drunk / ep         : 7.68
+  Distinct colors ID'd distribution    : 0= 2.3% 1=12.1% 2= 9.0% 3=19.9% 4=29.9% 5=22.3% 6= 4.5%
+  Cumulative >=k colors ID'd           : >=1: 97.7% >=2: 85.5% >=3: 76.6% >=4: 56.6% >=5: 26.8% >=6:  4.5%
+  Episodes ID'ing Heal:  63.1% | ID'ing Poison:  57.6%
+  Episodes drinking KNOWN Heal:  48.0% | drinking KNOWN Poison (repeat!):   9.6%
+  By Effect (total / first-ID / repeat-known | per-ep):
+    Heal (+8 HP)    : total=  907 | first_id=  323 | repeat_known=  584 | 1.77/ep
+    Poison (-3 HP)  : total=  351 | first_id=  295 | repeat_known=   56 | 0.69/ep
+    Mana (+8)       : total=  688 | first_id=  292 | repeat_known=  396 | 1.34/ep
+    Mana (-3)       : total=  620 | first_id=  282 | repeat_known=  338 | 1.21/ep
+    Energy (+8)     : total=  841 | first_id=  289 | repeat_known=  552 | 1.64/ep
+    Energy (-3)     : total=  524 | first_id=  299 | repeat_known=  225 | 1.02/ep
+  Heal timing: first-ID injured(>=3 miss)=206 vs full=117 | KNOWN injured=148 vs full=436
+
+--- FLOOR REACH (Cumulative % reaching >= floor) ---
+  F0 Overworld         : 100.00% (512 / 512)
+  F1 Dungeon           :  99.22% (508 / 512)
+  F2 Gnomish Mines     :  92.77% (475 / 512)
+  F3 Sewers            :  90.04% (461 / 512)
+  F4 Vault             :  83.40% (427 / 512)
+  F5 Troll Mines       :  74.80% (383 / 512)
+  F6 Fire Realm        :  71.29% (365 / 512)
+  F7 Ice Realm         :  50.39% (258 / 512)
+  F8 Graveyard (Boss)  :  39.06% (200 / 512)
+
+--- F7 / F8 PROGRESSION FUNNEL ---
+  F7 Ice Realm  : entered=258 | >=4k=236 | >=6k=227 | >=8k(unlocked)=214 | descended_F8=200 (F7->F8=77.5%)
+  F8 Graveyard  : entered=200 | truncated=3 | boss_progress >=1..8: [197, 195, 194, 192, 187, 159, 0, 0]
+  F8 Wave 6 (Fire-immune/Ice-weak) : steps=24090 | Fire=13.84% Ice=0.00% Pot=0.31%
+  F8 Wave 7 (Ice-immune/Fire-weak) : steps=0 | Fire=0.00% Ice=0.00% Pot=0.00%
+
+[F8_BANK] Wrote banks/f8_boss1_eval.cxpb: total=200 states (arrivals=200, w6_stalls=0, w7=0, sizeof(State)=80256)
+
+=== ALL 67 ACHIEVEMENTS ===
+  [ 0] Collect Wood             (w=1.0) : 100.00%
+  [ 1] Place Table              (w=1.0) :  99.80%
+  [ 2] Eat Cow                  (w=1.0) :  99.80%
+  [ 3] Collect Sapling          (w=1.0) :  99.41%
+  [ 4] Collect Drink            (w=1.0) :  99.61%
+  [ 5] Make Wood Pickaxe        (w=1.0) :  99.41%
+  [ 6] Make Wood Sword          (w=1.0) :  99.22%
+  [ 7] Place Plant              (w=1.0) :  99.22%
+  [ 8] Defeat Zombie            (w=1.0) :  97.66%
+  [ 9] Collect Stone            (w=1.0) :  99.22%
+  [10] Place Stone              (w=1.0) :  97.46%
+  [11] Eat Plant                (w=1.0) :  51.17%
+  [12] Defeat Skeleton          (w=1.0) :  92.97%
+  [13] Make Stone Pickaxe       (w=1.0) :  99.22%
+  [14] Make Stone Sword         (w=1.0) :  99.22%
+  [15] Wake Up                  (w=1.0) : 100.00%
+  [16] Place Furnace            (w=1.0) :  99.22%
+  [17] Collect Coal             (w=1.0) :  99.02%
+  [18] Collect Iron             (w=1.0) :  99.22%
+  [19] Collect Diamond          (w=1.0) :  90.82%
+  [20] Make Iron Pickaxe        (w=1.0) :  90.23%
+  [21] Make Iron Sword          (w=1.0) :  98.83%
+  [22] Make Arrow               (w=1.0) :  99.22%
+  [23] Make Torch               (w=1.0) :  98.44%
+  [24] Place Torch              (w=1.0) :  97.46%
+  [25] Make Diamond Sword       (w=3.0) :  78.71%
+  [26] Make Iron Armour         (w=3.0) :  96.88%
+  [27] Make Diamond Armour      (w=3.0) :  61.33%
+  [28] Enter Gnomish Mines      (w=3.0) :  92.77%
+  [29] Enter Dungeon            (w=3.0) :  99.22%
+  [30] Enter Sewers             (w=5.0) :  90.04%
+  [31] Enter Vault              (w=5.0) :  83.40%
+  [32] Enter Troll Mines        (w=5.0) :  74.80%
+  [33] Enter Fire Realm         (w=8.0) :  71.29%
+  [34] Enter Ice Realm          (w=8.0) :  50.39%
+  [35] Enter Graveyard          (w=8.0) :  39.06%
+  [36] Defeat Gnome Warrior     (w=3.0) :  92.38%
+  [37] Defeat Gnome Archer      (w=3.0) :  92.19%
+  [38] Defeat Orc Soldier       (w=3.0) :  98.05%
+  [39] Defeat Orc Mage          (w=3.0) :  96.88%
+  [40] Defeat Lizard            (w=5.0) :  89.65%
+  [41] Defeat Kobold            (w=5.0) :  88.87%
+  [42] Defeat Troll             (w=5.0) :  74.02%
+  [43] Defeat Deep Thing        (w=5.0) :  73.24%
+  [44] Defeat Pigman            (w=8.0) :  70.12%
+  [45] Defeat Fire Elemental    (w=8.0) :  66.99%
+  [46] Defeat Frost Troll       (w=8.0) :  49.22%
+  [47] Defeat Ice Elemental     (w=8.0) :  48.05%
+  [48] Damage Necromancer       (w=8.0) :  38.48%
+  [49] Defeat Necromancer       (w=8.0) :   0.00%
+  [50] Eat Bat                  (w=3.0) :  92.19%
+  [51] Eat Snail                (w=3.0) :  98.63%
+  [52] Find Bow                 (w=3.0) :  99.02%
+  [53] Fire Bow                 (w=3.0) :  99.02%
+  [54] Collect Sapphire         (w=3.0) :  70.31%
+  [55] Learn Fireball           (w=5.0) :  86.13%
+  [56] Cast Fireball            (w=5.0) :  86.13%
+  [57] Learn Iceball            (w=5.0) :  86.91%
+  [58] Cast Iceball             (w=5.0) :  86.91%
+  [59] Collect Ruby             (w=3.0) :  67.97%
+  [60] Make Diamond Pickaxe     (w=3.0) :  15.82%
+  [61] Open Chest               (w=3.0) :  99.02%
+  [62] Drink Potion             (w=3.0) :  97.66%
+  [63] Enchant Sword            (w=5.0) :  69.14%
+  [64] Enchant Armour           (w=5.0) :  34.18%
+  [65] Defeat Knight            (w=5.0) :  82.62%
+  [66] Defeat Archer            (w=5.0) :  81.05%
+
+=== PER-FLOOR DEATH AUTOPSY ===
+
+--- F0 Overworld : 17 deaths (3.32% of episodes) | mean_floor_steps=4687.4 | mean_ep_steps=6822.4 ---
+  Causes:
+    Starve (food=0)       :    2 ( 11.8%)
+    Thirst (drink=0)      :   10 ( 58.8%)
+    Energy (fatigue)      :    1 (  5.9%)
+    Sleep+Melee           :    4 ( 23.5%)
+  Sleeping at death: 4 (23.5%) | Resting at death: 0 (0.0%)
+    Melee Zombie          :    2 ( 11.8%)
+  Unused / State at death:
+    Unused potions >0 :    6/17 ( 35.3%, avg=4.17 among carriers)
+    Unused XP >0      :    0/17 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   10/17 ( 58.8%) | Learned Iceball:    1 (  5.9%)
+    Iron/Dia >=3      :    5/17 ( 29.4%)
+    Mean gear at death: armour=0.94 sword=2.47 pick=2.00 max_hp=9.76 fire=5.9% ice=5.9%
+
+--- F1 Dungeon : 23 deaths (4.49% of episodes) | mean_floor_steps=541.1 | mean_ep_steps=1255.9 ---
+  Causes:
+    Starve (food=0)       :    1 (  4.3%)
+    Thirst (drink=0)      :   10 ( 43.5%)
+    Energy (fatigue)      :    1 (  4.3%)
+    Poison potion         :    1 (  4.3%)
+    Melee combat          :    4 ( 17.4%)
+    Projectile            :    1 (  4.3%)
+    Sleep+Melee           :    5 ( 21.7%)
+  Sleeping at death: 5 (21.7%) | Resting at death: 0 (0.0%)
+    Melee Orc Soldier     :    8 ( 34.8%)
+    Proj  Fireball        :    1 (  4.3%)
+  Unused / State at death:
+    Unused potions >0 :   11/23 ( 47.8%, avg=2.64 among carriers)
+    Unused XP >0      :    0/23 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   18/23 ( 78.3%) | Learned Iceball:    0 (  0.0%)
+    Iron/Dia >=3      :    3/23 ( 13.0%)
+    Mean gear at death: armour=1.39 sword=3.09 pick=2.43 max_hp=10.00 fire=0.0% ice=0.0%
+
+--- F2 Gnomish Mines : 15 deaths (2.93% of episodes) | mean_floor_steps=1141.8 | mean_ep_steps=3525.0 ---
+  Causes:
+    Starve (food=0)       :    1 (  6.7%)
+    Thirst (drink=0)      :    2 ( 13.3%)
+    Energy (fatigue)      :    2 ( 13.3%)
+    Poison potion         :    3 ( 20.0%)
+    Melee combat          :    3 ( 20.0%)
+    Sleep+Melee           :    4 ( 26.7%)
+  Sleeping at death: 4 (26.7%) | Resting at death: 0 (0.0%)
+    Melee Gnome Warrior   :    5 ( 33.3%)
+  Unused / State at death:
+    Unused potions >0 :   14/15 ( 93.3%, avg=4.43 among carriers)
+    Unused XP >0      :    0/15 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   15/15 (100.0%) | Learned Iceball:    3 ( 20.0%)
+    Iron/Dia >=3      :    6/15 ( 40.0%)
+    Mean gear at death: armour=2.40 sword=3.60 pick=3.00 max_hp=10.00 fire=13.3% ice=20.0%
+
+--- F3 Sewers : 37 deaths (7.23% of episodes) | mean_floor_steps=406.7 | mean_ep_steps=2457.8 ---
+  Causes:
+    Energy (fatigue)      :    2 (  5.4%)
+    Poison potion         :    1 (  2.7%)
+    Melee combat          :    5 ( 13.5%)
+    Sleep+Melee           :   27 ( 73.0%)
+    Sleep+Proj            :    1 (  2.7%)
+    Sleep+Ranged          :    1 (  2.7%)
+  Sleeping at death: 29 (78.4%) | Resting at death: 0 (0.0%)
+    Melee Lizard          :   14 ( 37.8%)
+    Proj  Dagger          :    1 (  2.7%)
+    SleepRngd Kobold      :    1 (  2.7%)
+  Unused / State at death:
+    Unused potions >0 :   33/37 ( 89.2%, avg=5.70 among carriers)
+    Unused XP >0      :    0/37 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   36/37 ( 97.3%) | Learned Iceball:   22 ( 59.5%)
+    Iron/Dia >=3      :   13/37 ( 35.1%)
+    Mean gear at death: armour=2.81 sword=3.41 pick=2.92 max_hp=10.00 fire=51.4% ice=59.5%
+
+--- F4 Vault : 39 deaths (7.62% of episodes) | mean_floor_steps=432.6 | mean_ep_steps=2508.5 ---
+  Causes:
+    Thirst (drink=0)      :    1 (  2.6%)
+    Energy (fatigue)      :    1 (  2.6%)
+    Poison potion         :    8 ( 20.5%)
+    Melee combat          :    9 ( 23.1%)
+    Projectile            :    5 ( 12.8%)
+    Sleep+Melee           :   12 ( 30.8%)
+    Sleep+Ranged          :    3 (  7.7%)
+  Sleeping at death: 15 (38.5%) | Resting at death: 0 (0.0%)
+    Melee Knight          :   14 ( 35.9%)
+    Proj  Arrow2          :    5 ( 12.8%)
+    SleepRngd Archer      :    3 (  7.7%)
+  Unused / State at death:
+    Unused potions >0 :   37/39 ( 94.9%, avg=6.54 among carriers)
+    Unused XP >0      :    0/39 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   37/39 ( 94.9%) | Learned Iceball:   38 ( 97.4%)
+    Iron/Dia >=3      :   18/39 ( 46.2%)
+    Mean gear at death: armour=3.00 sword=3.44 pick=2.92 max_hp=10.00 fire=97.4% ice=97.4%
+
+--- F5 Troll Mines : 29 deaths (5.66% of episodes) | mean_floor_steps=951.3 | mean_ep_steps=4227.9 ---
+  Causes:
+    Thirst (drink=0)      :    3 ( 10.3%)
+    Energy (fatigue)      :    2 (  6.9%)
+    Poison potion         :    2 (  6.9%)
+    Melee combat          :    9 ( 31.0%)
+    Projectile            :    3 ( 10.3%)
+    Sleep+Melee           :    8 ( 27.6%)
+    Sleep+Proj            :    1 (  3.4%)
+    Sleep+Ranged          :    1 (  3.4%)
+  Sleeping at death: 10 (34.5%) | Resting at death: 0 (0.0%)
+    Melee Troll           :   12 ( 41.4%)
+    Proj  Slimeball       :    4 ( 13.8%)
+    SleepRngd Deep Thing  :    1 (  3.4%)
+  Unused / State at death:
+    Unused potions >0 :   25/29 ( 86.2%, avg=6.44 among carriers)
+    Unused XP >0      :    0/29 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   14/29 ( 48.3%) | Learned Iceball:   29 (100.0%)
+    Iron/Dia >=3      :   22/29 ( 75.9%)
+    Mean gear at death: armour=4.10 sword=3.69 pick=3.00 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F6 Fire Realm : 104 deaths (20.31% of episodes) | mean_floor_steps=862.5 | mean_ep_steps=4821.0 ---
+  Causes:
+    Thirst (drink=0)      :   30 ( 28.8%)
+    Energy (fatigue)      :    1 (  1.0%)
+    Poison potion         :   10 (  9.6%)
+    Melee combat          :   46 ( 44.2%)
+    Projectile            :    7 (  6.7%)
+    Sleep+Melee           :    6 (  5.8%)
+    Sleep+Ranged          :    2 (  1.9%)
+    Other                 :    2 (  1.9%)
+  Sleeping at death: 8 (7.7%) | Resting at death: 0 (0.0%)
+    Melee Pigman          :   48 ( 46.2%)
+    Proj  Fireball2       :    7 (  6.7%)
+    SleepRngd Fire Elemental :    2 (  1.9%)
+  Unused / State at death:
+    Unused potions >0 :   99/104 ( 95.2%, avg=4.53 among carriers)
+    Unused XP >0      :    0/104 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :   22/104 ( 21.2%) | Learned Iceball:  104 (100.0%)
+    Iron/Dia >=3      :   92/104 ( 88.5%)
+    Mean gear at death: armour=5.01 sword=3.91 pick=3.11 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F7 Ice Realm : 48 deaths (9.38% of episodes) | mean_floor_steps=748.9 | mean_ep_steps=6215.0 ---
+  Causes:
+    Starve (food=0)       :    4 (  8.3%)
+    Energy (fatigue)      :    1 (  2.1%)
+    Poison potion         :    3 (  6.2%)
+    Melee combat          :   31 ( 64.6%)
+    Projectile            :    6 ( 12.5%)
+    Sleep+Melee           :    1 (  2.1%)
+    Other                 :    2 (  4.2%)
+  Sleeping at death: 1 (2.1%) | Resting at death: 0 (0.0%)
+    Melee Frost Troll     :   32 ( 66.7%)
+    Proj  Iceball2        :    6 ( 12.5%)
+  Unused / State at death:
+    Unused potions >0 :   47/48 ( 97.9%, avg=5.62 among carriers)
+    Unused XP >0      :    0/48 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    4/48 (  8.3%) | Learned Iceball:   48 (100.0%)
+    Iron/Dia >=3      :   46/48 ( 95.8%)
+    Mean gear at death: armour=5.42 sword=3.98 pick=3.17 max_hp=10.00 fire=100.0% ice=100.0%
+
+--- F8 Graveyard (Boss) : 200 deaths (39.06% of episodes) | mean_floor_steps=2169.9 | mean_ep_steps=9000.0 ---
+  Causes:
+    Truncated (step limit):    3 (  1.5%)
+    Poison potion         :   11 (  5.5%)
+    Melee combat          :  167 ( 83.5%)
+    Projectile            :   17 (  8.5%)
+    Other                 :    2 (  1.0%)
+  Sleeping at death: 0 (0.0%) | Resting at death: 0 (0.0%)
+    Melee Zombie          :    2 (  1.0%)
+    Melee Orc Soldier     :    1 (  0.5%)
+    Melee Lizard          :    2 (  1.0%)
+    Melee Knight          :    2 (  1.0%)
+    Melee Troll           :   17 (  8.5%)
+    Melee Pigman          :  143 ( 71.5%)
+    Proj  Arrow           :    1 (  0.5%)
+    Proj  Arrow2          :    1 (  0.5%)
+    Proj  Slimeball       :    8 (  4.0%)
+    Proj  Fireball2       :    7 (  3.5%)
+  Unused / State at death:
+    Unused potions >0 :  184/200 ( 92.0%, avg=5.02 among carriers)
+    Unused XP >0      :    0/200 (  0.0%, avg=0.00)
+    Bow+Arrows >0     :    5/200 (  2.5%) | Learned Iceball:  200 (100.0%)
+    Iron/Dia >=3      :  194/200 ( 97.0%)
+    Mean gear at death: armour=5.58 sword=3.96 pick=3.21 max_hp=10.00 fire=100.0% ice=100.0%
+
+=== ARRIVAL GEAR: CLEARED vs DIED ON FLOOR ===
+
+F1 Dungeon (entered 497: cleared=474, died=23):
+  CLEARED (n=474): hp=8.8/9.0 arm=0.55(+e0.00) swd=2.79(+e0.00) pick=2.11 bow=0.00 arr=1.8 trc=0.0 pot=0.00 sp=[0%,0%] d/s/i=1.0/1.0/1.0 step=384
+  DIED    (n= 23): hp=8.8/9.0 arm=0.30(+e0.00) swd=2.83(+e0.00) pick=2.09 bow=0.00 arr=1.9 trc=0.0 pot=0.00 sp=[0%,0%] d/s/i=1.0/1.0/1.0 step=309
+
+F2 Gnomish Mines (entered 473: cleared=458, died=15):
+  CLEARED (n=458): hp=8.6/10.0 arm=1.48(+e0.00) swd=3.14(+e0.00) pick=2.52 bow=1.00 arr=9.6 trc=21.0 pot=3.45 sp=[0%,0%] d/s/i=1.0/2.0/1.0 step=1185
+  DIED    (n= 15): hp=7.8/10.0 arm=1.47(+e0.00) swd=3.20(+e0.00) pick=2.80 bow=1.00 arr=11.0 trc=20.3 pot=3.80 sp=[0%,0%] d/s/i=1.0/2.0/1.0 step=1324
+
+F3 Sewers (entered 460: cleared=423, died=37):
+  CLEARED (n=423): hp=8.6/10.0 arm=2.52(+e0.00) swd=3.34(+e0.00) pick=2.70 bow=1.00 arr=17.2 trc=9.8 pot=3.48 sp=[0%,0%] d/s/i=2.0/2.0/1.0 step=1747
+  DIED    (n= 37): hp=8.1/10.0 arm=2.32(+e0.00) swd=3.27(+e0.00) pick=2.76 bow=1.00 arr=17.0 trc=8.8 pot=3.46 sp=[0%,0%] d/s/i=2.0/2.0/1.0 step=1726
+
+F4 Vault (entered 421: cleared=382, died=39):
+  CLEARED (n=382): hp=9.0/10.0 arm=3.03(+e0.12) swd=3.55(+e0.93) pick=2.91 bow=1.00 arr=16.6 trc=29.1 pot=7.26 sp=[50%,50%] d/s/i=3.0/2.0/1.0 step=2182
+  DIED    (n= 39): hp=8.8/10.0 arm=2.67(+e0.00) swd=3.41(+e0.97) pick=2.85 bow=1.00 arr=14.1 trc=27.7 pot=7.08 sp=[54%,46%] d/s/i=3.0/2.0/1.0 step=2053
+
+F5 Troll Mines (entered 381: cleared=352, died=29):
+  CLEARED (n=352): hp=8.6/10.0 arm=3.40(+e0.46) swd=3.68(+e1.26) pick=3.06 bow=1.00 arr=12.3 trc=50.4 pot=9.68 sp=[100%,100%] d/s/i=4.0/2.0/1.0 step=2694
+  DIED    (n= 29): hp=8.0/10.0 arm=2.86(+e0.59) swd=3.48(+e1.24) pick=2.97 bow=1.00 arr=9.7 trc=48.2 pot=9.21 sp=[100%,100%] d/s/i=4.0/2.0/1.0 step=2752
+
+F6 Fire Realm (entered 353: cleared=249, died=104):
+  CLEARED (n=249): hp=8.6/10.0 arm=4.31(+e0.52) swd=3.83(+e1.35) pick=3.14 bow=1.00 arr=3.7 trc=26.6 pot=8.09 sp=[100%,100%] d/s/i=5.0/2.0/1.0 step=3547
+  DIED    (n=104): hp=8.6/10.0 arm=4.14(+e0.40) swd=3.82(+e1.12) pick=3.06 bow=1.00 arr=3.5 trc=25.7 pot=7.59 sp=[100%,100%] d/s/i=5.0/2.0/1.0 step=3461
+
+F7 Ice Realm (entered 248: cleared=200, died=48):
+  CLEARED (n=200): hp=8.5/10.0 arm=5.31(+e0.54) swd=3.94(+e1.39) pick=3.20 bow=1.00 arr=1.1 trc=31.0 pot=4.84 sp=[100%,100%] d/s/i=5.0/2.0/2.0 step=5436
+  DIED    (n= 48): hp=8.6/10.0 arm=5.27(+e0.56) swd=3.98(+e1.25) pick=3.15 bow=1.00 arr=1.1 trc=32.6 pot=5.75 sp=[100%,100%] d/s/i=5.0/2.0/2.0 step=5290
+
+F8 Graveyard (Boss) (entered 197: cleared=0, died=197):
+  DIED    (n=197): hp=9.1/10.0 arm=5.58(+e0.54) swd=3.96(+e1.38) pick=3.21 bow=1.00 arr=0.1 trc=33.2 pot=4.80 sp=[100%,100%] d/s/i=5.0/2.0/3.0 step=6822
+
+=== KEY ACTION DISTRIBUTION PER FLOOR (% of steps on floor) ===
+  F0 Overworld       steps=  472839 | sleep= 1.83% rest= 0.00% pot= 0.00% bow= 0.03% fire= 0.07% ice= 0.00% asc= 0.00% desc= 0.21% lvlup= 0.00% enchs=   0 encha=   0
+  F1 Dungeon         steps=  255654 | sleep= 0.63% rest= 0.00% pot= 0.21% bow= 1.34% fire= 0.04% ice= 0.00% asc= 0.19% desc= 0.21% lvlup= 0.20% enchs=   0 encha=   0
+  F2 Gnomish Mines   steps=  264232 | sleep= 0.60% rest= 0.00% pot= 0.01% bow= 0.52% fire= 0.07% ice= 0.00% asc= 0.03% desc= 0.18% lvlup= 0.18% enchs=   0 encha=   0
+  F3 Sewers          steps=  214156 | sleep= 0.41% rest= 0.00% pot= 0.15% bow= 1.41% fire= 0.29% ice= 0.20% asc= 0.01% desc= 0.23% lvlup= 0.22% enchs= 218 encha=  36
+  F4 Vault           steps=  240161 | sleep= 0.24% rest= 0.00% pot= 0.43% bow= 2.05% fire= 1.12% ice= 0.17% asc= 0.03% desc= 0.18% lvlup= 0.18% enchs= 137 encha= 142
+  F5 Troll Mines     steps=  526854 | sleep= 0.30% rest= 0.00% pot= 0.14% bow= 0.63% fire= 0.21% ice= 0.89% asc= 0.01% desc= 0.29% lvlup= 0.07% enchs=   0 encha=   0
+  F6 Fire Realm      steps=  454817 | sleep= 0.18% rest= 0.00% pot= 0.26% bow= 0.20% fire= 0.01% ice= 3.40% asc= 0.25% desc= 0.16% lvlup= 0.08% enchs=   0 encha=   0
+  F7 Ice Realm       steps=  246126 | sleep= 0.16% rest= 0.00% pot= 0.01% bow= 0.11% fire= 5.30% ice= 0.10% asc= 0.20% desc= 0.08% lvlup= 0.10% enchs=   0 encha=   0
+  F8 Graveyard (Boss) steps=  433976 | sleep= 0.00% rest= 0.00% pot= 0.02% bow= 0.00% fire= 8.08% ice= 0.00% asc= 0.00% desc= 0.00% lvlup= 0.05% enchs=   0 encha=   0

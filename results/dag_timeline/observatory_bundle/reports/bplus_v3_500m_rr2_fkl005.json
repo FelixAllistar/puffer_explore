@@ -1,0 +1,30 @@
+{
+  "title": "R19 Forward KL (uniform_kl_coef=0.05) — Gen 1 OU B+ v3 500M Showdown",
+  "summary": {
+    "Run": "bplus_v3_500m_rr2_fkl005 (5m 21s, 1.7M SPS, 0 experts)",
+    "Config": "ent 0.01->0.004, uniform_kl 0.05 (20->80% cos->0), veps=0",
+    "Free-Pick vs B+ AE1 (500M)": "79.16% (+232 Elo, 4378g)",
+    "4-Team Mirror vs B+ AE1": "53.84% (+27 Elo, 9530g)",
+    "Free-Pick vs Stock HIGH_AE1": "54.34% (+30 Elo, 4297g)",
+    "4-Team Mirror vs Stock HIGH_AE1": "53.84% (+27 Elo, 9245g)",
+    "Smogon Set Rate (Free)": "24.4% (vs B+ AE1 20.4%, HIGH_AE1 12.2%)",
+    "Q1->Q4 eff_sp": "148.3 -> 67.4 -> 27.9 -> 7.04 (Zero Jolteon!)"
+  },
+  "bars": [
+    {"label": "Free-Pick vs matched B+ AE1 (500M)", "pct": 79.16, "detail": "+232 Elo (4,378g: 78.8% / 79.6%)"},
+    {"label": "4-Team Mirror vs matched B+ AE1", "pct": 53.84, "detail": "+27 Elo (M1 45.7, M2 58.8, M3 61.5, M4 49.3)"},
+    {"label": "Free-Pick vs Stock HIGH_AE1 (20m+14exp)", "pct": 54.34, "detail": "+30 Elo (4,297g: 54.1% / 54.6%)"},
+    {"label": "4-Team Mirror vs Stock HIGH_AE1", "pct": 53.84, "detail": "+27 Elo (M1 47.9, M2 59.0, M3 57.4, M4 51.0)"},
+    {"label": "Exact Smogon OU Set Rate (Free)", "pct": 24.4, "detail": "vs B+ AE1 20.4%, Stock HIGH_AE1 12.2%"}
+  ],
+  "sections": [
+    {
+      "heading": "Emergent Q1 -> Q4 Roster (Zero Experts, Zero Forced Cores)",
+      "body": "Q1 eff_sp=148.28 (all 149 species covered evenly!) -> Q2 67.38 -> Q3 27.91 (Rhydon 16.9%, Golem 10.8% tested) -> Q4 7.04 S-tier OU core: Tauros 98.8%, Alakazam 97.5%, Jynx 97.4%, Snorlax 96.1%, Chansey 73.2%, Lapras 71.1%, Exeggutor 64.1%, Jolteon 0.0%."
+    },
+    {
+      "heading": "Phase A Strategy Lock (250M) Companion Verdict",
+      "body": "Corridor=20: FKL 0.05 survived corridor during active exploration (surv 0 -> 0.203 -> 0.544 -> 0.982 -> 1.000) while high entropy 1.0->0.005 stayed at 0.000 survival through 75% of training. All 5 Strategy Lock arms still chose Safe (perf=0.000) due to low initial Commit sampling (0.003-0.016), matching Astra R18/R19 analysis that Strategy Lock's 1/5888 combination lock is a weak predictor of real game performance."
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # puffer_explore
 
 Practical exploration fixes, custom CUDA encoders, curiosity baselines, benchmarks, and core bugfixes built by **Felix Allistar** on top of [**PufferLib 5.0**](https://github.com/PufferAI/PufferLib) ([puffer.ai](https://puffer.ai/)).  
-Huge credit to **Finlay Sanders** ([github.com/FinlaySanders](https://github.com/FinlaySanders)) — who came up with `verb_eps` (the action exploration floor idea this builds on) and built PufferHack — and to **Joseph Suarez** & **PufferAI** for PufferLib 5.0.
+Credit to **Finlay Sanders** ([github.com/FinlaySanders](https://github.com/FinlaySanders)) — who independently built `verb_eps` in PufferLib's NetHack code and built PufferHack — to **Joseph Suarez** & **PufferAI** for PufferLib 5.0, and to the prior RL theory work on log-barrier / Forward-KL regularization.
 
 ![Puffer Explore Results Summary](docs/images/results_summary.png)
 
@@ -22,7 +22,11 @@ puffer_explore/
 │   ├── breakout_sparse_500k_results.jsonl  # Sparse-reward Breakout + bo_500k_dense_{bar,ent}100.out
 │   ├── nethack_r25_sweep.out      # Hierarchical NetHack sweep log
 │   ├── nethack_r29_2b_autopsy256.txt # NetHack R29 2.0B 13-role 256-ep clean autopsy (5,147 mean / 9.9k Val / 14.5% BALROG)
-│   └── r22_4b_true_unseen1024.txt # Craftax v4 unseen-seed 1,024-ep evaluation log (175.75 mean / 50% Necromancer)
+│   ├── r22_4b_true_unseen1024.txt # Craftax v4 unseen-seed 1,024-ep evaluation log (175.75 mean / 50% Necromancer)
+│   └── dag_timeline/              # Full Observatory DAG export (93 nodes, 3,828+ runs, 65 reports) + raw surgery/thaw/NetHack autopsies
+│       ├── TIMELINE_AND_NOTES.md  # Verbatim chronological DAG hypotheses, results, notes & citations
+│       ├── observatory_bundle/    # experiments.json, runs_summary.csv, Mermaid DAG, and attached JSON/MD reports
+│       └── raw_autopsies/         # Unmodified Craftax Magnetic Surgery, JSD, Stage 4/5 thaw, and NetHack R32-R34 autopsy logs
 ├── repro/                         # Launch & benchmark reproduction scripts for results/
 ├── src/
 │   ├── algo.cu                    # Fused legal-action Forward KL, Split-K puf_mm_tn, 3-way GAE truncation, RND/BYOL hooks
@@ -48,21 +52,38 @@ puffer_explore/
 
 ---
 
-## 1. How This Happened
+## 1. Full Timeline: Frozen Boss → Magnetic Surgery → Struggling Post-Hoc → Global Forward KL
 
-This started while training PvP **Pokémon Red drafting** agents. It became obvious that multi-step exploration paths get punished early by an inexperienced critic — bumping entropy and forcing combinations solved it there and gave exploration essentially for free.
+Every experiment, dead end, note, and raw autopsy from the real chronological progression is archived verbatim in [`results/dag_timeline/TIMELINE_AND_NOTES.md`](results/dag_timeline/TIMELINE_AND_NOTES.md) and [`results/dag_timeline/observatory_bundle/experiments.json`](results/dag_timeline/observatory_bundle/experiments.json) (`93` DAG nodes, `3,828+` Observatory runs, `65+` reports):
 
-When moving to **Craftax**, that stopped working. Reliably beating the boss required a very high GAE, but high GAE early in training prevented the agent from ever learning basic early habits like building a bunker to sleep. Trying every curiosity method I could find didn't fix it, because it wasn't actually a state-visitation exploration problem — the policy was just learning too fast early on and freezing actions before the critic could value them. Once a young critic briefly penalizes a risky multi-step action, standard PPO entropy lets that action's probability drop to `0` and stay dead forever.
+1. **Early warning on PvP Pokémon Red (`pk1_ctrl_500m`):** Multi-step lines and slower OU species (`Rhydon`, `Golem`, `Gengar`) got punished early by a young critic and went extinct (`0.0%`) by Q2 under standard PPO entropy (`ent=0.01`). Bumping entropy / forcing cores got around it there, so it didn't yet look like a general failure mode.
+2. **Hitting the Frozen Boss Wall on Craftax (`r1_1024_20b` → `boss1_2b`, [`craftax_boss1_2b_true_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_boss1_2b_true_unseen512.txt)):** Moving to Craftax broke every curiosity method (RND, MinGRU-RND, BYOL) and high-entropy recipe. `boss1_2b` reached `166.21` (`40.82%` Floor-8 reach, `209/512`), then hit a brick wall on **Wave 6 (`172 → 2` deaths)**: `Iceball` was frozen at **`0.00%` (logit `-60`)** because Waves 0–5 trained `Fireball` so hard that standard PPO entropy let `Iceball` die permanently.
+3. **Failed Repulsor vs First Forward-KL Thaw (`boss1_jsd_repulsor`, `boss1_f8_fwd_kl`, `f8_specialist`, `w6_only_specialist`, `f8spec_full_5050`):**
+   - **Bounded JSD Self-Repulsor (`boss1_jsd_repulsor`, [`craftax_jsd005_1b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_jsd005_1b_unseen512.txt)):** Failed (`154.61`, `0.04%` W6 Ice, `2/512 = 0.39%` Necromancer kills) — pushing away from `q_boss1` just pushed `π` into a *different* sharp corner (`ent 0.09 → 0.019`) without reviving the `-60` logit.
+   - **F8-gated Forward KL (`boss1_f8_fwd_kl` & `f8_specialist`):** First mechanism that actually **revived the dead `-60` Iceball logit (`0.00% → 8.66%` / `4.70%`)** — *but* on full Floor 8, `97.4%` of steps were Waves 0–5 (`Fireball` optimal) and only `2.6%` were Wave 6, so Iceball decayed back down before clearing (`f8_specialist_v2`).
+   - **Isolating the wall (`w6_only_specialist` → `f8spec_full_5050`, [`craftax_f8spec_full_5050_500m_unseen200.txt`](results/dag_timeline/raw_autopsies/craftax_f8spec_full_5050_500m_unseen200.txt)):** Spawning 100% on Wave 6 (`250M`, 9 min) cracked `74.6%` W6 clears / `56.3%` Necromancer wins, and a 50/50 arrival+W6 specialist (`500M`, 18 min) hit **`47.5%` (`95/200`) unseen F8 Necromancer kills** with crisp elemental switching (`W6 Ice 9.12% vs Fire 0.43%`, `W7 Fire 8.68% vs Ice 0.63%`).
+4. **Magnetic Surgery — Covering the Frozen Boss Over (`boss1_magnet_graft`, `boss1_graft_indepH0`, `boss1_graftH1_ppo_polish_2b`):**
+   - Grafted the `47.5%` F8 specialist onto `boss1_2b` using **F8-gated Forward Magnet KL** (`KL(π_specialist || π_main)`, `magnet_tau = 0`, `magnet_gate = f8`) — pulling the frozen main policy directly onto the specialist only on Floor 8.
+   - Ran the `magnet_independent_hidden = 1 vs 0` A/B ([`craftax_graft_indepH1_1b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_graft_indepH1_1b_unseen512.txt) vs [`craftax_graft_indepH0_1b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_graft_indepH0_1b_unseen512.txt)): giving the frozen specialist its own MinGRU carry won decisively (`158.44` vs `152.78`, `49` vs `40` Necromancer kills, `-2.8 GB` VRAM, first **`226.0`** max!).
+   - Once the magnet annealed to `0`, the grafted skill **stayed permanently locked in** (`69.7%` W6 clear, `59.0%` W7→Necro), and a 2B PPO polish ([`craftax_graftH1_ppo_polish_2b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_graftH1_ppo_polish_2b_unseen512.txt)) jumped to **`72/512` (`14.06%`) unseen full-game Necromancer kills** (`161.10`, `p50=175`).
+5. **Applying Post-Hoc Forward KL & Struggling Against Dead Logits (`fresh22b_v4_mode2_buildmask_r2` → `v4_f8thaw_500m` → `v4_f8polish_2b` → `v4_stage4b_polish_1p4b` → Stage 5 `s5_armA..J` → `cx_r20_f8_pilot`):**
+   - A fresh 22B scratch run without Forward KL ([`craftax_v4_r2_22b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_v4_r2_22b_unseen512.txt)) hit `161.29` with **`0%` Necromancer wins** purely because F8 `Fireball` froze at `0.00%` (152 Frost Troll deaths on W7).
+   - Pure **post-hoc F8 Forward-KL thaws + polish** (no specialist, no magnetic surgery) revived `Fireball` (`0% → 3.13%`) and drove Necromancer wins **`0% → 30.9%`** ([`craftax_v4_f8polish_2b_unseen512.txt`](results/dag_timeline/raw_autopsies/craftax_v4_f8polish_2b_unseen512.txt), `169.70` / `172.04` eval) → **`36.4%`** ([`craftax_s4b_true_unseen1024.txt`](results/dag_timeline/raw_autopsies/craftax_s4b_true_unseen1024.txt), `172.35`).
+   - **Where post-hoc broke down:** When we tried to keep patching remaining frozen habits (`sleep_safe`, `heal_waste`, potions) via Stage 5 (`s5_armA..J`: `logit_tail_coef`, `opp_loss_coef`, [`craftax_s5_armF_opp5e4_unseen1024.txt`](results/dag_timeline/raw_autopsies/craftax_s5_armF_opp5e4_unseen1024.txt), [`craftax_s5_armI_opp1e3_600m_unseen1024.txt`](results/dag_timeline/raw_autopsies/craftax_s5_armI_opp1e3_600m_unseen1024.txt)) and `cx_r20_f8_pilot` ([`r20_cx_f8_C_fkl008_global.json`](results/dag_timeline/observatory_bundle/reports/r20_cx_f8_C_fkl008_global.json)), the logits had already slammed to **`worst_legal_gap = -357` / `max|z| = 550`**, and post-hoc thaws stalled. Fighting ossified logits after the fact was losing upstream.
+6. **The Real Payoff — Global Forward KL From Step 0 (Pokémon OU → Craftax R21/R22 → `strategy_lock` → NetHack R29–R34):**
+   - **Pokémon Gen 1 OU (`pk1_veps002_fixed_500m` vs `pk1_bplus_500m_fkl005` / `pk1_bplus_2b_fkl005`):** Directly testing Finlay's `verb_eps = 0.02` ([`r14_pk1_500m_veps002_s73.json`](results/dag_timeline/observatory_bundle/reports/r14_pk1_500m_veps002_s73.json)) saved Rhydon/Golem (`+29 Elo` vs ctrl) but **killed Chansey (`0.0%`) via Jacobian damping and lost `-91 Elo` (`37.1%`) vs `HIGH_AE1`**. Switching to **global annealed Forward KL from Step 0** (`uniform_kl_coef = 0.05`) crushed matched AE1 by **`+232 Elo` (`79.2%`)** at 500M ([`bplus_v3_500m_rr2_fkl005.json`](results/dag_timeline/observatory_bundle/reports/bplus_v3_500m_rr2_fkl005.json)), and at 2.0B ([`bplus_v3_2b_rr2_fkl005.json`](results/dag_timeline/observatory_bundle/reports/bplus_v3_2b_rr2_fkl005.json), 20 min, 255K params, 0 experts) shattered our tabula-rasa Metamon record at **`48.6%` Strong Mean (`+13.9 pp` over 2B AE1, `+45.9 pp` vs `TaurosV0 gar_egg_zap`)** by keeping Golem (`39.8%`) and Rhydon (`26.5%`) alive!
+   - **Craftax v4 From Scratch (`cx_r21_scratch22b_fkl0025` → `cx_r22_polish4b_from20b`, [`r22_4b_true_unseen1024.txt`](results/r22_4b_true_unseen1024.txt)):** Turning on global Forward KL (`0.0025`, `gate=0`) from Step 0 eliminated specialists, Magnetic Surgery, and post-hoc thaws entirely: `max|z|` stayed `163` (instead of `550`), `100%` F5–F7 bunkers, `F6 ice:fire = 207:1`, `F7 fire:ice = 42:1`, hitting **`46.7%` → `50.0%` unseen Necromancer wins (`175.75` mean)** and a verified bit-exact **`226/226` perfect clear** straight from scratch!
+   - **Isolating the mechanism (`strategy_lock` 4,458 runs + 11 Stock Ocean envs + NetHack R29–R34):** Built `strategy_lock` to mathematically prove why annealed Forward KL beats both Shannon entropy (`10/10` vs `0/140` on P4/P5) and `verb_eps` (`70/70` vs `1/200` on P3–P5), beat unmodified stock NetHack `depth.ini` (`+76.7%`, `-20.6%` wall time), and scaled NetHack from R29 (`5,147` score) → R32 8B (`12,452` score, `22.51` Mastery, `D=26` Castle) → **R34 V9 3B fine-tune (`15,452` score / `306,688` max, `23.31` Mastery / `p95 47.07`, `50.0%` Minetown, `D=28`)** ([`nethack_r34_v9_ft_3b_autopsy256.txt`](results/dag_timeline/raw_autopsies/nethack_r34_v9_ft_3b_autopsy256.txt)).
 
-I independently realized we needed a floor to keep actions from freezing, but I didn't know how to make the math work on my own. The only person who actually came up with this and built it in code was **Finlay Sanders** ([github.com/FinlaySanders](https://github.com/FinlaySanders)) with **`verb_eps`** in PufferLib's NetHack implementation (`ocean/nethack/nethack_policy.cu`, `(1 - eps) * pi + eps / K`). Credit for the idea goes entirely to him — I didn't invent anything new here. All I did was start from what Finlay already figured out, loop through equation variants in code until swapping Shannon entropy (`ent_coef = 0`) for an **annealed legal-action Forward-KL log-barrier (`train.uniform_kl_coef`)** worked cleanly, and publish the code and data (the log-barrier equation itself also already exists in the RL theory literature).
-
-PufferLib is already stable and entropy settles naturally on its own — you don't need curiosity networks or random noise fighting the critic. Keeping legal actions alive while annealing works like shaking a box with pieces inside: while the barrier is on, nothing can jam or freeze in a bad corner, and once annealing falls off, everything settles right where it belongs (and if you fine-tune later, you can give it another quick burst). It adds zero runtime overhead compared to curiosity, scales cleanly with action count and returns, and across our benchmarks almost everything either improved significantly or held steady.
+PufferLib is already stable and entropy settles naturally on its own — you don't need curiosity networks, specialists, or magnetic grafting once legal actions are prevented from freezing from Step 0. Keeping legal actions alive while annealing works like shaking a box with pieces inside: while the barrier is on, nothing jams in a dead corner; once annealing falls off, everything settles right where it belongs (and if you later fine-tune a converged policy onto new features/rewards, a gentle burst like `0.0010` re-opens exploration cleanly).
 
 ---
 
-## 2. Why Entropy Freezes Actions (and How Forward KL Fixes It)
+## 2. Why Entropy Freezes Actions — and Why Forward KL ≠ `verb_eps`
 
 ![Why Standard Entropy Freezes Actions and How Annealed Forward KL Frees Them](docs/images/fkl_vs_entropy.png)
+
+### 2.1 Standard PPO Entropy (`ent_coef`) Dies as `p_a -> 0`
 
 Standard PPO entropy (`-ent_coef * H(pi)`) pushes a suppressed action back up with logit gradient:
 
@@ -70,7 +91,9 @@ Standard PPO entropy (`-ent_coef * H(pi)`) pushes a suppressed action back up wi
 -dL_ent / dz_a  =  ent_coef * p_a * (-log(p_a) - H(pi))   --->  0   as p_a -> 0
 ```
 
-Because of the `p_a` factor, once an early critic knocks an action below `~1e-3`, entropy's restoring gradient dies completely and the action freezes permanently.
+Because of the `p_a` factor, once an early critic knocks an action below `~1e-3`, entropy's restoring gradient dies completely and the action freezes permanently (in Craftax `v4_r2`, dead logits hit `-357` to `-550`).
+
+### 2.2 Forward KL (`uniform_kl_coef`) Keeps Raw Logits Alive
 
 Using **Forward KL to uniform over the `K` legal actions**, `KL(Unif(K) || pi) = -(1/K) * sum_{j legal} log pi(j) - log K`, gives a bounded restoring force that never vanishes:
 
@@ -78,11 +101,28 @@ Using **Forward KL to uniform over the `K` legal actions**, `KL(Unif(K) || pi) =
 -dL_fkl / dz_a  =  uniform_kl_coef(t) * (1/K - p_a)       --->  +uniform_kl_coef(t)/K   as p_a -> 0
 ```
 
-- **Never vanishes** as `p_a -> 0` (soft floor instead of exponential freeze)
-- **Bounded** (no `1/p` blowups or NaNs)
+- **Never vanishes** as `p_a -> 0` (algebraic soft floor `~ beta / (K * d_a)` instead of exponential freeze `~ exp(-d_a / c)`)
+- **Bounded** in `[-beta, +beta/K]` (no `1/p` blowups or NaNs)
 - **Legal-action masked** (ignores invalid actions and trivial `K <= 1` states)
-- **Cosine-annealed to `0`** (starts open, finishes sharp with zero late-game tax)
-- **Zero overhead** (fused directly inside PufferLib's `ppo_loss_compute` CUDA kernel)
+- **Cosine-annealed to `0`** (starts open, finishes sharp with zero late-game execution tax)
+- **Zero overhead** (15 lines fused directly inside PufferLib's `ppo_loss_compute` CUDA kernel)
+
+### 2.3 Why Forward KL Is Fundamentally Different From `verb_eps`
+
+Finlay Sanders's `verb_eps` in PufferLib's NetHack code (`ocean/nethack/nethack_policy.cu`) mixes a uniform floor **outside** the softmax: `pi_tilde(a) = (1 - eps) * pi(a) + eps / K`. That looks similar on a 1-step trap, but behaves completely differently in multi-step RL:
+
+1. **Raw logit collapse + crushed recovery gradient (Jacobian damping):** With `verb_eps`, nothing stops the raw softmax `pi(a)` from collapsing to `10^-6` (logit `-> -15`). Worse, differentiating `log pi_tilde(a)` multiplies the PG gradient by:
+
+```text
+scale  =  (1 - eps) * pi(a) / ((1 - eps) * pi(a) + eps / K)   --->  0   as pi(a) << eps / K
+```
+
+   Once `pi(a) << eps/K`, **`scale -> 0`** — so even when the `eps` floor forces the dead action to fire and it receives a strong positive advantage, **the gradient to pull its raw logit back up is crushed to `~0`**. When `eps` anneals away, the action stays dead. With **Forward KL**, every legal action's raw logit gets a non-vanishing `+c(t)/K` pull on every update even when unsampled, and when it hits positive advantage it gets **full un-damped PG (`scale = 1`)**.
+2. **Blind flat noise tax vs adaptive soft floor:** `verb_eps` forces every legal action — including suicidal ones — at `>= eps/K`, compounding `(1 - eps)^L` misfires on long trajectories and causing a train/eval policy shift when setting `verb_eps = 0` at eval. Forward KL gives an **adaptive equilibrium floor**: `+c(t)/K` balances against each action's actual negative advantage, so catastrophic moves still drop far lower than uncertain ones, and train/eval run the exact same `pi`.
+3. **Empirical separation across 3 domains:**
+   - **Pokémon Gen 1 OU:** `verb_eps = 0.02` ([`r14_pk1_500m_veps002_s73.json`](results/dag_timeline/observatory_bundle/reports/r14_pk1_500m_veps002_s73.json)) lost **`-91 Elo`** (`37.1%`) vs `HIGH_AE1` and killed Chansey (`0.0%`) via Jacobian damping; Forward KL ([`bplus_v3_2b_rr2_fkl005.json`](results/dag_timeline/observatory_bundle/reports/bplus_v3_2b_rr2_fkl005.json)) beat matched AE1 by **`+232 Elo`** at 500M and hit **`48.6%` Strong Mean** vs Metamon at 2B (`+13.9 pp`, `+45.9 pp` vs `gar_egg_zap`).
+   - **`strategy_lock` ([`results/veps_1knob_results.jsonl`](results/veps_1knob_results.jsonl), 490 runs):** `verb_eps` solved 1-stage `P2` (`20/20`), then collapsed to **`1/200` (`0.5%`) on `P3–P5`** (`1/20` on `P3`, `0/180` across 6 variants on `P4–P5`). 1-knob Forward KL solved **`70/70` (`100%`)**.
+   - **Unmodified stock NetHack `depth.ini` (150M, 3 seeds):** Replacing stock `ent=.0099 + verb_eps=.005` (`337.4` score) with 1-knob Forward KL `0.003` (`ent=0, veps=0`) jumped to **`596.2` (`+76.7%` score, `+88.1%` depth, `6.86x` survival, `-20.6%` wall time)**.
 
 ### The Entire Code Change (`src/algo.cu`)
 
@@ -219,10 +259,10 @@ All 4 modes include a dedicated intrinsic value head `V_int(s)` on the policy tr
 
 ### NetHack (`ocean/nethack/` + [`FelixAllistar/PufferHack`](https://github.com/FelixAllistar/PufferHack) + `tools/nethack/`)
 - Full NetHack V9 env (`ocean/nethack/nethack.h`), streamlined V7-Lean CUDA encoder + 512-dim semantic RND (`nethack.cu`), concurrent-slot readiness School (`nethack_school.h`), and deterministic autopsy/replay/slow-mo achievement video tools (`tools/nethack/`). `./build.sh nethack` auto-clones and builds our public [**PufferHack**](https://github.com/FelixAllistar/PufferHack) fork.
-- **R29 `2.0B` clean eval (`results/nethack_r29_2b_autopsy256.txt` — 256 full-life eps, all 13 roles, `NH_ZT_MASK=1`, zero bots/cheats/step cap):**
-  - **All 13 roles:** **`5,147` mean score** (`max 38,936`), **`14.5%` BALROG** (`max 57.8%`), **`52.3%` reach D10**, **`29.3%` reach Minetown** (`77.3%` clear), **`4.7%` reach Role Quest**, **`0.4%` starvation** (`1/256`), uses **24/26 verbs** cleanly with `0.0%` severe stair-rushing.
-  - **Top roles:** Valkyrie **`9,897`** mean (`18.7%` BALROG), Barbarian **`9,598`** (`19.0%` BALROG), Samurai **`8,191`**, Monk mean AC **`-3.0`** (min `-15`).
-  - **Notable emergent episodes:** Valkyrie reaching **D21 / `38.9k` score / `AC -7`** (put on a Ring of Polymorph, morphed into an Elvenking & baby black dragon, and died to `system shock`); Priest clearing all **9 Mines floors to Mines' End** (`22.6k`, `AC -6`, picked up a Luckstone, killed an ochre jelly from inside its stomach before dying to an Olog-hai); Rogue stumbling into NetHack's **Ring of Polymorph `newman()` level-roll exploit** to jump from **XL 4 → XL 15** (`57.8%` BALROG) on D5–D7.
+- **R29 → R32 8B → R34 V9 3B Fine-Tune (all unbiased `pool=0`, `N=256`, 13 roles, `score_coef=0`, `gold_coef=0`, zero bots/cheats):**
+  - **R29 `2.0B` ([`results/nethack_r29_2b_autopsy256.txt`](results/nethack_r29_2b_autopsy256.txt)):** **`5,147`** mean score (max `38,936`), `14.5%` BALROG (max `57.8%`), `52.3%` D10, `29.3%` Minetown, `0.4%` starvation.
+  - **R32 V8 + BYOL-Repr `8.0B` ([`nethack_r32_8b_byol_autopsy256.txt`](results/dag_timeline/raw_autopsies/nethack_r32_8b_byol_autopsy256.txt)):** **`22.51`** Mastery (max **`70.40`**), **`12,452`** mean score (max **`246,300`**, D26 Castle Samurai), **`20.3%` BALROG** (max `65.6%`), `67.2%` D10 / `35.5%` D15 / `12.1%` D20, `0.0%` starvation.
+  - **R34 V9 `3.0B` Fine-Tune from R32 8B ([`nethack_r34_v9_ft_3b_autopsy256.txt`](results/dag_timeline/raw_autopsies/nethack_r34_v9_ft_3b_autopsy256.txt) — 2h27m on 1× RTX 5080, `$0.84`):** Function-preserving V8→V9 zero-pad surgery + `nle_in_getpos()` fix + gentle Forward-KL burst (`0.0010 → 0`) hit **`23.31` Mastery** (`p95 47.07`, max `69.87`), **`15,452` mean score** (`+24%`, `p95 67,864`, max **`306,688`**, Valkyrie **`55,010`** mean / `33.0%` BALROG, Barbarian `38,535`, Samurai `29,758`), **`D=28`** max depth (`3.1%` Medusa, `16.0%` Quest, `23.0%` Sokoban), **`50.0%` Minetown** (`5×` R32, `30.9%` M5+, `RawBranch 1.676` = `4.2×` R32), **`-1.51` Best AC**, **`0.0%` starvation**, **`0.0%` `TAKEOFF` bad picks**.
 
 ---
 

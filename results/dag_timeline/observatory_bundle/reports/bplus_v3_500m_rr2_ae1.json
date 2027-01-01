@@ -1,0 +1,30 @@
+{
+  "title": "Option B+ v3 500M rr=2 — Pure Self-Play (Zero Frozen Experts, 5m03s)",
+  "summary": {
+    "Wall Time / SPS": "5m 03s @ 1.7M SPS (4.0x faster than HIGH_AE1)",
+    "Free-Pick vs HIGH_AE1": "53.53% (+25 Elo, 4,251g)",
+    "Free-Pick vs CTRL_BASE": "50.56% (+4 Elo, 4,195g)",
+    "Free-Pick vs B+ rr=1 500M": "84.51% (+295 Elo, 4,145g)",
+    "Free-Pick vs B+ 1B Combo": "53.28% (+23 Elo, 4,183g)",
+    "4-Team Mirror Avg vs HIGH_AE1": "46.8% (-22 Elo, 9,306g, zero experts)",
+    "Smogon Set Rate (Free)": "20.4% (1.7x HIGH_AE1!)",
+    "Eff. Species (Q4)": "13.45 (80 unique)"
+  },
+  "bars": [
+    {"label": "Free-Pick vs B+ 500M rr=1 (4,145g)", "pct": 84.5, "detail": "rr=2 crushes rr=1 by +295 Elo at equal 500M steps"},
+    {"label": "Free-Pick vs Stock HIGH_AE1 (4,251g)", "pct": 53.5, "detail": "SEAT0 53.1% / SWAPPED 46.0% (+25 Elo, 4x faster, zero experts!)"},
+    {"label": "Free-Pick vs B+ 1B Combo rr=1 (4,183g)", "pct": 53.3, "detail": "+23 Elo in less wall time (5m03s vs 5m58s)"},
+    {"label": "Free-Pick vs CTRL_BASE (4,195g)", "pct": 50.6, "detail": "SEAT0 49.7% / SWAPPED 48.6%"},
+    {"label": "Mirror M1 Starmie/Don vs HIGH_AE1 (2,491g)", "pct": 48.9, "detail": "SEAT0 51.3% / SWAPPED 53.6%"},
+    {"label": "Mirror M3 Jynx/Zap vs HIGH_AE1 (2,267g)", "pct": 46.4, "detail": "SEAT0 47.0% / SWAPPED 54.2%"},
+    {"label": "Mirror M2 Zam/Zap vs HIGH_AE1 (2,227g)", "pct": 46.1, "detail": "SEAT0 47.0% / SWAPPED 54.8%"},
+    {"label": "Mirror M4 Gar/Cloy vs HIGH_AE1 (2,321g)", "pct": 45.8, "detail": "SEAT0 46.2% / SWAPPED 54.6%"},
+    {"label": "Smogon Set Rate (Free)", "pct": 20.4, "detail": "Emergent from pure tabula rasa self-play"}
+  ],
+  "sections": [
+    {
+      "heading": "Tabula Rasa Emergent RBY OU Meta (Q4, eff_sp=13.45)",
+      "body": "Without seeing a single frozen expert or forced core, B+ v3 rr=2 discovered: Alakazam 83.8%, Lapras 80.0%, Tauros 77.2%, Exeggutor 74.5%, Chansey 72.2%, Articuno 46.3%, Starmie 38.7%, Snorlax 25.4%, Rhydon 20.4%, Moltres 18.4%, Golem 12.1%, Zapdos 7.6%, Cloyster 4.2%, Jolteon crushed to 0.4%."
+    }
+  ]
+}

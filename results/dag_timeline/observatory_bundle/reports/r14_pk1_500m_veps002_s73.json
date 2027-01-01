@@ -1,0 +1,27 @@
+{
+  "title": "Gen 1 OU 500M Joseph verb_eps=0.02 (25->75%, ent=0.01 fixed)",
+  "summary": {
+    "H2H vs Baseline": "54.20% (+29 Elo)",
+    "H2H vs HIGH_AE1": "37.14% (-91 Elo)",
+    "500M vs_master": "94.3%",
+    "500M smogon_set": "4.4%",
+    "Final Entropy": "1.368",
+    "SPS": "397K (-3.4%)"
+  },
+  "bars": [
+    { "label": "H2H vs Baseline (4,433g swapped)", "pct": 54.2, "detail": "54.45% seat0 / 53.95% seat1" },
+    { "label": "H2H vs HIGH_AE1 (4,375g swapped)", "pct": 37.1, "detail": "37.55% seat0 / 36.73% seat1" },
+    { "label": "Alakazam (Q4)", "pct": 94.1, "detail": "48.9 -> 85.5 -> 89.9 -> 94.1%" },
+    { "label": "Tauros (Q4)", "pct": 80.9, "detail": "44.3 -> 61.2 -> 77.7 -> 80.9%" },
+    { "label": "Starmie (Q4)", "pct": 66.7, "detail": "21.9 -> 57.4 -> 66.4 -> 66.7%" },
+    { "label": "Rhydon (Q4 - SURVIVED!)", "pct": 20.6, "detail": "9.6 -> 34.1 -> 21.9 -> 20.6%" },
+    { "label": "Golem (Q4 - SURVIVED!)", "pct": 12.1, "detail": "2.3 -> 1.7 -> 5.8 -> 12.1%" },
+    { "label": "Chansey (Q4 - EXTINCT!)", "pct": 0.0, "detail": "2.5 -> 0.1 -> 0.1 -> 0.0%" }
+  ],
+  "sections": [
+    {
+      "heading": "Key Takeaway",
+      "body": "Genuinely beat baseline (+29 Elo) and saved Rhydon/Golem/Starmie, but Chansey died in Q2 under low ent_coef=0.01 (Jacobian damping prevented revival) and un-annealed ent=0.01 kept final entropy hot at 1.368."
+    }
+  ]
+}

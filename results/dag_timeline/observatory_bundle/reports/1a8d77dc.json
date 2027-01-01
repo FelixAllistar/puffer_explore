@@ -1,0 +1,63 @@
+{
+  "title": "Stage 6 Finalist t0009 \u2014 TRUE N=2048 Matched Eval (1024 Seen + 1024 Unseen)",
+  "summary": {
+    "N=2048 Score": "169.51 / 226 (75.00%)",
+    "Seen / Unseen": "170.66 / 168.35",
+    "Necromancer Win": "34.5% (707/2048)",
+    "F8 -> Win": "67.3% (707/1051)",
+    "DiaArm / EnchArm": "20.9% / 42.2%",
+    "F3+F4 Sleep Deaths": "163/2048 (8.0%)"
+  },
+  "bars": [
+    {
+      "label": "F5 Troll Mines",
+      "pct": 75.6,
+      "detail": "1548/2048"
+    },
+    {
+      "label": "F6 Fire Realm",
+      "pct": 71.8,
+      "detail": "1471/2048"
+    },
+    {
+      "label": "F7 Ice Realm",
+      "pct": 62.3,
+      "detail": "1275/2048"
+    },
+    {
+      "label": "F8 Graveyard",
+      "pct": 51.3,
+      "detail": "1051/2048"
+    },
+    {
+      "label": "Defeat Necromancer",
+      "pct": 34.5,
+      "detail": "707/2048 (F8->W 67.3%)"
+    },
+    {
+      "label": "Enchant Sword",
+      "pct": 55.1,
+      "detail": "w=5.0"
+    },
+    {
+      "label": "Enchant Armour",
+      "pct": 42.2,
+      "detail": "w=5.0"
+    },
+    {
+      "label": "Make Diamond Armour",
+      "pct": 20.9,
+      "detail": "w=3.0"
+    }
+  ],
+  "sections": [
+    {
+      "heading": "Config & Eval Protocol",
+      "body": "#0009 (GP: lr=2.0e-5, ent=8.7e-4, g=0.99993, lam=0.952, pool=0.058, d=2.1, slp=5.9, boss=7.1)\nMatched TRUE 1-ep/world eval: 1024 seen (0..1023) + 1024 unseen (100000..101023), mirror=0, flip=0, pool=0, action_mask=1, mask_proj_slots=1."
+    },
+    {
+      "heading": "Potions & Survival",
+      "body": "Avg distinct potions ID'd: 2.81/6 | Repeat known Poison: 6.7% | Known Heal wasted @ full HP: 85.0% (1487/1750) | F3+F4 sleep deaths: 163/2048 | Mean ep len: 6313"
+    }
+  ]
+}

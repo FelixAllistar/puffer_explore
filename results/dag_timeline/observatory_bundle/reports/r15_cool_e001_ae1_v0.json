@@ -1,0 +1,28 @@
+{
+  "title": "Gen 1 OU 500M Cooling-Only Control (ent=0.01 -> 0.004, veps=0)",
+  "summary": {
+    "H2H vs Baseline": "60.69% (+75 Elo)",
+    "H2H vs HIGH_AE1": "37.53% (-89 Elo)",
+    "Q4 vs Experts": "95.68%",
+    "500M vs_master": "99.2%",
+    "500M smogon_set": "20.6%",
+    "Final Entropy": "0.915"
+  },
+  "bars": [
+    { "label": "H2H vs Baseline (4,188g swapped)", "pct": 60.7, "detail": "59.06% seat0 / 62.31% seat1" },
+    { "label": "H2H vs HIGH_AE1 (4,288g swapped)", "pct": 37.5, "detail": "38.60% seat0 / 36.46% seat1" },
+    { "label": "Zapdos (Q4 - OSSIFIED)", "pct": 100.0, "detail": "31.6 -> 96.0 -> 99.9 -> 100.0%" },
+    { "label": "Exeggutor (Q4)", "pct": 99.6, "detail": "34.3 -> 94.9 -> 95.6 -> 99.6%" },
+    { "label": "Jolteon (Q4 - OSSIFIED)", "pct": 98.9, "detail": "50.7 -> 91.5 -> 93.0 -> 98.9%" },
+    { "label": "Alakazam (Q4)", "pct": 97.9, "detail": "48.2 -> 82.2 -> 81.3 -> 97.9%" },
+    { "label": "Starmie (Q4)", "pct": 4.9, "detail": "43.0 -> 80.4 -> 34.7 -> 4.9%" },
+    { "label": "Chansey (Q4 - EXTINCT)", "pct": 0.0, "detail": "3.2 -> 1.0 -> 0.4 -> 0.0%" },
+    { "label": "Rhydon/Golem (Q4 - EXTINCT)", "pct": 0.0, "detail": "2.4/2.1 -> 0.1 -> 0.0 -> 0.0%" }
+  ],
+  "sections": [
+    {
+      "heading": "Ablation Verdict",
+      "body": "Cooling alone (0.01 -> 0.004) adds +75 Elo over fixed 0.01 and reaches 95.7% vs frozen experts with 20.6% Smogon sets — yet ossifies to 7.58 effective species (mono Electric spam) and loses 37.5% to 62.5% (-89 Elo) against HIGH_AE1. Proves hot early entropy (0.08) adds +89 Elo on top of cooling."
+    }
+  ]
+}

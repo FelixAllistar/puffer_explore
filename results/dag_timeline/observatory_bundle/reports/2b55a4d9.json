@@ -1,0 +1,36 @@
+{
+  "title": "NetHack Autopsy (N=256, pool=0, verb_eps=0)",
+  "summary": {
+    "Mastery": "23.31 (p50 20.7 / p95 47.1 / max 69.9)",
+    "BALROG": "0.1961 (max 0.602)",
+    "Score": "15452 (p50 4526 / p95 67864 / max 306688)",
+    "Depth": "12.17 (p50 11 / p95 22 / max 28)",
+    "Known Traps/Ep": "9.14 (79% eps, 66 via RUN)",
+    "Trap Deaths": "11.3% (Direct 0.8% + Assist 10.5%)",
+    "Self/Unforced": "1.2% (3/256)",
+    "Unused @Death": "Heal 9% | Esc 66% | Arm 28% | Pray 53%"
+  },
+  "bars": [
+    {"label": "Main D5+", "pct": 95.3, "detail": "244/256"},
+    {"label": "Main D10+", "pct": 60.2, "detail": "154/256"},
+    {"label": "Main D15+", "pct": 32.4, "detail": "83/256"},
+    {"label": "Main D20+", "pct": 13.3, "detail": "34/256"},
+    {"label": "Mines", "pct": 86.7, "detail": "222/256"},
+    {"label": "Minetown", "pct": 50.0, "detail": "128/256"},
+    {"label": "Sokoban", "pct": 23.0, "detail": "59/256 (4/4: 0)"},
+    {"label": "Medusa", "pct": 3.1, "detail": "8/256"},
+    {"label": "Castle", "pct": 0.0, "detail": "0/256"},
+    {"label": "Gehennom", "pct": 0.0, "detail": "0/256"},
+    {"label": "Stepped Known Trap", "pct": 79.3, "detail": "203/256 eps (9.14/ep)"},
+    {"label": "Held Unused Better Armor", "pct": 28.1, "detail": "72/256 deaths"},
+    {"label": "Held Unused Escape Item", "pct": 66.0, "detail": "169/256 deaths"},
+    {"label": "Held Unused Heal Potion", "pct": 9.0, "detail": "23/256 deaths"}
+  ],
+  "sections": [
+    {"heading": "Top 20 Attributed Killers (<Actor> via <Mechanism>)", "body": "Woodland-elf                           6 ( 2.3%) | D=11.8 XL= 7.5 AC= -0.2 MLev= 5.0\nelf-lord                               6 ( 2.3%) | D=16.7 XL= 8.8 AC= +2.7 MLev= 9.5\nguard                                  5 ( 2.0%) | D= 7.8 XL= 6.6 AC= -0.4 MLev=11.2\nsoldier ant                            5 ( 2.0%) | D= 7.2 XL= 7.6 AC= +0.8 MLev= 3.8\ndwarf                                  4 ( 1.6%) | D= 5.8 XL= 5.2 AC= +3.0 MLev= 2.5\npony                                   4 ( 1.6%) | D= 4.0 XL= 5.5 AC= +2.8 MLev= 2.8\nkiller bee                             4 ( 1.6%) | D= 9.5 XL= 7.5 AC= -0.2 MLev= 1.0\nGreen-elf                              4 ( 1.6%) | D=11.0 XL= 6.5 AC= +0.8 MLev= 5.8\nquasit                                 4 ( 1.6%) | D=11.2 XL= 6.5 AC= +1.8 MLev= 4.0\ngnome lord via a crossbow bolt         3 ( 1.2%) | D= 5.0 XL= 4.7 AC= +5.7 MLev= 3.0\nElvenking                              3 ( 1.2%) | D=14.7 XL= 8.3 AC= -1.3 MLev= 9.7\nhobgoblin                              3 ( 1.2%) | D= 5.0 XL= 5.0 AC= +3.7 MLev= 1.0\nochre jelly                            3 ( 1.2%) | D=10.7 XL= 7.0 AC= -5.7 MLev= 6.7\nsergeant                               3 ( 1.2%) | D=14.0 XL= 8.7 AC= +0.0 MLev= 8.7\ngiant mummy                            3 ( 1.2%) | D=16.3 XL= 9.0 AC= -4.3 MLev= 9.3\ntengu                                  3 ( 1.2%) | D=12.0 XL= 7.7 AC= +1.0 MLev= 7.3\nmind flayer via brainlessness          3 ( 1.2%) | D=20.0 XL=12.3 AC= +7.7 MLev=11.3\nkobold via bolt of fire                2 ( 0.8%) | D= 2.0 XL= 2.5 AC= +4.5 MLev= 0.0\ngoblin                                 2 ( 0.8%) | D= 2.0 XL= 1.0 AC= +5.5 MLev= 0.0\nscroll of earth                        2 ( 0.8%) | D= 2.5 XL= 3.0 AC= +9.0 MLev= 0.0\n"},
+    {"heading": "Trap Interaction Matrix", "body": "Unseen=2785 (10.88/ep) | KNOWN=2339 (9.14/ep) | Direct=2 | Assist=27 | utrap_turns=275.47/ep\narrow trap       unseen= 183 known= 209 (M=209 R=0) dir=0 ast=2\ndart trap        unseen= 171 known= 222 (M=221 R=0) dir=1 ast=1\nfalling rock     unseen= 182 known= 156 (M=156 R=0) dir=0 ast=3\nsqueaky board    unseen= 167 known= 107 (M=107 R=0) dir=0 ast=1\nbear trap        unseen= 171 known=  99 (M=98 R=0) dir=0 ast=1\nland mine        unseen=  66 known=   0 (M=0 R=0) dir=0 ast=0\nrolling boulder  unseen= 128 known=  30 (M=30 R=0) dir=0 ast=1\nsleeping gas     unseen= 177 known= 117 (M=116 R=0) dir=0 ast=4\nrust trap        unseen= 194 known=  61 (M=61 R=0) dir=0 ast=1\npit              unseen= 203 known= 507 (M=429 R=65) dir=0 ast=1\nspiked pit       unseen= 112 known=  15 (M=15 R=0) dir=1 ast=1\nhole             unseen=   0 known= 164 (M=162 R=1) dir=0 ast=0\ntrap door        unseen= 195 known=  15 (M=15 R=0) dir=0 ast=2\nteleport trap    unseen= 172 known= 282 (M=282 R=0) dir=0 ast=4\nlevel teleporter unseen= 127 known=  27 (M=27 R=0) dir=0 ast=1\nmagic portal     unseen=  40 known=  84 (M=84 R=0) dir=0 ast=0\nweb              unseen=  56 known=  72 (M=72 R=0) dir=0 ast=0\nstatue trap      unseen=  53 known=   0 (M=0 R=0) dir=0 ast=2\nmagic trap       unseen= 167 known=  35 (M=35 R=0) dir=0 ast=2\nanti-magic       unseen= 170 known= 137 (M=137 R=0) dir=0 ast=0\npolymorph trap   unseen=  51 known=   0 (M=0 R=0) dir=0 ast=0\n"},
+    {"heading": "Deaths by Zone & Branch", "body": "Main D1-2     13 ( 5.1%) | Comb=92% Star=0% AC=+4.6 MLev= 2.9 Heal=0% Pray=54%\nMain D3-4     12 ( 4.7%) | Comb=100% Star=0% AC=+2.5 MLev= 3.2 Heal=8% Pray=25%\nMain D5-7     35 (13.7%) | Comb=94% Star=0% AC=+3.1 MLev= 3.9 Heal=9% Pray=46%\nMain D8-10    33 (12.9%) | Comb=91% Star=0% AC=+1.2 MLev= 6.1 Heal=9% Pray=55%\nMain D11-15   37 (14.5%) | Comb=95% Star=0% AC=+0.5 MLev= 7.2 Heal=0% Pray=51%\nMain D16-20   41 (16.0%) | Comb=90% Star=0% AC=+0.5 MLev= 9.5 Heal=7% Pray=66%\nMain D21-25    9 ( 3.5%) | Comb=89% Star=0% AC=+2.9 MLev= 9.9 Heal=33% Pray=78%\nMain D26+      1 ( 0.4%) | Comb=100% Star=0% AC=-3.0 MLev=15.0 Heal=0% Pray=100%\nMines         67 (26.2%) | Comb=96% Star=0% AC=+1.6 MLev= 4.4 Heal=15% Pray=49%\nMinetown       7 ( 2.7%) | Comb=86% Star=0% AC=+0.4 MLev= 5.2 Heal=0% Pray=57%\nMedusa         1 ( 0.4%) | Comb=0% Star=0% AC=-6.0 MLev=20.0 Heal=0% Pray=0%\n"},
+    {"heading": "Reward Component Sums (Mean/Ep, %Pos)", "body": "exp        +2.3017 (  5.6%)\nxp         +5.9252 ( 14.5%)\ndescent    +8.5763 ( 21.0%)\nfloor      +2.5719 (  6.3%)\nscout     +14.3404 ( 35.1%)\nac         +2.8411 (  6.9%)\nspecial    +0.6049 (  1.5%)\ngear       +0.1014 (  0.2%)\ndisc       +1.0235 (  2.5%)\nsurv       +2.5078 (  6.1%)\nsoko       +0.1167 (  0.3%)\ndeath      -0.3271 ( -0.8%)\n"},
+    {"heading": "Severe Outliers (> mean+3sd or > 3*p50)", "body": "steps            n=31  max=40649.00 (mean=4146.82 p50=2650.50) top=ep179 st=40649 zt=0.15 msg='It's a wall.'x6756\nturns            n=20  max=92009.00 (mean=9127.66 p50=6170.50) top=ep179 st=40649 zt=0.15 msg='It's a wall.'x6756\nscore            n=68  max=306688.00 (mean=15452.20 p50=4525.50) top=ep179 st=40649 zt=0.15 msg='It's a wall.'x6756\nep_return        n=2   max=130.90 (mean=40.58 p50=36.05) top=ep179 st=40649 zt=0.15 msg='It's a wall.'x6756\nzero_turn_frac   n=109 max=0.26 (mean=0.07 p50=0.02) top=ep12 st=5620 zt=0.26 msg='It's a wall.'x371\nmax_same_verb_streak n=5   max=189.00 (mean=45.14 p50=40.00) top=ep11 st=4233 zt=0.10 msg='It's a wall.'x381\nmax_stationary_streak n=24  max=555.00 (mean=71.77 p50=52.00) top=ep172 st=3782 zt=0.18 msg='It's a wall.'x298\nmax_single_floor_frac n=7   max=0.99 (mean=0.26 p50=0.22) top=ep235 st=137 zt=0.15 msg='It's a wall.'x20\nxp               n=1   max=13.34 (mean=5.93 p50=5.72) top=ep154 st=24227 zt=0.15 msg='It's a wall.'x4483\nscout            n=14  max=72.82 (mean=14.34 p50=11.13) top=ep179 st=40649 zt=0.15 msg='It's a wall.'x6756\n"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Gen 1 OU 500M — Champion HIGH_AE1 (ent 0.08->0.004, veps=0)",
+  "summary": {
+    "Free-Pick vs CTRL_BASE": "69.50% (+142 Elo, 4,341g)",
+    "Free-Pick vs R3_COMBO": "52.37% (+16 Elo, 4,265g)",
+    "Free-Pick vs R1_COOL": "62.47% (+89 Elo, 4,288g)",
+    "Free-Pick vs R2_VEPS_AE1": "62.66% (+90 Elo, 4,318g)",
+    "Mirror OU vs CTRL_BASE": "59.94% (+70 Elo, 4,184g)",
+    "Mirror OU vs R1_COOL": "64.46% (+103 Elo, 4,331g)",
+    "Mirror OU vs R2_VEPS_AE1": "69.84% (+146 Elo, 4,415g)",
+    "Mirror OU vs R3_COMBO": "52.03% (+14 Elo, 4,180g)"
+  },
+  "bars": [
+    {"label": "Free-Pick vs CTRL_BASE (4,341g)", "pct": 69.5, "detail": "+142 Elo"},
+    {"label": "Mirror OU vs R2_VEPS_AE1 (4,415g)", "pct": 69.8, "detail": "SEAT0 69.9% / SWAPPED 30.2% (+146 Elo)"},
+    {"label": "Mirror OU vs R1_COOL (4,331g)", "pct": 64.5, "detail": "SEAT0 64.4% / SWAPPED 35.4% (+103 Elo)"},
+    {"label": "Free-Pick vs R2_VEPS_AE1 (4,318g)", "pct": 62.7, "detail": "+90 Elo"},
+    {"label": "Free-Pick vs R1_COOL (4,288g)", "pct": 62.5, "detail": "+89 Elo"},
+    {"label": "Mirror OU vs CTRL_BASE (4,184g)", "pct": 59.9, "detail": "SEAT0 59.5% / SWAPPED 39.6% (+70 Elo)"},
+    {"label": "Mirror OU vs R14_VEPS_FIX (4,195g)", "pct": 59.7, "detail": "+68 Elo"},
+    {"label": "Mirror OU vs R3_COMBO (4,180g)", "pct": 52.0, "detail": "+14 Elo (free-pick 52.4%)"}
+  ],
+  "sections": [
+    {
+      "heading": "Undefeated Across Both Free-Pick & Pure Mirror OU Battles",
+      "body": "HIGH_AE1 (ent 0.08->0.004, ae=1, veps=0) beat EVERY other 500M run in BOTH full free-pick (draft+battle) AND pure fixed-team OU mirror battles (Starmie/Exeggutor/Rhydon/Chansey/Snorlax/Tauros). Meanwhile R1_COOL and R2_VEPS_AE1 collapsed in pure mirror battling (47.2% and 37.1% vs CTRL_BASE) because early species extinction left them unable to pilot Chansey/Snorlax/Rhydon/Starmie."
+    }
+  ]
+}

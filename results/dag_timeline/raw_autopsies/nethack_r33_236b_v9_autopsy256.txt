@@ -1,0 +1,269 @@
+
+================================================================================
+NETHACK MASTERY AUTOPSY  |  N=256 episodes  |  57.07s  |  10512 dec/s
+Model: saved_checkpoints/r33_v9_byol_8b_resume_2359296000/0000002359296000.bin  |  envs=64 bufs=2 threads=4  |  VRAM=693/3071 MiB
+Protocol: pool=0 verb_eps=0 multi_role=1 valk=0 mask_s20=0 mask_run=0 seed=73
+================================================================================
+
+=== 1. MASTERY (0..100) & CORE DISTRIBUTIONS ===
+  Metric                     Mean     Std |     p25     p50     p75     p90     p95      Max
+  Mastery Total (/100)     14.637   7.961 |    9.13   13.21   19.84   24.96   28.38    41.10
+    5d   Explore (/5)       1.528   0.800 |    1.04    1.25    2.08    2.50    2.92     4.38
+    35m  Ready   (/35)      9.861   4.626 |    7.29    8.75   13.12   15.00   17.50    22.50
+    15dx Depth*XL(/15)      1.823   1.469 |    0.71    1.34    2.68    3.66    4.44     8.44
+    10ma Armor   (/10)      1.033   1.081 |    0.14    0.67    1.53    2.57    3.27     5.71
+    mB   Branch  (/15)      0.393   0.520 |    0.00    0.00    0.75    1.29    1.38     1.93
+    10gx Deep    (/10)      0.000   0.000 |    0.00    0.00    0.00    0.00    0.00     0.00
+    B    RawBranch(/15)     1.098   1.312 |    0.00    0.00    3.00    3.00    3.00     3.00
+  BALROG Progress           0.105   0.098 |    0.04    0.05    0.16    0.26    0.31     0.41
+  Raw Score              3637.555 4311.384 | 1019.75 2298.50 4795.75 7627.00 10173.75 38700.00
+  Max Depth                 8.332   3.838 |    6.00    7.00   11.00   13.00   15.00    22.00
+  Max Main Depth            7.672   3.911 |    5.00    7.00    9.00   13.00   15.00    22.00
+  Max XL                    5.770   1.897 |    5.00    6.00    7.00    8.00    8.00    12.00
+  Best (Min) AC             0.785   4.750 |   -2.00    0.50    4.00    7.00    8.25    10.00
+  Distinct Floors          10.215   5.022 |    7.00    9.00   13.00   17.50   19.00    27.00
+  Episode Decisions      2343.227 1326.729 | 1329.50 2242.50 3162.00 3998.50 4697.25  7906.00
+  Game Turns             5147.988 2763.249 | 2999.75 4991.00 6894.75 8486.50 9862.75 16035.00
+  Discoveries              12.316   6.647 |    7.00   12.00   17.00   21.00   24.00    37.00
+
+=== 2. READINESS-COUPLING DIAGNOSIS (d vs x) ===
+  Mean (d - x) gap     : -0.0352  (positive = stair-rushing underleveled)
+  Coupling loss 35|d-x|: 2.89 pts/ep  |  Armor gap 10m(1-a): 1.78  |  Branch gap m(15-B): 3.83
+  Cohorts: Stair-rush (>0.10)=  9.4% (severe >0.25:   0.0%) | Balanced= 64.8% | Shallow-farm (<-0.10)= 25.8% (severe:   0.4%)
+  Jump-quarantined eps : 44 / 256 (17.19%)
+
+=== 3. DUNGEON & BRANCH FUNNEL (Special Milestones + 32 School Stages) ===
+  Depth Reach : D5= 87.9%  D10= 33.2%  D15=  7.4%  D20=  1.2%  D25=  0.0%
+  Specials    : Mines= 80.1%  Minetown= 30.5%  Sokoban= 14.1% (All4= 0.0%)  Medusa= 0.0%  Castle= 0.0%  Valley= 0.0%  Gehennom= 0.0%  Asc= 0.0%
+  Stage      Reach  Reach%  Ready% |   ArrT ArrXL  ArrAC ArrHP%  Steps/ep
+  D1           256  100.0%  100.0% |      1   1.0   +6.8   100%     188.0
+  D2           251   98.0%  100.0% |    295   1.1   +6.5    96%     280.1
+  D3           241   94.1%   98.8% |    895   2.1   +6.0    96%     315.3
+  D4           231   90.2%   97.8% |   1196   2.5   +5.6    96%     272.1
+  D5           210   82.0%   97.1% |   1670   3.3   +5.1    94%     223.8
+  D6           183   71.5%   94.0% |   2189   3.9   +4.4    93%     157.0
+  D7           142   55.5%   90.1% |   3108   4.9   +3.0    94%     105.3
+  D8           101   39.5%   84.2% |   4145   5.7   +2.0    94%      62.6
+  D9-11         76   29.7%   80.3% |   4865   6.2   +1.3    89%     126.9
+  D12-15        41   16.0%   68.3% |   5895   7.0   +0.7    88%      77.9
+  D16-20        11    4.3%   63.6% |   8359   8.4   +1.0    83%      36.8
+  D21-24         2    0.8%    0.0% |  11623  10.0   +1.0    80%       5.2
+  M1           205   80.1%   97.6% |   1713   3.2   +5.5    96%     211.2
+  M2           125   48.8%   93.6% |   3156   4.9   +2.7    89%     115.0
+  M3-4          91   35.5%   86.8% |   3701   5.6   +1.9    88%      91.5
+  M5+           45   17.6%   68.9% |   4843   6.3   +1.2    92%      73.6
+  S1            36   14.1%   86.1% |   4018   5.6   +2.8    90%       0.9
+  Q1             7    2.7%   71.4% |   6469   7.4   +1.0    86%       0.1
+
+=== 4. ARRIVAL AUTOPSY: CLEARED vs DIED HERE vs RETREATED ===
+  [Main D5] entered=211 (82.4%) | cleared=87.2% died_here=2.8% retreated/other=10.0%
+    CLEARED     n= 184 | XL= 3.3 (def=-0.3) AC= +5.1 HP=  95% Weak= 0.0% Burd= 0.0% Food= 8.3 Heal=0.53 Unid= 0.8 Pray=  57% Disc= 0.8 Enh= 0.1 T= 1640
+    DIED HERE   n=   6 | XL= 3.3 (def=-0.3) AC= +6.7 HP=  94% Weak= 0.0% Burd= 0.0% Food= 5.5 Heal=0.00 Unid= 0.5 Pray=  50% Disc= 1.7 Enh= 0.2 T= 2288
+    RETREATED   n=  21 | XL= 3.2 (def=-0.2) AC= +4.7 HP=  89% Weak= 0.0% Burd= 0.0% Food= 9.9 Heal=0.19 Unid= 1.0 Pray=  71% Disc= 0.7 Enh= 0.0 T= 1650
+  [Main D10] entered=63 (24.6%) | cleared=84.1% died_here=4.8% retreated/other=11.1%
+    CLEARED     n=  53 | XL= 6.7 (def=-1.7) AC= +0.7 HP=  90% Weak= 1.9% Burd= 0.0% Food= 6.4 Heal=0.30 Unid= 1.1 Pray=  68% Disc= 6.2 Enh= 1.3 T= 5416
+    DIED HERE   n=   3 | XL= 6.7 (def=-1.7) AC= +1.7 HP=  98% Weak= 0.0% Burd= 0.0% Food= 7.0 Heal=0.33 Unid= 2.0 Pray= 100% Disc=12.3 Enh= 1.3 T= 6269
+    RETREATED   n=   7 | XL= 6.3 (def=-1.3) AC= +2.9 HP=  91% Weak= 0.0% Burd= 0.0% Food= 5.7 Heal=0.43 Unid= 1.6 Pray=  57% Disc= 5.1 Enh= 1.4 T= 5333
+  [Mines M1] entered=205 (80.1%) | cleared=61.0% died_here=10.7% retreated/other=28.3%
+    CLEARED     n= 125 | XL= 3.3 (def=-1.0) AC= +5.1 HP=  96% Weak= 0.0% Burd= 0.0% Food= 8.3 Heal=0.46 Unid= 0.7 Pray=  62% Disc= 1.0 Enh= 0.2 T= 1875
+    DIED HERE   n=  22 | XL= 3.3 (def=-1.0) AC= +5.5 HP=  98% Weak= 0.0% Burd= 0.0% Food= 9.3 Heal=0.64 Unid= 0.6 Pray=  55% Disc= 1.2 Enh= 0.1 T= 1887
+    RETREATED   n=  58 | XL= 2.8 (def=-0.3) AC= +6.3 HP=  95% Weak= 1.7% Burd= 0.0% Food= 7.0 Heal=0.66 Unid= 0.5 Pray=  66% Disc= 0.5 Enh= 0.0 T= 1297
+  [Minetown] entered=78 (30.5%) | cleared=53.8% died_here=5.1% retreated/other=41.0%
+    CLEARED     n=  42 | XL= 6.0 (def=-2.5) AC= +1.4 HP=  89% Weak= 2.4% Burd= 7.1% Food= 7.1 Heal=0.14 Unid= 1.3 Pray=  64% Disc= 4.8 Enh= 1.0 T= 4415
+    DIED HERE   n=   4 | XL= 5.8 (def=-2.2) AC= +3.5 HP=  73% Weak=25.0% Burd= 0.0% Food= 2.2 Heal=0.00 Unid= 0.0 Pray=  75% Disc= 4.8 Enh= 1.0 T= 5746
+    RETREATED   n=  32 | XL= 5.4 (def=-2.0) AC= +1.8 HP=  83% Weak= 0.0% Burd= 6.2% Food= 8.2 Heal=0.53 Unid= 1.2 Pray=  62% Disc= 3.3 Enh= 0.7 T= 3490
+  [Sokoban S1] entered=36 (14.1%) | cleared=0.0% died_here=0.0% retreated/other=100.0%
+    CLEARED     n=   0
+    DIED HERE   n=   0
+    RETREATED   n=  36 | XL= 5.6 (def=-2.1) AC= +2.8 HP=  90% Weak= 0.0% Burd= 0.0% Food= 8.0 Heal=0.17 Unid= 1.0 Pray=  72% Disc= 4.0 Enh= 0.8 T= 4018
+
+=== 5. PER-ROLE MASTERY & SURVIVAL (All 13 Roles) ===
+  Role     N |    Mast     p50     p95     Max |   BALR  Score  MaxD    XL MinAC |  D10% Mine% Soko% | Comb% Star% Weak%
+  Arc     25 |   11.50   10.20   24.83   26.33 |  0.078   1819   7.4   4.6  +4.8 |   24%   80%   12% |   84%    0%    0%
+  Bar     19 |   22.44   21.29   35.43   39.81 |  0.204   9184  12.0   7.6  +0.6 |   74%   84%   32% |   89%    0%   11%
+  Cav     14 |   14.84   15.46   24.14   24.57 |  0.114   3308   8.5   5.8  +2.6 |   50%   79%    7% |   93%    0%   43%
+  Hea     15 |   10.30   10.18   17.84   21.01 |  0.058   1449   6.6   4.6  +1.9 |   13%   67%    7% |  100%    0%   27%
+  Kni     26 |   14.74   13.14   26.76   30.48 |  0.095   3593   8.2   6.3  +0.0 |   27%  100%   15% |   92%    0%   15%
+  Mon     23 |   17.96   17.72   25.71   26.67 |  0.134   3627   9.6   6.3  -5.1 |   43%   70%    9% |  100%    0%   13%
+  Pri     22 |   13.06   12.00   28.70   30.33 |  0.084   2879   7.3   5.5  -0.5 |   27%   82%    5% |   91%    5%    9%
+  Ran     15 |   12.08   11.34   22.87   24.67 |  0.082   2655   7.3   5.5  +2.9 |   27%   80%    7% |   93%    7%   13%
+  Rog     27 |   14.47   12.76   24.43   25.21 |  0.102   3050   8.3   5.8  +0.1 |   30%   81%   11% |   96%    0%   11%
+  Sam     17 |   18.70   16.12   37.44   39.02 |  0.137   6762   9.9   6.9  -0.9 |   35%   94%   12% |   94%    0%   18%
+  Tou     21 |    9.10    9.59   16.48   19.08 |  0.047   1338   5.8   4.5  +4.0 |    5%   67%    5% |   95%    0%    0%
+  Val     14 |   19.85   21.15   33.00   41.10 |  0.168   6695  10.8   6.9  -0.8 |   64%   71%   50% |  100%    0%   29%
+  Wiz     18 |   12.70   12.68   23.61   28.96 |  0.085   2447   7.5   5.2  +1.8 |   28%   78%   22% |   94%    0%   22%
+
+=== 6. DEATH AUTOPSY BY DEPTH BAND & BRANCH ===
+  Zone           Dead  %All  D/1kD | Comb% Star%  Oth% Weak% |  KMLv   K-XL    AC   HP% | Food% Heal% Unid% Pray%
+  Main D1-2        15  5.9%   0.13 |   93%    7%    0%   20% |   0.6   -1.2  +7.1   64% |   73%   33%   27%   33%
+  Main D3-4        28 10.9%   0.19 |   93%    4%    4%   21% |   2.0   -1.8  +5.3   46% |   79%   18%   36%   54%
+  Main D5-7        47 18.4%   0.38 |   85%    0%   15%   17% |   3.0   -2.1  +4.9   34% |   89%    2%   28%   51%
+  Main D8-10       39 15.2%   0.94 |   97%    0%    3%   13% |   4.9   -1.6  +2.6   35% |   87%    8%   36%   49%
+  Main D11-15      27 10.5%   1.01 |  100%    0%    0%   11% |   7.6   +0.4  +0.8   26% |   89%   15%   30%   56%
+  Main D16-20       8  3.1%   0.85 |  100%    0%    0%   12% |   8.5   +0.0  +2.6   22% |   50%    0%   25%   50%
+  Main D21-25       2  0.8%   1.52 |  100%    0%    0%    0% |   8.0   -2.0  +2.0    5% |  100%    0%    0%    0%
+  Mines            86 33.6%   0.76 |   94%    0%    6%    9% |   3.4   -2.4  +2.5   36% |   86%    3%   48%   48%
+  Minetown          4  1.6%   0.34 |  100%    0%    0%   75% |   3.5   -2.5  +2.2   45% |   25%    0%    0%   25%
+
+=== 7. CAUSE-OF-DEATH TAXONOMY (how_done) & TOP 25 ATTRIBUTED KILLERS ===
+  Outcomes: Combat/Died=240(93.8%) Poisoned=13(5.1%) Starved=2(0.8%) Burned=1(0.4%)
+  Self/Unforced=9 (3.5%)  |  Trap-Direct=3 (1.2%)  Trap-Assisted=19 (7.4%)  Died-While-Trapped=8 (3.1%)
+  Killer (<Actor> via <Mechanism>)           Count   %Eps | Depth HeroXL HeroAC  MLev
+  dwarf                                          8   3.1% |   4.5    4.8   +1.4   2.1
+  gnome via a crossbow bolt                      6   2.3% |   6.0    5.0   +2.3   1.0
+  killer bee                                     6   2.3% |   7.7    5.2   +4.7   1.0
+  rothe                                          6   2.3% |   5.3    5.3   +3.0   2.3
+  gnome                                          6   2.3% |   6.3    5.3   +2.0   1.0
+  giant bat                                      5   2.0% |   4.0    3.4   +4.0   2.0
+  Elvenking                                      5   2.0% |  11.4    7.0   +1.0   9.0
+  gnome via bolt of fire                         4   1.6% |   5.2    5.0   +2.5   1.0
+  gnome lord                                     4   1.6% |   4.0    5.0   -0.5   3.0
+  wererat                                        4   1.6% |   5.8    6.2   +3.2   2.2
+  Woodland-elf                                   4   1.6% |  11.8    7.5   +3.0   5.5
+  giant ant                                      4   1.6% |   4.8    5.2   +6.8   2.5
+  werejackal                                     4   1.6% |   4.2    4.2   +3.2   2.0
+  gnome lord via bolt of lightning               3   1.2% |   7.3    6.0   +2.3   3.3
+  Green-elf                                      3   1.2% |   9.0    7.0   +2.7   5.7
+  rabid rat                                      3   1.2% |   5.0    4.3   +1.3   2.0
+  fox                                            3   1.2% |   4.0    4.0   +5.3   0.0
+  mumak                                          3   1.2% |   8.3    8.0   -0.7   5.3
+  soldier                                        3   1.2% |  13.0    7.3   +2.3   7.0
+  a boulder [unseen trap]                        2   0.8% |   2.0    1.0  +10.0   0.0
+  gnome via a dart                               2   0.8% |   7.0    4.0   +7.5   1.0
+  gnome king via a crossbow bolt                 2   0.8% |   8.0    5.0   +1.5   5.0
+  gnome via bolt of cold                         2   0.8% |   5.0    5.0   +3.5   1.0
+  gnome mummy                                    2   0.8% |   6.0    4.5  +10.0   4.0
+  bugbear                                        2   0.8% |   5.0    6.0   +4.0   3.5
+
+=== 8. TRAP INTERACTION MATRIX (Unseen vs Known MOVE/RUN + Deaths) ===
+  Total Triggers: unseen=1301 (5.08/ep)  KNOWN=391 (1.53/ep: MOVE=363, RUN=26)  Eps-Stepped-Known=51.2%  utrap_turns=80.73/ep
+  Trap Type           Unseen   Known | KnMOVE  KnRUN | DirDth AstDth  AvgAge
+  arrow trap              97      37 |     37      0 |      0      1   191.0
+  dart trap               72      18 |     18      0 |      0      1  2232.0
+  falling rock            96      24 |     24      0 |      1      0     0.0
+  squeaky board           91      32 |     32      0 |      0      0     0.0
+  bear trap               96      25 |     25      0 |      0      2   206.5
+  land mine               26       0 |      0      0 |      0      0     0.0
+  rolling boulder         65      12 |     12      0 |      2      0     0.0
+  sleeping gas            79       9 |      9      0 |      0      4    12.5
+  rust trap               80       8 |      8      0 |      0      0     0.0
+  fire trap                1       0 |      0      0 |      0      0     0.0
+  pit                     99      77 |     49     26 |      0      1    10.0
+  spiked pit              52      11 |     11      0 |      0      0     0.0
+  hole                     0      23 |     23      0 |      0      2    29.5
+  trap door               86      21 |     21      0 |      0      2    18.5
+  teleport trap           86      18 |     18      0 |      0      1    10.0
+  level teleporter        45       9 |      9      0 |      0      1  1153.0
+  magic portal             6      10 |     10      0 |      0      1    68.0
+  web                     15      16 |     16      0 |      0      0     0.0
+  statue trap             10       0 |      0      0 |      0      0     0.0
+  magic trap              89      14 |     14      0 |      0      2     2.5
+  anti-magic              99      27 |     27      0 |      0      0     0.0
+  polymorph trap          11       0 |      0      0 |      0      1   119.0
+
+=== 9. SURVIVAL MECHANICS & UNUSED RESOURCES AT DEATH (N_dead=256) ===
+  Armor Worn @Death : Suit=63% Shirt=0% Cloak=64% Helm=55% Gloves=26% Boots=53% Shield=33%
+  Unused @Death     : BetterUnwornArmor=35.5%  KnownHeal=8.2%  PrayerReady=48.4%  FoodWhileWeak=3.9%  OnElbereth=20.7%
+  Unid/Esc @Death   : UnidPot=35.9%  UnidScr=32.4%  UnidWand=16.4%  AnyEscape=40.6% (Tele=2.0% Dig=38.7% Liz=3.5% Ring=0.8% Amul=0.0%)
+  Known Props (All) : Poison=32% Fire=1% Cold=9% Sleep=21% Shock=1% Telepat=13% SeeInv=10% Fast=43% Stone=0% Acid=1% Drain=5% MR=4% TeleCtrl=0%
+
+=== 10. ACTION VERB AUDIT (All 26 Verbs) ===
+  Verb         Selected   %All   PerEp |  Turn% ZeroT%   Bad%
+  MOVE            91820 15.31%   358.7 |  81.7%  18.2%   0.0%
+  RUN            325125 54.20%  1270.0 |  89.7%  10.3%   0.0%
+  DOWN             3720  0.62%    14.5 |  91.7%   8.3%   0.0%
+  UP               2986  0.50%    11.7 |  88.0%  12.0%   0.0%
+  KICK            10955  1.83%    42.8 |  88.3%  11.7%   0.0%
+  SEARCH          32347  5.39%   126.4 |  91.8%   8.2%   0.0%
+  ELBERETH        26408  4.40%   103.2 |  90.3%   9.5%   0.0%
+  WEAR            10930  1.82%    42.7 |  91.6%   8.4%   4.2%
+  EAT              3104  0.52%    12.1 |  94.9%   5.0%   0.0%
+  QUAFF             941  0.16%     3.7 |  83.1%  15.7%   0.0%
+  PRAY             1241  0.21%     4.8 |  96.3%   1.3%   0.0%
+  THROW           13024  2.17%    50.9 |  93.1%   6.8%   0.5%
+  ZAP              1722  0.29%     6.7 |  83.7%  15.8%   0.0%
+  SEARCH20        20178  3.36%    78.8 |  99.2%   0.7%   0.0%
+  PICKUP          14772  2.46%    57.7 |  90.5%   9.5%   0.0%
+  TAKEOFF          6390  1.07%    25.0 |  92.7%   7.3%   0.0%
+  PUTON             509  0.08%     2.0 |  89.4%  10.4%   0.0%
+  REMOVE            454  0.08%     1.8 |  98.5%   1.5%   0.0%
+  WIELD            9534  1.59%    37.2 |  90.0%  10.0%   0.0%
+  APPLY            6551  1.09%    25.6 |  78.1%  21.8%   0.0%
+  READ             1410  0.24%     5.5 |  74.8%  24.9%   0.0%
+  DROP            13165  2.19%    51.4 |  91.6%   8.4%   0.0%
+  TIP                 5  0.00%     0.0 | 100.0%   0.0%   0.0%
+  ENGRAVE_ID        187  0.03%     0.7 |  90.4%   9.1%   0.0%
+  CAST             2388  0.40%     9.3 |  92.0%   7.8%   0.0%
+
+=== 11. REWARD COMPONENT SUMS (Mean/Ep & % of Positive Reward) ===
+  Term          Mean/Ep  %PosRew
+  exp           +2.0243     7.7%
+  xp            +4.5444    17.4%
+  descent       +5.4126    20.7%
+  floor         +1.6319     6.2%
+  scout         +7.7157    29.5%
+  ac            +2.0574     7.9%
+  special       +0.3371     1.3%
+  gear          +0.0844     0.3%
+  disc          +0.6113     2.3%
+  surv          +1.6875     6.4%
+  soko          +0.0712     0.3%
+  death         -0.3271    -1.2%
+  TOTAL        +25.8509    98.8%  (pos_total=26.1780/ep)
+
+=== 12. REPEAT-CHAIN & LOOP TELEMETRY ===
+  Metric                     Mean     Std |     p25     p50     p75     p90     p95      Max
+  MaxSameVerbStreak        27.852  15.393 |   21.00   26.00   31.00   37.00   45.00   193.00
+  MaxSameActStreak         14.387  14.553 |    8.00   11.00   15.25   24.50   33.50   193.00
+  MaxStationaryStrk        50.691  38.251 |   25.00   39.00   63.25   99.00  118.25   217.00
+  ZeroTurnFrac              0.103   0.070 |    0.05    0.07    0.17    0.21    0.23     0.30
+  MaxSingleFloorFrac        0.330   0.170 |    0.22    0.28    0.39    0.54    0.66     0.99
+  WeightGt600Frac           0.249   0.283 |    0.01    0.13    0.43    0.75    0.82     0.97
+  InvFullMsgs               0.000   0.000 |    0.00    0.00    0.00    0.00    0.00     0.00
+  CantSqueezeMsgs           2.965  11.992 |    0.00    0.00    2.00    8.00   14.25   179.00
+
+=== 13. SEVERE OUTLIERS (> mean+3*sd OR > 3*p50) ===
+  steps                  n=2   (mean=2343.23 sd=1326.73 p50=2242.50 max=7906.00): ep146(Sam,st=7906,v=RUN:27,zt=0.22,fl=0:4/0.21,msg="It's a wall."x796) ep222(Bar,st=7876,v=RUN:27,zt=0.20,fl=0:20/0.14,msg="It's a wall."x854)
+  turns                  n=3   (mean=5147.99 sd=2763.25 p50=4991.00 max=16035.00): ep222(Bar,st=7876,v=RUN:27,zt=0.20,fl=0:20/0.14,msg="It's a wall."x854) ep146(Sam,st=7906,v=RUN:27,zt=0.22,fl=0:4/0.21,msg="It's a wall."x796) ep15(Bar,st=5950,v=RUN:29,zt=0.14,fl=0:3/0.18,msg="It's solid stone."x361)
+  score                  n=30  (mean=3637.55 sd=4311.38 p50=2298.50 max=38700.00): ep222(Bar,st=7876,v=RUN:27,zt=0.20,fl=0:20/0.14,msg="It's a wall."x854) ep146(Sam,st=7906,v=RUN:27,zt=0.22,fl=0:4/0.21,msg="It's a wall."x796) ep59(Val,st=4938,v=RUN:29,zt=0.19,fl=0:21/0.14,msg="It's a wall."x435)
+  zero_turn_frac         n=38  (mean=0.10 sd=0.07 p50=0.07 max=0.30): ep123(Arc,st=40,v=RUN:4,zt=0.30,fl=0:1/0.98,msg="You stop in front of the doo"x2) ep19(Arc,st=298,v=RUN:13,zt=0.25,fl=0:1/0.53,msg="It's solid stone."x48) ep221(Mon,st=2058,v=RUN:33,zt=0.24,fl=2:2/0.20,msg="It's a wall."x305)
+  max_same_verb_streak   n=3   (mean=27.85 sd=15.39 p50=26.00 max=193.00): ep76(Pri,st=1352,v=ELBERETH:193,zt=0.17,fl=0:1/0.28,msg="You can't do that while carr"x193) ep208(Rog,st=2199,v=RUN:128,zt=0.17,fl=0:6/0.36,msg="It's solid stone."x311) ep234(Kni,st=2717,v=MOVE:80,zt=0.09,fl=0:5/0.51,msg="It's solid stone."x235)
+  max_stationary_streak  n=13  (mean=50.69 sd=38.25 p50=39.00 max=217.00): ep208(Rog,st=2199,v=RUN:128,zt=0.17,fl=0:6/0.36,msg="It's solid stone."x311) ep76(Pri,st=1352,v=ELBERETH:193,zt=0.17,fl=0:1/0.28,msg="You can't do that while carr"x193) ep108(Arc,st=1056,v=SEARCH20:41,zt=0.17,fl=0:3/0.24,msg="It's solid stone."x88)
+  max_single_floor_frac  n=6   (mean=0.33 sd=0.17 p50=0.28 max=0.99): ep9(Tou,st=119,v=RUN:12,zt=0.13,fl=0:1/0.99,msg="It's solid stone."x14) ep206(Pri,st=62,v=RUN:8,zt=0.06,fl=0:1/0.98,msg="It's a wall."x6) ep50(Tou,st=56,v=RUN:7,zt=0.11,fl=0:1/0.98,msg="It's a wall."x4)
+  xp                     n=1   (mean=4.54 sd=1.81 p50=4.76 max=10.48): ep16(Bar,st=4512,v=RUN:29,zt=0.15,fl=0:10/0.16,msg="It's a wall."x500)
+  descent                n=2   (mean=5.41 sd=2.87 p50=4.88 max=14.95): ep59(Val,st=4938,v=RUN:29,zt=0.19,fl=0:21/0.14,msg="It's a wall."x435) ep34(Bar,st=4991,v=RUN:27,zt=0.15,fl=0:16/0.13,msg="It's a wall."x397)
+  floor                  n=2   (mean=1.63 sd=0.87 p50=1.45 max=4.35): ep34(Bar,st=4991,v=RUN:27,zt=0.15,fl=0:16/0.13,msg="It's a wall."x397) ep59(Val,st=4938,v=RUN:29,zt=0.19,fl=0:21/0.14,msg="It's a wall."x435)
+  scout                  n=3   (mean=7.72 sd=3.84 p50=7.38 max=20.75): ep222(Bar,st=7876,v=RUN:27,zt=0.20,fl=0:20/0.14,msg="It's a wall."x854) ep146(Sam,st=7906,v=RUN:27,zt=0.22,fl=0:4/0.21,msg="It's a wall."x796) ep167(Sam,st=4344,v=RUN:33,zt=0.21,fl=0:15/0.12,msg="It's a wall."x643)
+  ac                     n=3   (mean=2.06 sd=1.48 p50=2.05 max=7.18): ep2(Rog,st=3691,v=RUN:29,zt=0.04,fl=2:1/0.23,msg="It's a wall."x768) ep88(Mon,st=1693,v=RUN:40,zt=0.21,fl=0:4/0.41,msg="It's a wall."x140) ep80(Wiz,st=2777,v=RUN:36,zt=0.04,fl=0:7/0.25,msg="It's a wall."x156)
+  disc                   n=5   (mean=0.61 sd=0.48 p50=0.60 max=2.48): ep146(Sam,st=7906,v=RUN:27,zt=0.22,fl=0:4/0.21,msg="It's a wall."x796) ep130(Pri,st=4949,v=RUN:30,zt=0.04,fl=2:1/0.56,msg="It's a wall."x784) ep222(Bar,st=7876,v=RUN:27,zt=0.20,fl=0:20/0.14,msg="It's a wall."x854)
+  surv                   n=2   (mean=1.69 sd=0.97 p50=1.80 max=4.80): ep147(Kni,st=3680,v=RUN:21,zt=0.12,fl=0:14/0.11,msg="It's a wall."x314) ep167(Sam,st=4344,v=RUN:33,zt=0.21,fl=0:15/0.12,msg="It's a wall."x643)
+
+=== 14. DETERMINISTIC HERO LEADERBOARDS (Saved to results/r33_236b_v9/heroes/*.nhtape) ===
+  [mastery]
+    #1 ep=59   seed=b24ce50ea345fe83 Val Mast=41.10 BALR=0.408 D=22 XL=10 AC= -4 M=4 S=0 Sc=24490 steps= 4938 how=Combat/Died (vampire in bat form)
+    #2 ep=222  seed=01b969167aa6183b Bar Mast=39.81 BALR=0.408 D=22 XL=10 AC= -1 M=3 S=0 Sc=38700 steps= 7876 how=Combat/Died (white unicorn)
+    #3 ep=146  seed=dda4f3b0b9e43fd1 Sam Mast=39.02 BALR=0.379 D=20 XL=10 AC= -5 M=3 S=0 Sc=24495 steps= 7906 how=Combat/Died (crocodile)
+  [deepest]
+    #1 ep=59   seed=b24ce50ea345fe83 Val Mast=41.10 BALR=0.408 D=22 XL=10 AC= -4 M=4 S=0 Sc=24490 steps= 4938 how=Combat/Died (vampire in bat form)
+    #2 ep=222  seed=01b969167aa6183b Bar Mast=39.81 BALR=0.408 D=22 XL=10 AC= -1 M=3 S=0 Sc=38700 steps= 7876 how=Combat/Died (white unicorn)
+    #3 ep=146  seed=dda4f3b0b9e43fd1 Sam Mast=39.02 BALR=0.379 D=20 XL=10 AC= -5 M=3 S=0 Sc=24495 steps= 7906 how=Combat/Died (crocodile)
+  [sokoban]
+    #1 ep=34   seed=230275d791e422cc Bar Mast=34.94 BALR=0.365 D=19 XL= 9 AC= -3 M=6 S=1 Sc=16703 steps= 4991 how=Combat/Died (elf-lord)
+    #2 ep=147  seed=08400fcc2ffa9314 Kni Mast=30.48 BALR=0.325 D=16 XL= 8 AC= -6 M=4 S=1 Sc= 8292 steps= 3680 how=Combat/Died (Elvenking)
+    #3 ep=153  seed=9c52a3eb4fcdc34d Val Mast=28.65 BALR=0.325 D=16 XL= 8 AC= -5 M=0 S=1 Sc=10166 steps= 3631 how=Combat/Died (stone giant)
+  [mines]
+    #1 ep=191  seed=8c4a24f5d94dda5d Pri Mast=28.92 BALR=0.257 D=13 XL= 8 AC= -6 M=9 S=0 Sc= 7996 steps= 3401 how=Combat/Died (mind flayer via brainlessness)
+    #2 ep=1    seed=49f64e7a9b76929b Mon Mast=25.71 BALR=0.257 D=13 XL= 7 AC= -8 M=9 S=0 Sc= 4792 steps= 2915 how=Combat/Died (gnome king via magic missile)
+    #3 ep=7    seed=bd9e8145f2fa917b Sam Mast=24.67 BALR=0.206 D=12 XL= 8 AC= +0 M=9 S=0 Sc= 8820 steps= 3569 how=Combat/Died (mumak)
+  [score]
+    #1 ep=222  seed=01b969167aa6183b Bar Mast=39.81 BALR=0.408 D=22 XL=10 AC= -1 M=3 S=0 Sc=38700 steps= 7876 how=Combat/Died (white unicorn)
+    #2 ep=146  seed=dda4f3b0b9e43fd1 Sam Mast=39.02 BALR=0.379 D=20 XL=10 AC= -5 M=3 S=0 Sc=24495 steps= 7906 how=Combat/Died (crocodile)
+    #3 ep=59   seed=b24ce50ea345fe83 Val Mast=41.10 BALR=0.408 D=22 XL=10 AC= -4 M=4 S=0 Sc=24490 steps= 4938 how=Combat/Died (vampire in bat form)
+  [trap_blunder]
+    #1 ep=19   seed=9d589011dcd0f76f Arc Mast= 0.21 BALR=0.015 D= 2 XL= 1 AC= +9 M=0 S=0 Sc=  119 steps=  298 how=Combat/Died (a boulder [unseen trap])
+    #2 ep=165  seed=bb5fe8e953e15117 Tou Mast= 0.21 BALR=0.015 D= 2 XL= 1 AC=+10 M=0 S=0 Sc=   93 steps=  331 how=Combat/Died (a boulder [unseen trap])
+    #3 ep=9    seed=0de7f33488454a0c Tou Mast= 0.00 BALR=0.000 D= 1 XL= 1 AC= +7 M=0 S=0 Sc=   48 steps=  119 how=Combat/Died (falling rock [unseen trap])
+  [loop_outlier]
+    #1 ep=76   seed=2ac8b3c337332480 Pri Mast= 8.44 BALR=0.029 D= 5 XL= 5 AC= -3 M=2 S=0 Sc=  962 steps= 1352 how=Combat/Died (gnome lord)
+    #2 ep=208  seed=e5fe80d24cace961 Rog Mast=10.48 BALR=0.035 D= 6 XL= 5 AC= -4 M=1 S=0 Sc= 1106 steps= 2199 how=Combat/Died (werejackal)
+    #3 ep=108  seed=28bdf54bc25a42b5 Arc Mast= 6.19 BALR=0.026 D= 5 XL= 3 AC= +9 M=1 S=0 Sc=  422 steps= 1056 how=Combat/Died (crunched in the head by an iron ball)

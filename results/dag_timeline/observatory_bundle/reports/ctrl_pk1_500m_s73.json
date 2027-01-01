@@ -1,0 +1,29 @@
+{
+  "title": "Gen 1 OU 500M Baseline (ent=0.01 fixed, veps=0)",
+  "summary": {
+    "H2H vs Self": "50.0%",
+    "Q4 vs Experts": "88.37%",
+    "500M vs_master": "91.7%",
+    "500M vs_zam_egg_mie": "90.4%",
+    "Q4 eff_sp": "14.64",
+    "SPS": "411K"
+  },
+  "bars": [
+    { "label": "Tauros (Q4)", "pct": 88.9, "detail": "88.9% drafted" },
+    { "label": "Alakazam (Q4)", "pct": 86.0, "detail": "86.0% drafted" },
+    { "label": "Exeggutor (Q4)", "pct": 73.5, "detail": "73.5% drafted" },
+    { "label": "Jolteon (Q4 - Electric spam)", "pct": 69.9, "detail": "69.9% drafted" },
+    { "label": "Zapdos (Q4)", "pct": 50.1, "detail": "50.1% drafted" },
+    { "label": "Chansey (Q4)", "pct": 48.3, "detail": "48.3% drafted" },
+    { "label": "Snorlax (Q4)", "pct": 25.2, "detail": "25.2% drafted" },
+    { "label": "Starmie (Q4)", "pct": 11.9, "detail": "11.9% drafted" },
+    { "label": "Rhydon (Q4 - EXTINCT)", "pct": 0.0, "detail": "2.3% -> 0.1% -> 0.0% -> 0.0%" },
+    { "label": "Golem (Q4 - EXTINCT)", "pct": 0.0, "detail": "2.1% -> 0.0% -> 0.0% -> 0.0%" }
+  ],
+  "sections": [
+    {
+      "heading": "Key Diagnosis",
+      "body": "Rhydon, Golem, and Gengar went extinct in Q1/Q2 before battle skill matured, leaving Electric spam (Jolteon 70% + Zapdos 50%) unchecked in Q4. Serves as Ghost Baseline for all Gen 1 OU exploration experiments."
+    }
+  ]
+}

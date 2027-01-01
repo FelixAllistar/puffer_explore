@@ -1,0 +1,27 @@
+{
+  "title": "Option B+ v3 500M rr=1 — Pure Self-Play (2m54s, 2.9M SPS)",
+  "summary": {
+    "Wall Time / SPS": "2m 54s @ 2.9M SPS (7.0x faster than HIGH_AE1)",
+    "Free-Pick vs HIGH_AE1": "23.65% (-204 Elo, 4,450g)",
+    "Free-Pick vs B+ rr=2 500M": "15.49% (-295 Elo, 4,145g)",
+    "Free-Pick vs CTRL_BASE": "43.34% (-47 Elo, 4,367g)",
+    "4-Team Mirror Avg vs HIGH_AE1": "18.8% (-254 Elo, 9,097g)",
+    "Smogon Set Rate (Free)": "11.6%",
+    "Eff. Species (Q4)": "12.48 (Chansey 0.7%!)"
+  },
+  "bars": [
+    {"label": "Free-Pick vs CTRL_BASE (4,367g)", "pct": 43.3, "detail": "Half the gradient updates of rr=2"},
+    {"label": "Free-Pick vs Stock HIGH_AE1 (4,450g)", "pct": 23.7, "detail": "Undertrained at 954 single-pass epochs"},
+    {"label": "Mirror M3 Jynx/Zap vs HIGH_AE1 (2,319g)", "pct": 23.1, "detail": ""},
+    {"label": "Mirror M2 Zam/Zap vs HIGH_AE1 (2,180g)", "pct": 18.9, "detail": ""},
+    {"label": "Mirror M4 Gar/Cloy vs HIGH_AE1 (2,224g)", "pct": 17.1, "detail": ""},
+    {"label": "Mirror M1 Starmie/Don vs HIGH_AE1 (2,484g)", "pct": 14.9, "detail": ""},
+    {"label": "Free-Pick vs B+ rr=2 500M (4,145g)", "pct": 15.5, "detail": "Confirms rr=2 is strongly superior per step & per second"}
+  ],
+  "sections": [
+    {
+      "heading": "Why rr=1 Lost at 500M",
+      "body": "At rr=1, 500M steps only delivers 954 single-pass epochs (half the optimizer updates of rr=2), leaving Chansey at 0.7% and mirror battling severely undertrained (18.8% vs HIGH_AE1). Even when doubled to 1B steps at rr=1 (same gradient updates & slightly more wall time than 500M rr=2), rr=2 still beat it head-to-head."
+    }
+  ]
+}

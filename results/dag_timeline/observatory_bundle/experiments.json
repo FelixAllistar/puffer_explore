@@ -1,0 +1,2396 @@
+{
+  "experiments": [
+    {
+      "id": "nh_zero_rew_base",
+      "title": "Zero-Reward Exploration Base",
+      "env": "nethack",
+      "parent": "",
+      "run": "",
+      "hypothesis": "Disable all extrinsic rewards and all annealing (LR/ent/verb_eps) for 750M steps to establish pure intrinsic exploration curves and clean horizon-scaling estimates.",
+      "status": "planned",
+      "budget": "750M",
+      "metric": "env/max_depth",
+      "toggles": {
+        "rewards": "off",
+        "train.total_timesteps": "750M",
+        "train.anneal_lr": "0",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps_anneal": "off"
+      },
+      "tags": [
+        "intrinsic",
+        "baseline"
+      ],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798113722
+    },
+    {
+      "id": "nh_rnd0_off",
+      "title": "RND 0 · Control (No RND)",
+      "env": "nethack",
+      "parent": "nh_zero_rew_base",
+      "run": "",
+      "hypothesis": "Pure PPO entropy control with zero extrinsic reward and RND disabled.",
+      "status": "planned",
+      "budget": "750M",
+      "metric": "env/max_depth",
+      "toggles": {
+        "rewards": "off",
+        "train.total_timesteps": "750M",
+        "train.anneal_lr": "0",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps_anneal": "off",
+        "train.rnd": "0"
+      },
+      "diff": {
+        "train.rnd": "0"
+      },
+      "tags": [
+        "intrinsic",
+        "baseline"
+      ],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798113722
+    },
+    {
+      "id": "nh_rnd1_elu",
+      "title": "RND 1 · Legacy ELU MLP",
+      "env": "nethack",
+      "parent": "nh_zero_rew_base",
+      "run": "",
+      "hypothesis": "Baseline Burda et al. ELU MLP target+predictor intrinsic novelty.",
+      "status": "planned",
+      "budget": "750M",
+      "metric": "env/max_depth",
+      "toggles": {
+        "rewards": "off",
+        "train.total_timesteps": "750M",
+        "train.anneal_lr": "0",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps_anneal": "off",
+        "train.rnd": "1",
+        "train.rnd_arch": "0"
+      },
+      "diff": {
+        "train.rnd": "1",
+        "train.rnd_arch": "0"
+      },
+      "tags": [
+        "intrinsic",
+        "baseline"
+      ],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798113722
+    },
+    {
+      "id": "nh_rnd2_puffernet",
+      "title": "RND 2 · PufferNet Fast",
+      "env": "nethack",
+      "parent": "nh_zero_rew_base",
+      "run": "",
+      "hypothesis": "Fused Bias+RMSNorm+SiLU residual RND predictor for higher throughput and sharper state novelty.",
+      "status": "planned",
+      "budget": "750M",
+      "metric": "env/max_depth",
+      "toggles": {
+        "rewards": "off",
+        "train.total_timesteps": "750M",
+        "train.anneal_lr": "0",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps_anneal": "off",
+        "train.rnd": "1",
+        "train.rnd_arch": "1"
+      },
+      "diff": {
+        "train.rnd": "1",
+        "train.rnd_arch": "1"
+      },
+      "tags": [
+        "intrinsic",
+        "baseline"
+      ],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798113722
+    },
+    {
+      "id": "nh_rnd3_mingru",
+      "title": "RND 3 · PufferNet MinGRU",
+      "env": "nethack",
+      "parent": "nh_zero_rew_base",
+      "run": "",
+      "hypothesis": "Temporal MinGRU novelty in target+predictor to reward multi-step dungeon progression over room-looping.",
+      "status": "planned",
+      "budget": "750M",
+      "metric": "env/max_depth",
+      "toggles": {
+        "rewards": "off",
+        "train.total_timesteps": "750M",
+        "train.anneal_lr": "0",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps_anneal": "off",
+        "train.rnd": "1",
+        "train.rnd_arch": "2"
+      },
+      "diff": {
+        "train.rnd": "1",
+        "train.rnd_arch": "2"
+      },
+      "tags": [
+        "intrinsic",
+        "baseline"
+      ],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798113722
+    },
+    {
+      "id": "r1_1024_20b",
+      "title": "r1_1024_20b",
+      "env": "craftax",
+      "parent": "",
+      "run": "sweep_1798046746503_0001",
+      "hypothesis": "1024x4 spatial_mixer fresh 20B scratch (clean base rewards, zero RND, F8 fix)",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "154.75 N=512 pool, F8=30.86%, 4/512 necro kills",
+      "notes": [],
+      "updated_unix": 1798114046
+    },
+    {
+      "id": "boss1_2b",
+      "title": "boss1_2b",
+      "env": "craftax",
+      "parent": "r1_1024_20b",
+      "run": "r1_1024_ft2b_boss1",
+      "hypothesis": "+2B boss finisher (gam=0.99982, lam=0.90, arm=4.5, hlt=0.28, boss=5.0)",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "166.21 NEW RECORD (73.54%), F8=40.82% (209/512), stuck Wave 6 (172->2, 0% F8 ice)",
+      "notes": [],
+      "updated_unix": 1798114046
+    },
+    {
+      "id": "boss2_3b",
+      "title": "boss2_3b",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "r1_1024_ft3b_boss2",
+      "hypothesis": "+3B manual graveyard_kill_bonus=1.5, lr=4e-5, ent=8e-4",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Flat 164.7@2B, line8_fail=0.99, ent=0.14/kl=0.00 (too cold to unfreeze Wave 6)",
+      "notes": [],
+      "updated_unix": 1798114046
+    },
+    {
+      "id": "boss1_ft1b_sweep",
+      "title": "boss1_ft1b_sweep",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "boss1_1024_ft1b_sweep",
+      "hypothesis": "1.0B Protein GP sweep (17 knobs, wide ent 5e-4..1.5e-2, lr 3e-5..4e-4, grave_kill 0..5) to crack Wave 6 -> 180+ SOTA",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Trials 0-7 done: #0000=0.7368 (166.52), #0007=0.7254, #0002=0.7213, #0004=0.7180, #0005=0.7178, #0006=0.7146; #0008/#0009 also stuck line8_fail=0.99 -> proved standard PPO FT cannot unfreeze 0.00% Wave-6 Iceball; pivoting to Surgery branches",
+      "notes": [
+        "Trials 0-6 done: #0000=0.74 (166.5), #0002=0.72, #0004=0.72, #0005=0.72, #0006=0.71; all stuck line8_fail=0.99"
+      ],
+      "updated_unix": 1798239518
+    },
+    {
+      "id": "f8_specialist",
+      "title": "F8-Only Boss Specialist (500M)",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "f8_specialist_500m",
+      "hypothesis": "100% Floor-8 spawns (70% arrivals, 25% Wave-6 stalls, 5% Wave-7) + masked uniform forward KL cracks Wave 6-8 to >=60-80% conditional F8 wins",
+      "status": "done",
+      "budget": "500M/trial (4-6 trials)",
+      "metric": "practice_win_rate",
+      "toggles": {
+        "practice_share": "1.0",
+        "pool": "0"
+      },
+      "tags": [
+        "surgery",
+        "specialist"
+      ],
+      "result": "Thawed Wave-6 Iceball 0.00%->8.66% (fwd_kl 55->3.5), but too hot (ent=1.16) + mirror_worlds=0.5 rewarded Fireball on 50% W6 -> 0/200 unmirrored wins (148/200 W6, 23 steps/W6). Ready for crisp v2 polish!",
+      "notes": [
+        "Launched on 67733679 GPU 0: 901-state bank (788 arr, 105 W6 stalls, 8 W7), fwd_kl=0.01->0, exact Boss1 PPO/shaping, reward_clip=0"
+      ],
+      "updated_unix": 1798128021
+    },
+    {
+      "id": "boss1_magnet_graft",
+      "title": "F8-Gated Forward Magnet Graft -> boss1 (1B)",
+      "env": "craftax",
+      "parent": "f8_specialist",
+      "run": "boss1_graft_indepH1_mb32k_1b",
+      "hypothesis": "Graft 47.5%-unseen-win F8 specialist into boss1_2b via strictly F8-gated Forward Magnet KL (tau=0, mirror=0, practice_share=0.10 on f8_5050); A/B test magnet_independent_hidden=1 vs 0 at minibatch_size=32768",
+      "status": "done",
+      "budget": "1B/trial",
+      "metric": "perf",
+      "toggles": {
+        "magnet_tau": "0",
+        "magnet_reverse": "0",
+        "magnet_gate": "f8"
+      },
+      "tags": [
+        "surgery",
+        "magnet"
+      ],
+      "result": "1.0B done (true unseen N=512): score=158.44 (0.701, max 226.0!), F8=30.9% (158/512, recovered +4.3% from 500M), F7->F8=66.4% (+7.8% from 500M), W6 Ice=7.88% vs Fire=1.77% (69.7% W6 clear), W7 Fire=8.76% vs Ice=0.63% (59.0% W7->Necro), 49/512 (9.57%) unseen full-game Necro kills, school_line8_fail=0.772 (down from 0.994!). Grafted skill stayed permanently locked after magnet annealed to 0!",
+      "notes": [],
+      "updated_unix": 1798135227
+    },
+    {
+      "id": "boss1_f8_fwd_kl",
+      "title": "School/F8-Gated Forward KL Unfreeze (750M-1B)",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "boss1_f8_fwd_kl_1b",
+      "hypothesis": "Direct masked uniform forward KL gated on stuck F8 practice transitions revives dead Iceball logit with zero extra network",
+      "status": "done",
+      "budget": "750M-1B",
+      "metric": "perf",
+      "toggles": {
+        "fwd_kl_gate": "f8_stuck"
+      },
+      "tags": [
+        "surgery",
+        "fwd_kl"
+      ],
+      "result": "1.0B done: N=512 score=161.62 (0.715), line8_fail dropped 0.994->0.985, thawed Wave-6 Iceball 0.00%->4.70%@500M / 2.51%@1B + Pot 0.31%->1.00%, 0/200 unmirrored W6 clears (W6 only 1.9% of F8 steps)",
+      "notes": [
+        "Launched on 67733679 GPU 1: exact Boss1 PPO/shaping + reward_clip=0, fwd_kl_coef=0.008->0 on School F8-stuck practice (fwd_kl_gate=2, line_n>=16 atomic stuck_mask)"
+      ],
+      "updated_unix": 1798129474
+    },
+    {
+      "id": "boss1_jsd_repulsor",
+      "title": "Bounded JSD Self-Repulsor (1B)",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "boss1_f8_jsd005_mb32k_1b",
+      "hypothesis": "Bounded -beta*JS(p, q_boss1) (tau=0, F8-gated) safely pushes policy away from saturated boss1 habits without blowing up; test what behaviors emerge in autopsy",
+      "status": "done",
+      "budget": "1B",
+      "metric": "perf",
+      "toggles": {
+        "magnet_tau": "0",
+        "magnet_mode": "jsd_repulse"
+      },
+      "tags": [
+        "surgery",
+        "repulsor"
+      ],
+      "result": "1.0B done (true unseen N=512): score=154.61 (0.684), F8=32.6% (167/512), Wave-6 Ice=0.04%, only 2/117 (1.7%) W6 clears & 2/512 (0.39%) Necro kills. Confirmed JSD pushes p to a different sharp corner (ent 0.09->0.019) without thawing dead -60 Iceball.",
+      "notes": [
+        "Launched on 67733679 GPU 1 (derived from boss1): Bounded -0.05*JS(p, q_boss1) on F8 transitions (magnet_mode=1, magnet_gate=1, tau=0), 1.0B",
+        "Relaunched on GPU 1 with minibatch_size=32768 (65536 OOMed at 16.15GB on 16.3GB 5070 Ti)"
+      ],
+      "updated_unix": 1798133865
+    },
+    {
+      "id": "f8_specialist_v2",
+      "title": "F8 Specialist v2 Crisp Polish (500M, mirror=0)",
+      "env": "craftax",
+      "parent": "f8_specialist",
+      "run": "f8_specialist_v2_500m",
+      "hypothesis": "Start from f8_specialist_500m (8.66% W6 Iceball ALREADY unfrozen) with fwd_kl=0, cool ent=5e-4, mirror_worlds=0.0 -> drops ent 1.16->0.15 and drives conditional F8 wins to 60-80%+",
+      "status": "done",
+      "budget": "500M (~18m)",
+      "metric": "practice_win_rate",
+      "toggles": {
+        "env.mirror_worlds": "0.0",
+        "train.fwd_kl_coef": "0.0",
+        "train.ent_coef": "0.0005"
+      },
+      "tags": [
+        "surgery",
+        "specialist"
+      ],
+      "result": "500M done (mirror=0, fwd_kl=0): Wave-6 Iceball decayed 8.66%->4.01% vs Fire=24.44%, 0/200 W6 clears. ROOT CAUSE FOUND: 97.4% of F8 steps (205k/211k) were Waves 0-5 (Fireball optimal) and only 2.6% (5.4k) were Wave 6 (31.8 steps/visit)!",
+      "notes": [
+        "Launched on 67733679 GPU 0 (derived from f8_specialist_500m): mirror_worlds=0.0, fwd_kl=0.0, cool ent=5e-4, boss_progress_reward=10.0, lr=8e-5"
+      ],
+      "updated_unix": 1798129474
+    },
+    {
+      "id": "w6_only_specialist",
+      "title": "100% Wave-6-Only Specialist (250M, mirror=0)",
+      "env": "craftax",
+      "parent": "f8_specialist",
+      "run": "w6only_from_f8thaw_m0_250m",
+      "hypothesis": "100% Wave-6 spawns (banks/w6_stalls_only.cxpb, 40x W6 density, zero W0-W5 Fireball distraction) + grave_kill=3.0 + boss=15.0 cracks Wave 6->7->8 to 60%+ wins in 9 minutes",
+      "status": "done",
+      "budget": "250M (~9m)",
+      "metric": "practice_win_rate",
+      "toggles": {
+        "env.mirror_worlds": "0.0",
+        "env.graveyard_kill_bonus": "3.0",
+        "env.boss_progress_reward": "15.0",
+        "train.fwd_kl_coef": "0.002"
+      },
+      "tags": [
+        "surgery",
+        "wave6"
+      ],
+      "result": "BREAKTHROUGH! 250M 100% W6-only (9m, bash.025): 74.6% W6 clears & 56.3% Necromancer wins on W6 bank; on 200 brand-new unseen F8 arrivals hit 15/63 (23.8%) W6 clears & 10/200 (5.0%) Necro kills with TRUE elemental switching (W6 Ice=1.10% -> W7 Fire=8.70%/Ice=0.03%!). Only 63/200 reached W6 due to W0-W5 forgetting -> next: 50/50 arrival+W6 polish!",
+      "notes": [],
+      "updated_unix": 1798130422
+    },
+    {
+      "id": "f8spec_full_5050",
+      "title": "Full-F8 50/50 (Arrivals+W6) Specialist (500M)",
+      "env": "craftax",
+      "parent": "w6_only_specialist",
+      "run": "f8spec_full_5050_m0_500m",
+      "hypothesis": "Start from w6only (56% W6 wins + true W6 Ice/W7 Fire switching) on 50% F8 arrivals + 50% W6 stalls (mirror=0, fwd_kl=0, ent=5e-4) -> recovers W0-W5 reach to 80%+ while keeping 55-75% W6->8 wins = 50-65%+ full unseen F8 specialist ready to Magnet-graft into boss1!",
+      "status": "done",
+      "budget": "500M (~18m)",
+      "metric": "practice_win_rate",
+      "toggles": {
+        "env.mirror_worlds": "0.0",
+        "train.fwd_kl_coef": "0.0"
+      },
+      "tags": [
+        "surgery",
+        "specialist"
+      ],
+      "result": "HUGE BREAKTHROUGH (500M, 18m, $0.05): 95/200 (47.5%) Necromancer kills & 133/200 (66.5%) Wave-7 reach on 200 brand-new unseen full F8 arrivals! 159/200 W0-5 -> 133/159 (83.6%) W6 clear (Ice=9.12% vs Fire=0.43%, 21x!) -> 95/133 (71.4%) W7->Necro (Fire=8.68% vs Ice=0.64%, 13.6x!). W6 bank: 123/200 (61.5%) wins, 156/200 (78.0%) W6 clears.",
+      "notes": [],
+      "updated_unix": 1798131905
+    },
+    {
+      "id": "boss1_graft_indepH0",
+      "title": "boss1_graft_indepH0",
+      "env": "craftax",
+      "parent": "f8spec_full_5050",
+      "run": "boss1_graft_indepH0_mb32k_1b",
+      "hypothesis": "A/B Arm 2 (identical to boss1_graft_indepH1_mb32k_1b except magnet_independent_hidden=0): tests whether sharing boss1's MinGRU hidden state hurts vs helps frozen F8 specialist grafting",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "1.0B A/B DONE (true unseen N=512): H0 score=152.78 (0.676), F8=27.0% (138/512), 40/512 (7.81%) Necro kills, 5668 F8 steps, 9848 MiB VRAM vs H1 score=158.44 (+5.66!), F8=30.9%, 49/512 (9.57%) Necro kills, 1691 F8 steps, 7042 MiB (-2.8GB!). DECISIVE WIN FOR magnet_independent_hidden=1!",
+      "notes": [],
+      "updated_unix": 1798137263
+    },
+    {
+      "id": "boss1_global_jsd_qd_1b",
+      "title": "boss1_global_jsd_qd_1b",
+      "env": "craftax",
+      "parent": "boss1_2b",
+      "run": "boss1_global_jsd_qd_1b",
+      "hypothesis": "Full-game Quality Diversity test (1.0B, magnet_mode=1, magnet_gate=0, pulsed JSD + moderate ent floor): test whether global bounded JSD repulsion produces a genuinely distinct full-game Craftax strategy across F0-F8",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "1.0B DONE (true unseen N=512): 500M=153.95 (F8=28.1%, 9252 F8 steps, 3/512 necro), 750M=153.24 (F8=33.2%, F7->F8=76.2%, 42 F7 deaths), 1.0B=162.76 (F6=71.9% beat boss1!, F8=36.1%, F7->F8=73.1%, only 20 F5 deaths, 0/512 necro, W6 Ice=0.01%).",
+      "notes": [],
+      "updated_unix": 1798140630
+    },
+    {
+      "id": "boss1_graftH1_ppo_polish_2b",
+      "title": "boss1_graftH1_ppo_polish_2b",
+      "env": "craftax",
+      "parent": "boss1_magnet_graft",
+      "run": "boss1_graftH1_ppo_polish_2b",
+      "hypothesis": "Pure PPO + School polish (2.0B, magnet=0, practice_share=0, pool_share=0.22, mirror=0) from F8-unlocked graft_indepH1@1B: recover 40-50%+ F8 reach while keeping 35-50% F8->Necro conversion -> SOTA (>180.8)",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "2.0B DONE (true unseen N=512): score=161.10 (live eval 165.75!, p50=175, p95=220, max=225), F8=32.6% (167/512, 0 trunc!), W6 Ice=8.49% vs Fire=1.06% (74.8% W6 clear!), W7 Fire=9.48% vs Ice=0.39% (24.3x!, 65.5% W7->Necro!), NEW ALL-TIME RECORD 72/512 (14.06%) UNSEEN NECROMANCER KILLS (43.1% F8->Necro!). Only bottleneck left: F0-F4 early deaths (26.4%) + F7->F8 (65.7% with mirror=0 vs 77.5% with mirror=0.5).",
+      "notes": [
+        "@500M true unseen N=512: score jumped 158.44->162.32 (p50=178.5, p95=221.4, max=226.0!), F7=52.2% (RECORD!), F8=33.8%, W6 Ice=8.59% vs Fire=1.09%, W7 Fire=9.25% vs Ice=0.53%, 67/512 (13.09%) UNSEEN NECRO KILLS (RECORD, 38.7% F8->Necro, 67.7% W7->Necro!)."
+      ],
+      "updated_unix": 1798140630
+    },
+    {
+      "id": "r4_survival_2b_sweep",
+      "title": "r4_survival_2b_sweep",
+      "env": "craftax",
+      "parent": "boss1_graftH1_ppo_polish_2b",
+      "run": "r4_survival_2b_sweep",
+      "hypothesis": "Round 4 Survival & Elemental Recovery Protein GP sweep (2B/trial, 2 GPUs, max_runs=200) from polish_2b: sweeps 7 knobs (lr, pool_share 0..0.22, death_penalty 0.5..3.5, sleep_death_penalty 0..6, mirror_worlds 0..0.5 with mirror_exclude_boss=1, armour_reward 3.5..7.0, late_clear_bonus 0.5..2.0) to break F3-F4 sleep deaths & restore F7->F8 while keeping 43%+ F8->Necro kills -> target >=168-172+ then 6B consolidation to >180.8 SOTA",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "10 trials done. Winner Trial #7 (perf=0.7356): unseen 163.51 (p50=180, F5=75.2%, F8=36.7%, 79/512 Necro, 79 sleep deaths / 42 F3+F4), seen 163.47 (zero gap, 82/512=16.02% Necro record, 45.6% F8->Win). Stopped at 10 trials per Astra to pivot to Cross-Arch Bunker Magnet Surgery.",
+      "notes": [
+        "Migrated cleanly to 4x RTX 5070 Ti (67808933, 64 vCPU, $0.649/hr); 67733679 destroyed. Trial 0 (baseline): perf=0.7068. Trial 1 (sleep=2.63, pool=0.021, mirror=0.103 w/ exclude_boss=1, armour=5.77, late_clear=1.68): perf=0.7215 (+3.3pts!). Autopsy N=512: UNSEEN=160.42 (F8=36.9%, F7->F8=73.0% [+7.3%], NEW RECORD 80/512=15.62% Necro kills!, W6 Ice=8.73%/Fire=0.76%, W7 Fire=9.91%/Ice=0.33%), SEEN(32k)=163.79 (p50=182, p95=223, F8=40.04%, F7->F8=78.2%, 80/512 Necro kills). Sleep deaths still 94 (F3=34, F4=14) at sleep_death_penalty=2.63 -> resuming Trials 2-5 on 4 GPUs!",
+        "6/12 trials done on 4x5070Ti: #5 perf=0.7266 (unseen 161.54, 70/512 Necro, F0-F2 sleep deaths 24->9, total sleep 94->81, F3+F4 sleep stuck at 54); #3 perf=0.7256 (unseen 158.46, seen 162.51, 61/76 Necro). Entropy flat at 0.08-0.09. Trials 7-10 live (~400M/2B) probing lr=2.5-3.0e-5, pool=0-0.028, sleep=2.96-3.10."
+      ],
+      "updated_unix": 1798157618
+    },
+    {
+      "id": "phaseA_rescnn_early_graft",
+      "title": "phaseA_rescnn_early_graft",
+      "env": "craftax",
+      "parent": "r4_survival_2b_sweep",
+      "run": "sweep_1798157675957_0000",
+      "hypothesis": "Cross-arch Magnet Surgery (frozen 512x4 ResCNN bunker teacher 83.1% F5 / 0.6% F3+F4 sleep deaths -> Trial #7 1024x4 spatial_mixer student, magnet_independent_hidden=1, continuous F0 carry, F0-F4 vs F2-F4 loss gate, stat-protected restricted forward KL excluding actions 39-41) lifts F5 >= 80% and cuts F3-F4 sleep deaths <= 20/512 while preserving 5/2/3 hydration endurance & F7-F8 boss combat.",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Falsified: alien ResCNN teacher (KL=1.96-3.15 nats) monotonically degraded F5 (75.2%->65-72%) & score (163.5->152.6-158.1) without reducing F3-F4 sleep deaths. Engineering (cross-arch + stat-protect) verified clean.",
+      "notes": [
+        "Phase A Wave 1 LIVE on 4x5070Ti (750M/trial, ~30 min/wave, 419k SPS, 7.0GB VRAM): #0 (F0-F4, prot=1, mag=0.025, lr=3.5e-5), #1 (F0-F4, prot=0, mag=0.0098, lr=2.5e-5), #2 (F2-F4, prot=1, mag=0.030, lr=3.5e-5), #3 (F0-F4, prot=0, mag=0.017, lr=4.3e-5).",
+        "Wave 1 N=512 unseen autopsies complete — CLEAR NEGATIVE RESULT: alien ResCNN teacher (KL=1.96-3.15 nats) monotonically hurts F5 & score in direct proportion to magnet_coef (#1 mag=0.010 -> 158.10 F5=71.9% F34slp=36; #0 mag=0.025 -> 152.57 F5=67.0% F34slp=46; #2 F2-F4 mag=0.030 -> 153.80 F5=65.0% F3=53d/35slp F4=57d/21slp). Stat-protect (prot=1) kept exact 5/2/3 & F8->Win 39-48%, proving engineering clean but alien full-trajectory KL smears incompatible routes. Ready to kill Wave 2 and pivot to on-distribution Sibling Specialists (F3-F4 & F6-F7 from Trial #7)."
+      ],
+      "updated_unix": 1798161465
+    },
+    {
+      "id": "p3_f34_sibling_spec",
+      "title": "p3_f34_sibling_spec",
+      "env": "craftax",
+      "parent": "r4_survival_2b_sweep",
+      "run": "",
+      "hypothesis": "On-distribution F3-F4 sibling specialist warm-started from Trial #7 on dumped F3 arrivals (target F5 + B_34 arrival quality bonus, sleep_pen 4-12, ent 0.7-3e-3, lr 4e-5-1.8e-4) lifts F3->F5 from 85.7% to >=93% and cuts F3-F4 sleep deaths <=35/1024 without degrading downstream F6-F8 continuation (J_segment).",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "T0=84.86%, T1=83.11% (flat vs 84.47% baseline)",
+      "notes": [
+        "500M/trial 1-GPU Protein sweep on GPU 0 of 67912033; f3_train=2654, f3_val=1024; Trial #7 zero-hidden val baseline: 84.47% F3->F5, 91/1024 sleep deaths, J_segment=106.070",
+        "Crystallized F3-F4 policy frozen at 0.05 entropy with fwd_kl=0; pivoting GPU 0 to annealed fwd_kl_coef (gate=6) per Astra fallback"
+      ],
+      "updated_unix": 1798199106
+    },
+    {
+      "id": "p3_f67_sibling_spec",
+      "title": "p3_f67_sibling_spec",
+      "env": "craftax",
+      "parent": "r4_survival_2b_sweep",
+      "run": "",
+      "hypothesis": "On-distribution F6-F7 sibling specialist warm-started from Trial #7 on dumped F6 arrivals (target F8 + B_67 arrival quality bonus, potion_heal 2.5-6.0, late_clear 1.5-3.0, mirror 0-0.5, ent 0.7-3e-3, lr 5e-5-2e-4) lifts F6->F8 from 51.9% to >=65-72% while keeping F8 arrival HP>=8, arm>=5.4, and downstream F8->Win>=35%.",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "T0=56.15% train/52.54% val (+0.46 J_seg), T1=51.46%, T2=51%@500M; pivoting to clean 30B run",
+      "notes": [
+        "750M/trial 1-GPU Protein sweep on GPU 1 of 67912033; f6_train=2048, f6_val=1024; Trial #7 zero-hidden val baseline: 49.90% F6->F8 (F6->F7=71.97%, F7->F8=69.34%), 61/1024 sleep (29/49 on F5 excursions!), J_segment=42.700, F8->Win=38.16%"
+      ],
+      "updated_unix": 1798202382
+    },
+    {
+      "id": "p3_f34_fwdkl_spec",
+      "title": "p3_f34_fwdkl_spec",
+      "env": "craftax",
+      "parent": "r4_survival_2b_sweep",
+      "run": "",
+      "hypothesis": "Annealed uniform fwd_kl (0.0005-0.006, gate=6, cosine->0 after 25%) unsticks 0.05-entropy F3-F4 logits so sleep_death_penalty+B_34 lift F3->F5 >=93%",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "T0=82.52%, T1 flat ~81%; early-floor habits baked in",
+      "notes": [],
+      "updated_unix": 1798202382
+    },
+    {
+      "id": "fresh_mixer1024x4_30b_v1",
+      "title": "fresh_mixer1024x4_30b_v1",
+      "env": "craftax",
+      "parent": "",
+      "run": "fresh_mixer1024x4_30b_v1",
+      "hypothesis": "Clean 30B 1024x4 spatial_mixer from scratch with gae_lambda=0.92 (vs 0.80 in #0001), gamma=0.9997, sleep_death_penalty=1.5, mirror_exclude_boss=1, graveyard_kill_bonus=0.5, boss_progress=5.0, lr=9e-4->3.6e-5 over 30B, pool_share=0.18",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Flatlined 5B->7.6B at 100.7 (unseen 7B=97.4, F6=16%, F7=0%, 78% F3 sleep deaths, loss/value=1.50=2.5x #0001, ent=0.10)",
+      "notes": [
+        "Live on 67929684 (1x RTX 5070 Ti i5-14600KF bash.1759/hr, ~430-450K SPS -> ~.25-.41 for 30B); reset_pool_size=8192 (exact Rekursiv AI benchmark)"
+      ],
+      "updated_unix": 1798221506
+    },
+    {
+      "id": "early_proxy_2b_sweep",
+      "title": "early_proxy_2b_sweep",
+      "env": "craftax",
+      "parent": "",
+      "run": "8ed86314",
+      "hypothesis": "4-knob 2B scratch Protein sweep (annealing OFF) maximizing Astra High's eval/early_proxy=(S2-S1)-20*V2+10*F3 (rho=+0.85 vs 6B, +0.79 vs 8B) on 1024x4 spatial_mixer (reset_pool_size=32768, mirror_exclude_boss=1)",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "12 trials done (#0000-#0011, 7 GP-guided, $3.03 total). 100% split at ent_coef: all 8 trials >=1.29e-3 scored 28.51-38.16 vs all 4 <=1.11e-3 scored 19.98-24.01. #1 Winner #0002 (8ed86314): proxy=38.16 (vs #0000 center 19.98), unseen N=256 score=91.33 (+17.30 vs #0000 74.03), F3=58.2%, F5=23.8%, F6=3.9%, IronPick=78.5%, vloss=0.46, ent=0.25, build 2/4/1. GP twin #0011 hit #2 at 34.72 (89.30 unseen, max 167).",
+      "notes": [],
+      "updated_unix": 1798237406
+    },
+    {
+      "id": "fresh_early2b_t2_20b",
+      "title": "fresh_early2b_t2_20b",
+      "env": "craftax",
+      "parent": "early_proxy_2b_sweep",
+      "run": "fdbd061c",
+      "hypothesis": "20B clean from-scratch run on Trial #0002 (8ed86314) winning early_proxy hypers (lr=1.097e-3, ent=1.286e-3, gamma=0.999532, pool=0.209, lam=0.799 pinned, 32768 worlds, mirror_exclude_boss=1) with cosine LR+ent annealing restored. Target: beat fresh_1024 #0001 (154.9 @ 20B) -> 165+ base before any late high-gamma/lambda fine-tune.",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Killed at 17.8B ($2.52 spent). Unseen N=256 flatlined: 112.61 (5B) -> 129.80 (10B) -> 141.26 (15B) -> 140.10 (17B), F8=9.4% (0 Necro kills). Root cause: entropy collapsed to 0.10 by 8B (vs #0001 holding 0.17-0.21), locking in 0% Iceball on F5-F8 and 9 HP glass-cannon build (d/s/i=4/1/5).",
+      "notes": [],
+      "updated_unix": 1798273153
+    },
+    {
+      "id": "pilot12_mode4_t7",
+      "title": "pilot12_mode4_t7",
+      "env": "craftax",
+      "parent": "r4_survival_2b_sweep",
+      "run": "",
+      "hypothesis": "Universal Failure Rewind (pool_mode=4, pool_share=-1.0, true -1/2 PPO truncation, 1.645*SE auto-fade) + re-enchant mask + non-farmable elemental armour shaping on Trial #7 (163.51 unseen) -> 6-trial controlled ablation + GP pilot",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "6-trial Mode4+Armour+BossProg pilot + F3-F4 fwd_kl_gate=6 finished (~bash.95 total). Mode4 clean (+2.8% wall, 0.01/0.01 auto-fade, 551-593 graduated). Unseen N=512: T7=162.53 (86/512 Necro, 33.8% EnchArm), T0=161.31 (77/512), T1=155.49 (75/512), T4(boss=3)=159.34 (52/512 - boss_prog=3 hurt Necro!). fkl6 broke F3-F4 -40 logits (39.79->9.06 nats) yet enchant_armour stayed 0.383 & enchant_both 0.0046. OPPORTUNITY AUDIT SOLVED IT: when legal@>=1 at table, agent ALREADY picks EnchArm 100%, but only reaches legal@>=1 2-10 times/512 eps because (1) F3 blows 9/9 mana on Ice Sword 98.1% of time, (2) INT=1 leaves agent <9 mana on 80-83% of F4 table steps, (3) 74.4% of F3 deaths are open-floor sleep (blk>=3 only 2.6% on F3, 0% on F4 vs 99-100% on mineable F2/F5/F6/F7).",
+      "notes": [
+        "1x RTX 5080 (68097390, $0.251/hr). Preflight A T7 new-mask N=512: 165.92 (86/512 Necro, 44.1% F8->Win, 34.96% Enchant Armour). Preflight B 20M SPS: B1=532.5K vs B2=520.8K (2.2% overhead). Launching 6x750M controlled pilot (T0..T4 seeds + T5 GP)."
+      ],
+      "updated_unix": 1798293275
+    },
+    {
+      "id": "fresh22b_v3_mode4_tankymage",
+      "title": "fresh22b_v3_mode4_tankymage",
+      "env": "craftax",
+      "parent": "r1_1024_20b",
+      "run": "fresh22b_v3_mode4_tankymage",
+      "hypothesis": "Clean 22B from-scratch 1024x4 spatial_mixer (3B & 8B gates, #0001 lr=9.51e-4 / gamma=0.999413 / lam=0.799 / min_ent_ratio=0.35) + Mode 4 School (share=-1, max=0.10) + stat_profile=1 (early STR2+INT2 -> 3.44x mana regen -> DEX4/STR3/INT4) + non-farmable F1/F3/F4 sleep_exposure_penalty=0.025 (exact F3 water physics) + enchant_piece=1.75 / enchant_both=2.50 + boss_prog=10.0 + fixed mirror_worlds=0.5 + 15 live autopsy logs.",
+      "status": "abandoned",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Stopped at ~2.3B (score 70.3, F2=74%, F3=44%, IronP=20%, f3_str2=100%, f3_int2=0%, sleep_safe_f1/f3=0%). Mode 4 sat at 1% share due to 770K+ cluster evictions starving 64-attempt windows; armour=3.20 slowed iron-tool bootstrap. Pivoting on same box 68130296 to clean Mode 2 (share=0.218, armour=2.70) + Annealed Partial-Build Masking.",
+      "notes": [],
+      "updated_unix": 1798299287
+    },
+    {
+      "id": "fresh22b_v4_mode2_buildmask",
+      "title": "fresh22b_v4_mode2_buildmask",
+      "env": "craftax",
+      "parent": "r1_1024_20b",
+      "run": "fresh22b_v4_mode2_buildmask",
+      "hypothesis": "Clean #0001 Mode 2 (pool_mode=2, pool_share=0.218, armour=2.70, gae=0.799, gamma=0.999413, min_ent_ratio=0.35, fixed normal_source/mirror/re-enchant) + Felix's Annealed Partial-Build Masking (60% free / 40% singleton-forced 2-stat pairs, cosine 2B->10B->0) + stat_profile=1 + sleep_exposure_penalty=0.060 + boss_prog=10.0.",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "",
+      "notes": [
+        "Host 68130296 end_date expired @ 2.49B (score=89.95, iron_pick=74.6%, F3=61.3%, F4=40.3%, F5=15.3%, ench=13.1%). Rescued 2.0B ckpt+state; continuing on Japan 5080 (68162205) as r2."
+      ],
+      "updated_unix": 1798306226
+    },
+    {
+      "id": "fresh22b_v4_mode2_buildmask_r2",
+      "title": "fresh22b_v4_mode2_buildmask_r2",
+      "env": "craftax",
+      "parent": "fresh22b_v4_mode2_buildmask",
+      "run": "34c671c1",
+      "hypothesis": "Seamless resume from 2.0B optimizer state (epoch 3816, build_explore cosine 0->8B matching global 2B->10B) on 90d Japan RTX 5080 (68162205).",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "22B scratch: 161.29 unseen (p50=188, p75=204, F7=57.0%, F8=46.7%, W7=34.8%!), d/s/i=4/2/4 @ F8, blk2+ sleep 92-99%. 0% Necro solely because F8 Fireball=0.00% (152 Frost Troll deaths on W7).",
+      "notes": [
+        "3.0B PASS: score=98.0 (peak 105.1; #0001=99.1), f_score=96.9 (peak 109.8), iron_pick=79.2%, F3=66.3%, F4=48.8%, F5=26.9%, F6=7.1%, ench_ach=21.0%, ench_pc=0.311, ench_both=3.3% (peak 9.1%), vloss=0.513, ent=0.191, SPS=385K.",
+        "6.0B mid-anneal: score=124.9 (peak 137.8; #0001=124.4), f_score=123.2 (peak 141.7), F5=50.6%, F6=40.5%, F7=10.4% (#0001=7%), F8=0.6% (#0001=0%), ench_pc=0.380 (peak 0.604), ench_both=3.2%, dgn_slp_die=17.7%, f3/f4_int2=0% (forced=20.1%), vloss=0.705, ent=0.132, SPS=382K.",
+        "8.27B: FIRST NECRO WINS! score=136.2 (peak 150.2, forced peak 207.0; #0001=132.8), F6=52.1%, F7=25.1% (#0001=17%), F8=7.4% (#0001=3%), necro_win=0.1% (peak 1.3%), ench_pc=0.414, dgn_slp_die=15.2%, forced=4.4%, vloss=0.789, ent=0.102 (watch), SPS=383K.",
+        "9.80B: score=141.5 (peak 154.4; #0001=137.3), F6=55.4%, F7=32.8% (#0001=23%), F8=16.0% (peak 30.0%; #0001=9%), necro_win=0.1% (peak 2.2%), ench_pc=0.383, dgn_slp_die=13.8%, f6_ice=5.1%, f7_fire=6.4%, forced=0.0%, vloss=0.897, ent=0.096 (stabilized from 0.094), kl=0.018, clipfrac=0.053.",
+        "11.09B: score=146.7 (peak 161.3; #0001=140.9, +5.8!), F7=39.6% (#0001=27%), F8=23.7% (peak 34.6%; #0001=13%), prac_boss_prog=2.35 (up from 1.70), prac_reach_w7=20.3% (peak 41.7%), prac_f8_kills=10.9, necro_win=0.1%, dgn_slp_die=14.1%, vloss=0.954 (flat), ent=0.097, kl=0.016.",
+        "11.95B: score=147.9 (peak 170.3; #0001=144.0), F7=41.6% (#0001=31%), F8=26.2% (peak 39.8%; #0001=17%), prac_boss_prog=2.65 (peak 4.76), prac_reach_w7=23.7% (peak 48.1%), prac_win=3.5% (peak 14.8%), prac_f8_kills=11.5, necro_win=0.2% (peak 2.5%), ench_pc=0.396 (peak 0.650), dgn_slp_die=13.3% (new low), kl=0.014, clipfrac=0.048, ent=0.095.",
+        "16.90B NEW SCRATCH RECORD: score=156.6 (peak 171.7; ALREADY beat #0001 20B final 154.9!), F7=51.5% (#0001 20B=42%), F8=39.8% (peak 56.4%; ALREADY beat T7 35.2% & #0001 20B 29%!), prac_reach_w7=42.4%, prac_win=5.9% (peak 33.3%), necro_win=0.3%, slp_die=19.8% (dgn 12.5%), vloss=1.031, ent=0.088, kl=0.006."
+      ],
+      "updated_unix": 1798359177
+    },
+    {
+      "id": "v4_f8thaw_500m",
+      "title": "v4_f8thaw_500m",
+      "env": "craftax",
+      "parent": "fresh22b_v4_mode2_buildmask_r2",
+      "run": "081878ca",
+      "hypothesis": "Unfreeze ossified F8 CAST_FIREBALL (0.00% -> 5%+) via F8-only fwd_kl=0.008->0 (gate=1), gae=0.92, graveyard_kill_bonus=1.5, armour=4.5 from 46.7% F8 / 4-2-4 INT4 base.",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Unseen-512 eval: 160.49 (+2.20 vs v4_r2 158.29); necro_win 2.3% (was 0%); f8_fire_rate thawed 0->0.8% train / 0.3% eval; F8 reach 50.1%; loss/fwd_kl 14.8->5.77",
+      "notes": [],
+      "updated_unix": 1798361418
+    },
+    {
+      "id": "v4_f8polish_2b",
+      "title": "v4_f8polish_2b",
+      "env": "craftax",
+      "parent": "v4_f8thaw_500m",
+      "run": "4eeb7efa",
+      "hypothesis": "2B clean PPO polish (fwd_kl=0, lr=3.5e-5, pool_share=0.05) converting 46.7%+ F8 reach & thawed F8 Fireball into 30-40%+ Necromancer wins and 175-182+ unseen score.",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "NEW ALL-TIME RECORD! Built-in unseen-512: 172.04; Autopsy unseen-512: 169.70 (p50=197, p90=217, max=226, F8=52.5%, Necro=30.9%, F8->win=58.7%, F8 fire=3.13%); Seen-512: 170.95 (p50=198, F8=54.1%, Necro=29.3%)",
+      "notes": [],
+      "updated_unix": 1798367091
+    },
+    {
+      "id": "v4_stage3_8k_gear_3b",
+      "title": "v4_stage3_8k_gear_3b",
+      "env": "craftax",
+      "parent": "v4_f8polish_2b",
+      "run": "7d50dc0e",
+      "hypothesis": "8K worlds + diamond_armour_reward=8.5 + stronger enchant/geo/potion/sleep shaping + trimmed clear/boss bloat + Mode2 pool_share=0.15 (3B) pushes past 180.8 SOTA via Diamond Armour (10->50%+), Enchant Armour (37->65%+), and lower F0-F4/F6-F8 deaths",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Built-in unseen-512: 174.17; Autopsy N=1024 unseen: 169.08 (p50=195, F8=49.9%, Necro=30.0%, F8->win=60.3%, IronPk=78.2%, DiaArm=15.2%, EnchArm=41.4%); N=1024 seen: 170.46 (p50=201!, p90=219, F8=54.5%, Necro=35.1%, F8->win=64.9%, F7->F8=86.2%)",
+      "notes": [],
+      "updated_unix": 1798375866
+    },
+    {
+      "id": "v4_stage4a_thaw_300m",
+      "title": "v4_stage4a_thaw_300m",
+      "env": "craftax",
+      "parent": "v4_stage3_8k_gear_3b",
+      "run": "fa0932a2",
+      "hypothesis": "300M surgical gate=8 thaw (hurt F6-F8 potions + tired exposed F1/3/4 stone + at-table dia>=3) with blk2 sleep_exposure=0.35, potion_heal=4, dia_arm=12",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "Built-in unseen-64: 176.11; fwd_kl 5.26->3.07; worst_legal_gap -357->-308; f68_pot 0.0002->0.0004; sleep_safe_f1/f3/f4 0->0.003; f8_fire held 0.026",
+      "notes": [],
+      "updated_unix": 1798377530
+    },
+    {
+      "id": "v4_stage4b_polish_1p4b",
+      "title": "v4_stage4b_polish_1p4b",
+      "env": "craftax",
+      "parent": "v4_stage4a_thaw_300m",
+      "run": "aada43bd",
+      "hypothesis": "1.4B clean PPO polish (8K worlds, Mode2=0.18) cementing F1/3/4 blk3+ shelters, F6-F8 combat heal potions, and Diamond Armour toward 180.8+ SOTA",
+      "status": "done",
+      "budget": "",
+      "metric": "",
+      "toggles": {},
+      "tags": [],
+      "result": "TRUE 1-ep/world N=1024 unseen: 172.35 (NEW RECORD! p50=200, Necro=36.4%, F8=53.7%, F8->win=68.3%, DiaArm=16.3%, IronPk=79.9%, EnchArm=42.4%); TRUE N=1024 seen: 167.10 (Necro=30.8%, DiaArm=17.2%); Combined N=2048: 169.72, Necro=33.6% (+1.6pp vs S3), DiaArm=16.8% (+3.4pp)",
+      "notes": [],
+      "updated_unix": 1798382099
+    },
+    {
+      "id": "s5_armA_ctrl",
+      "title": "Stage 5 Arm A: Control (heal_waste=-0.50, pool=0.08, 1.25B)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armA_ctrl",
+      "hypothesis": "Astra 4-Arm Control (1.25B from S4b) | tail=0, opp=0, heal_waste=-0.50, pool=0.08, lr=4e-5 | Target: score>=175, F8>=58%, Necro>=37%, waste<=55%, blk3+>=20%",
+      "status": "abandoned",
+      "budget": "1.25B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "0.0",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "diff": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "0.0",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "tags": [],
+      "result": "Killed at ~1.0B (Astra agreed): dead-flat across all 4 arms (score 168.9-169.9, necro 34.3-35.1%, heal_waste 82-83%, sleep_safe 0.3-0.6%, loss/opp flat ~19). Launching E-H 10x-20x.",
+      "notes": [],
+      "updated_unix": 1798387129
+    },
+    {
+      "id": "s5_armB_tail",
+      "title": "Stage 5 Arm B: Universal Logit Tail (1e-6, D=16, 1.25B)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armB_tail",
+      "hypothesis": "Astra 4-Arm Universal Tail (1.25B from S4b) | tail=1e-6 (D=16, stable 40%->0), opp=0, heal_waste=-0.50 | Target: unfreeze worst_legal_gap (-345 -> >-20) & lift F8/shelter/heals",
+      "status": "abandoned",
+      "budget": "1.25B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "1e-6",
+        "opp_loss_coef": "0.0",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "diff": {
+        "logit_tail_coef": "1e-6",
+        "opp_loss_coef": "0.0",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "tags": [],
+      "result": "Killed at ~1.0B (Astra agreed): dead-flat across all 4 arms (score 168.9-169.9, necro 34.3-35.1%, heal_waste 82-83%, sleep_safe 0.3-0.6%, loss/opp flat ~19). Launching E-H 10x-20x.",
+      "notes": [],
+      "updated_unix": 1798387129
+    },
+    {
+      "id": "s5_armC_opp",
+      "title": "Stage 5 Arm C: Targeted Opportunity Loss (5e-5, 1.25B)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armC_opp",
+      "hypothesis": "Astra 4-Arm Targeted Opp Loss (1.25B from S4b) | tail=0, opp=5e-5 (stable 40%->0; heal/drink/pstone/dia), heal_waste=-0.50 | Target: safe_f3/f4>=20%, waste<=55%, F8>=58%",
+      "status": "abandoned",
+      "budget": "1.25B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "5e-5",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "diff": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "5e-5",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "tags": [],
+      "result": "Killed at ~1.0B (Astra agreed): dead-flat across all 4 arms (score 168.9-169.9, necro 34.3-35.1%, heal_waste 82-83%, sleep_safe 0.3-0.6%, loss/opp flat ~19). Launching E-H 10x-20x.",
+      "notes": [],
+      "updated_unix": 1798387129
+    },
+    {
+      "id": "s5_armD_both",
+      "title": "Stage 5 Arm D: Combined Tail + Opportunity (1e-6 + 5e-5, 1.25B)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armD_both",
+      "hypothesis": "Astra 4-Arm Combined (1.25B from S4b) | tail=1e-6 + opp=5e-5 (both stable 40%->0), heal_waste=-0.50 | Target: score>=175, F8>=58%, Necro>=37%, safe_f3/f4>=20%, waste<=55%",
+      "status": "abandoned",
+      "budget": "1.25B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "1e-6",
+        "opp_loss_coef": "5e-5",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "diff": {
+        "logit_tail_coef": "1e-6",
+        "opp_loss_coef": "5e-5",
+        "potion_heal_waste_penalty": "0.50",
+        "pool_share": "0.08",
+        "lr": "4e-5"
+      },
+      "tags": [],
+      "result": "Killed at ~1.0B (Astra agreed): dead-flat across all 4 arms (score 168.9-169.9, necro 34.3-35.1%, heal_waste 82-83%, sleep_safe 0.3-0.6%, loss/opp flat ~19). Launching E-H 10x-20x.",
+      "notes": [],
+      "updated_unix": 1798387129
+    },
+    {
+      "id": "s5_armE_tail1e5",
+      "title": "Stage 5 Arm E: 10x Tail (1e-5, opp=0, 300M Gate)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armE_tail1e5",
+      "hypothesis": "Astra 10x-20x Sweep Arm E (from S4b, 300M hard gate) | tail=1e-5, opp=0 (diag-only), stable=60% | Gate @300M: >=25% drop in opp/nll_* or >=3x opp_sel_* with necro preserved",
+      "status": "abandoned",
+      "budget": "300M gate / 1.0B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "1e-5",
+        "opp_loss_coef": "0.0",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "1e-5",
+        "opp_loss_coef": "0.0",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "Killed @330M (Astra verdict): tail=1e-5 cost -5.3 score / -5.8pp Necro vs F (score 163.6, necro 28.5%, opp_sel_stone 0.02%). Swapped GPU 0 -> Arm I.",
+      "notes": [],
+      "updated_unix": 1798388568
+    },
+    {
+      "id": "s5_armF_opp5e4",
+      "title": "Stage 5 Arm F: 10x Opp (tail=0, opp=5e-4, 300M Gate)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armF_opp5e4",
+      "hypothesis": "Astra 10x-20x Sweep Arm F (from S4b, 300M hard gate) | tail=0, opp=5e-4, stable=60% | Gate @300M: >=25% drop in opp/nll_* or >=3x opp_sel_* with necro preserved",
+      "status": "done",
+      "budget": "300M gate / 1.0B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "5e-4",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "5e-4",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "TRUE N=2048: 167.02 (seen 170.39, unseen 163.65) | Necro 31.3% (F8 49.4%, F8->Win 63.5%) | F5 73.1% | DiaArm 16.3%, EnchArm 42.1% | SlpF3/4=0/2048 | HealWaste 80.4% (1436/1786) | F3/4 blk3+=0.6/1.2% | pstone F3/4=0.58/1.06",
+      "notes": [],
+      "updated_unix": 1798391406
+    },
+    {
+      "id": "s5_armG_both1e5",
+      "title": "Stage 5 Arm G: 10x Combined (1e-5 + 5e-4, 300M Gate)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armG_both1e5",
+      "hypothesis": "Astra 10x-20x Sweep Arm G (from S4b, 300M hard gate) | tail=1e-5, opp=5e-4, stable=60% | Gate @300M: >=25% drop in opp/nll_* or >=3x opp_sel_* with necro preserved",
+      "status": "abandoned",
+      "budget": "300M gate / 1.0B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "1e-5",
+        "opp_loss_coef": "5e-4",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "1e-5",
+        "opp_loss_coef": "5e-4",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "Killed @330M (Astra verdict): adding tail=1e-5 to opp=5e-4 cost -6.6 score / -5.9pp Necro vs F with negligible Stone gain (nll_stone 51.3 vs 53.3). Swapped GPU 2 -> Arm J.",
+      "notes": [],
+      "updated_unix": 1798388568
+    },
+    {
+      "id": "s5_armH_aggr2e5",
+      "title": "Stage 5 Arm H: 20x Aggressive (2e-5 + 1e-3, 300M Gate)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armH_aggr2e5",
+      "hypothesis": "Astra 10x-20x Sweep Arm H (from S4b, 300M hard gate) | tail=2e-5, opp=1e-3, stable=60% | Gate @300M: >=25% drop in opp/nll_* or >=3x opp_sel_* with necro preserved",
+      "status": "done",
+      "budget": "300M gate / 1.0B",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "2e-5",
+        "opp_loss_coef": "1e-3",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "2e-5",
+        "opp_loss_coef": "1e-3",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "TRUE N=2048: 159.78 (seen 158.66, unseen 160.91) | Necro 26.2% (F8 43.3%, F8->Win 60.5%) | F5 70.0% | DiaArm 17.3%, EnchArm 38.1% | SlpF3/4=0/2048 | HealWaste 81.6% (1564/1916) | F3/4 blk3+=0.7/0.8% | pstone F3/4=0.87/0.83",
+      "notes": [],
+      "updated_unix": 1798391408
+    },
+    {
+      "id": "s5_armI_opp1e3_600m",
+      "title": "Stage 5 Arm I: Pure Opp 1e-3 (tail=0, 600M)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armI_opp1e3_600m",
+      "hypothesis": "Astra Free GPU-0 Swap (from S4b, 600M, stable=60%) | tail=0, opp=1e-3 | Tests H's breakthrough WITHOUT logit_tail collateral tax",
+      "status": "done",
+      "budget": "600M ($0 free swap)",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "1e-3",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "1e-3",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "TRUE N=2048: 166.52 (seen 167.66, unseen 165.37) | Necro 31.1% (F8 50.0%, F8->Win 62.0%) | F5 74.3% | DiaArm 18.3%, EnchArm 39.9% | SlpF3/4=0/2048 | HealWaste 82.9% (1446/1744) | F3/4 blk3+=0.3/1.1% | pstone F3/4=0.47/1.46",
+      "notes": [],
+      "updated_unix": 1798391407
+    },
+    {
+      "id": "s5_armJ_opp1p5e3_600m",
+      "title": "Stage 5 Arm J: Pure Opp 1.5e-3 (tail=0, 600M)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s5_armJ_opp1p5e3_600m",
+      "hypothesis": "Astra Free GPU-2 Swap (from S4b, 600M, stable=60%) | tail=0, opp=1.5e-3 | High-strength pure opp_loss with tail=0",
+      "status": "done",
+      "budget": "600M ($0 free swap)",
+      "metric": "",
+      "toggles": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "1.5e-3",
+        "stable_fraction": "0.60"
+      },
+      "diff": {
+        "logit_tail_coef": "0.0",
+        "opp_loss_coef": "1.5e-3",
+        "stable_fraction": "0.60"
+      },
+      "tags": [],
+      "result": "TRUE N=2048: 166.37 (seen 167.37, unseen 165.37) | Necro 31.4% (F8 48.2%, F8->Win 65.0%) | F5 73.4% | DiaArm 17.3%, EnchArm 42.4% | SlpF3/4=0/2048 | HealWaste 81.1% (1596/1968) | F3/4 blk3+=0.4/0.4% | pstone F3/4=0.73/2.07",
+      "notes": [],
+      "updated_unix": 1798391407
+    },
+    {
+      "id": "s6_8knob_1b_sweep",
+      "title": "Stage 6: Astra 8-Knob 1B Protein Sweep (from S4b, eval512)",
+      "env": "craftax",
+      "parent": "v4_stage4b_polish_1p4b",
+      "run": "s6_8knob_1b_sweep",
+      "hypothesis": "Tight 8-knob 1B Protein fine-tune sweep from Stage 4b (lr, gamma, gae_lambda, ent_coef, pool_share 0..0.16, death, sleep_death, boss_progress; 8-pt seed file w/ pool=0 control; eval512 @ val_offset=200000)",
+      "status": "done",
+      "budget": "500 max / ~$0.15 per 1B trial",
+      "metric": "",
+      "toggles": {
+        "eval_episodes": "512",
+        "validation_offset": "200000",
+        "knobs": "8",
+        "tail": "0",
+        "opp": "0"
+      },
+      "diff": {
+        "eval_episodes": "512",
+        "validation_offset": "200000",
+        "knobs": "8",
+        "tail": "0",
+        "opp": "0"
+      },
+      "tags": [],
+      "result": "28x 1B trials done; TRUE N=2048 top-4: #0002=170.23 (NEW PR! 170.24 seen / 170.23 unseen, 34.6% Necro, 68.0% F8->W), #0020=169.88 (33.1%), #0009=169.51 (34.5%), #0011=169.27 (35.0% Necro, 68.5% F8->W, 22.6% DiaArm) vs Stage 4b=169.72 (33.6% Necro, 65.3% F8->W). Box 68345738 destroyed with .15 credit saved.",
+      "notes": [],
+      "updated_unix": 1798417782
+    },
+    {
+      "id": "pk1_ctrl_500m",
+      "title": "Gen 1 OU 500M Baseline (ent=0.01 fixed)",
+      "env": "pokemon",
+      "parent": "",
+      "run": "ctrl_pk1_500m_s73",
+      "hypothesis": "Baseline free-pick Gen 1 OU 500M (128x2, H=128, 50% vs 14 frozen experts). Check late-game Ground/OU species ossification.",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.01",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0"
+      },
+      "tags": [],
+      "result": "Q4 vs_exp=88.37%, vs_master=91.7%, vs_zam_egg_mie=90.4%. Rhydon=0.0%, Golem=0.0%, Gengar=0.0% (extinct Q2); Jolteon=69.9%, Zapdos=50.1%, Chansey=48.3%, Snorlax=25.2%, Starmie=11.9%.",
+      "notes": [],
+      "updated_unix": 1798482622
+    },
+    {
+      "id": "pk1_high_ae1_500m",
+      "title": "High Cosine-Annealed Entropy (0.08->0.004)",
+      "env": "pokemon",
+      "parent": "pk1_ctrl_500m",
+      "run": "r13_pk1_500m_ent008_ae1_s73",
+      "hypothesis": "Keep all 149 species alive through Q2 before cooling to 0.004 so Rhydon/Golem/Chansey survive to punish Electric spam.",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05"
+      },
+      "diff": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.min_ent_coef_ratio": "0.05"
+      },
+      "tags": [],
+      "result": "CHAMPION: beats all 5 rivals in BOTH free-pick (69.5% BASE, 62.5% COOL, 62.7% VEPS_AE1, 52.4% COMBO) AND pure OU mirror (59.9% BASE, 64.5% COOL, 69.8% VEPS_AE1, 52.0% COMBO)",
+      "notes": [],
+      "updated_unix": 1798485156
+    },
+    {
+      "id": "pk1_veps002_fixed_500m",
+      "title": "Joseph verb_eps=0.02 (25->75%, ent=0.01 fixed)",
+      "env": "pokemon",
+      "parent": "pk1_ctrl_500m",
+      "run": "r14_pk1_500m_veps002_s73",
+      "hypothesis": "Isolate Joseph NetHack verb_eps=0.02 on Gen 1 OU with un-annealed ent=0.01.",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.01",
+        "train.anneal_ent_coef": "0",
+        "train.verb_eps": "0.02",
+        "env.force_core_prob": "0",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "diff": {
+        "train.verb_eps": "0.02",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "tags": [],
+      "result": "H2H vs ctrl: 54.20% (+29 Elo, 4433g); vs high_ae1: 37.14% (-91 Elo, 4375g). Saved Rhydon 20.6%, Golem 12.1%, Starmie 66.7%, Jolteon 17.0%, BUT Chansey died (0.0%) via Jacobian damping + un-annealed ent=1.368.",
+      "notes": [],
+      "updated_unix": 1798482622
+    },
+    {
+      "id": "pk1_r15_cool_ctrl_500m",
+      "title": "Cooling-Only Control (ent=0.01->0.004, veps=0)",
+      "env": "pokemon",
+      "parent": "pk1_ctrl_500m",
+      "run": "r15_cool_e001_ae1_v0",
+      "hypothesis": "Isolate final cooling (0.004) from starting hot (0.08).",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.01",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.40"
+      },
+      "diff": {
+        "train.ent_coef": "0.01",
+        "train.anneal_ent_coef": "1",
+        "train.min_ent_coef_ratio": "0.40"
+      },
+      "tags": [],
+      "result": "H2H vs ctrl: 60.69% (+75 Elo, 4188g); vs high_ae1: 37.53% (-89 Elo, 4288g). Q4 vs_exp=95.68%, smogon=20.6%, ent=0.915, BUT ossified to 7.58 eff_sp (Zap 100%, Egg 99.6%, Jolt 98.9%, Chansey/Rhydon/Golem 0%). Proves hot start adds +89 Elo on top of cooling.",
+      "notes": [],
+      "updated_unix": 1798482622
+    },
+    {
+      "id": "pk1_r15_veps002_ae1_500m",
+      "title": "Fair Annealed verb_eps=0.02 (ent=0.01->0.004)",
+      "env": "pokemon",
+      "parent": "pk1_r15_cool_ctrl_500m",
+      "run": "r15_veps002_e001_ae1",
+      "hypothesis": "Test verb_eps=0.02 WITH matched final entropy cooling (0.004).",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.01",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.02",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.40",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "diff": {
+        "train.verb_eps": "0.02",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "tags": [],
+      "result": "H2H vs ctrl: 65.92% (+115 Elo, 4179g); vs high_ae1: 37.34% (-90 Elo, 4318g). Q4 vs_exp=95.46%, ent=0.960, smogon=13.5%, BUT ossified to 6.88 eff_sp (Tauros 99.5%, Zap 99.5%, Jolt 98.4%, Egg 98.3%, Zam 95.9%, Lapras 88%; Chansey/Rhydon/Golem 0%).",
+      "notes": [],
+      "updated_unix": 1798483783
+    },
+    {
+      "id": "pk1_r15_combo_500m",
+      "title": "Combo: High Annealed Ent (0.08->0.004) + verb_eps=0.02",
+      "env": "pokemon",
+      "parent": "pk1_high_ae1_500m",
+      "run": "r15_combo_e008_ae1_v002",
+      "hypothesis": "Combine hot cosine entropy (prevents Chansey logit collapse) + verb_eps=0.02 (guaranteed legal floor).",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.02",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "diff": {
+        "train.verb_eps": "0.02",
+        "train.verb_eps_anneal_start": "0.25",
+        "train.verb_eps_anneal_end": "0.75"
+      },
+      "tags": [],
+      "result": "Free-pick 74.9% vs BASE (+190 Elo), 67.2% vs VEPS_AE1, 47.6% vs HIGH_AE1; Mirror OU 50.6% vs BASE, 48.0% vs HIGH_AE1; smogon=27.8%, eff_sp=21.4",
+      "notes": [],
+      "updated_unix": 1798485156
+    },
+    {
+      "id": "pk1_bplus_v3_500m_rr2",
+      "title": "B+ v3 500M rr=2 async=1 pure self-play (1.7M SPS)",
+      "env": "pokemon",
+      "parent": "pk1_high_ae1_500m",
+      "run": "bplus_v3_500m_rr2_ae1",
+      "hypothesis": "Option B+ v3 at 1.7M SPS matches or beats stock HIGH_AE1 (411K SPS) in both free-pick and 4-team mirror OU",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "2"
+      },
+      "diff": {
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "2"
+      },
+      "tags": [],
+      "result": "5m03s (1.7M SPS, 0 experts): BEAT stock HIGH_AE1 53.5% (+25 Elo) Free-Pick, 46.8% avg across 4-team Mirror OU (48.9% M1), 84.5% vs rr=1, smogon=20.4%, eff_sp=13.45",
+      "notes": [],
+      "updated_unix": 1798488573
+    },
+    {
+      "id": "pk1_bplus_v3_500m_rr1",
+      "title": "B+ v3 500M rr=1 async=1 pure self-play (2.9M SPS)",
+      "env": "pokemon",
+      "parent": "pk1_bplus_v3_500m_rr2",
+      "run": "bplus_v3_500m_rr1_ae1",
+      "hypothesis": "rr=1 (2.9M SPS, 3 min/500M) preserves playing strength while nearly doubling wall-clock speed",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "1"
+      },
+      "diff": {
+        "train.replay_ratio": "1"
+      },
+      "tags": [],
+      "result": "2m54s (2.9M SPS, 0 experts): 23.7% Free-Pick & 18.8% Mirror vs HIGH_AE1, 15.5% vs rr=2 — proves rr=1 is gradient-starved at 500M",
+      "notes": [],
+      "updated_unix": 1798488573
+    },
+    {
+      "id": "pk1_bplus_v3_1b_combo",
+      "title": "B+ v3 1.0B rr=1 Combo (ent 0.08->0.004 + veps 0.02)",
+      "env": "pokemon",
+      "parent": "pk1_bplus_v3_500m_rr1",
+      "run": "bplus_v3_1b_rr1_combo",
+      "hypothesis": "At 1B steps (6 min wall clock), Combo beats HIGH_AE1 in both free-pick AND 4-team mirror OU while keeping >20 eff species",
+      "status": "done",
+      "budget": "1.0B",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.02",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "1",
+        "train.total_timesteps": "1000341504"
+      },
+      "diff": {
+        "train.verb_eps": "0.02",
+        "train.total_timesteps": "1000341504"
+      },
+      "tags": [],
+      "result": "5m58s (3.0M SPS, 0 experts): CRUSHED stock HIGH_AE1 60.6% (+74 Elo) Free-Pick, 38.9% avg 4-team Mirror, 46.7% vs rr=2 500M; emergent Tauros/Lax/Zam/Jynx meta",
+      "notes": [],
+      "updated_unix": 1798488573
+    },
+    {
+      "id": "pk1_bplus_v3_2b_rr2_ae1",
+      "title": "B+ v3 2.0B rr=2 AE1 (ent 0.08->0.004, 20m matched wall-clock vs HIGH_AE1)",
+      "env": "pokemon",
+      "parent": "pk1_bplus_v3_500m_rr2",
+      "run": "bplus_v3_2b_rr2_ae1",
+      "hypothesis": "Matched wall-clock (20m) pure tabula rasa B+ v3 rr=2 crushes stock HIGH_AE1 in BOTH Free-Pick and 4-team Mirror OU without cycling",
+      "status": "done",
+      "budget": "2.0B",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.0",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "2",
+        "train.total_timesteps": "2000683008",
+        "base.checkpoint_interval": "954"
+      },
+      "diff": {
+        "train.total_timesteps": "2000683008",
+        "base.checkpoint_interval": "954"
+      },
+      "tags": [],
+      "result": "NEW CHAMPION (20m22s, 0 experts): 82.4% (+268 Elo) Free-Pick & 66.7% (+120 Elo) 4-Team Mirror vs HIGH_AE1; 70.5% Free-Pick & 55.2% Mirror vs 2B Combo; 46.9% Smogon sets; 99.2% vs own 1B!",
+      "notes": [],
+      "updated_unix": 1798492077
+    },
+    {
+      "id": "pk1_bplus_v3_2b_rr2_combo",
+      "title": "B+ v3 2.0B rr=2 Combo (ent 0.08->0.004 + veps 0.02)",
+      "env": "pokemon",
+      "parent": "pk1_bplus_v3_2b_rr2_ae1",
+      "run": "bplus_v3_2b_rr2_combo",
+      "hypothesis": "At 2.0B rr=2, adding verb_eps=0.02 [25->75%] improves both diversity/Smogon sets AND final H2H/mirror strength over pure AE1",
+      "status": "done",
+      "budget": "2.0B",
+      "metric": "env/vs_master_score",
+      "toggles": {
+        "train.ent_coef": "0.08",
+        "train.anneal_ent_coef": "1",
+        "train.verb_eps": "0.02",
+        "env.force_core_prob": "0",
+        "train.min_ent_coef_ratio": "0.05",
+        "policy.pokemon_arch": "bplus_v3",
+        "base.async": "1",
+        "env.expert_fraction": "0",
+        "train.replay_ratio": "2",
+        "train.total_timesteps": "2000683008",
+        "base.checkpoint_interval": "954"
+      },
+      "diff": {
+        "train.verb_eps": "0.02"
+      },
+      "tags": [],
+      "result": "20m33s, 0 experts: 76.3% Free-Pick & 62.1% 4-Team Mirror vs HIGH_AE1; LOST to 2B AE1 (29.5% Free-Pick, 44.8% Mirror, 27.9% vs 46.9% Smogon sets)",
+      "notes": [],
+      "updated_unix": 1798492077
+    },
+    {
+      "id": "pk1_bplus_500m_fkl005",
+      "title": "pk1_bplus_500m_fkl005",
+      "env": "pokemon",
+      "parent": "bplus_v3_500m_rr2_ae1",
+      "run": "bplus_v3_500m_rr2_fkl005",
+      "hypothesis": "Annealed legal-action Forward KL to uniform replaces high entropy with inverse-gap exploration",
+      "status": "done",
+      "budget": "500M",
+      "metric": "env/smogon_set_rate_free",
+      "toggles": {
+        "train.uniform_kl_coef": "0.05",
+        "train.ent_coef": "0.01"
+      },
+      "tags": [],
+      "result": "CRUSHED matched B+ AE1 79.16% (+232 Elo) Free-Pick & 53.84% (+27 Elo) 4-Team Mirror; beat Stock HIGH_AE1 54.34% Free-Pick & 53.84% Mirror in 5m21s with 0 experts; 24.4% Smogon sets",
+      "notes": [],
+      "updated_unix": 1798495653
+    },
+    {
+      "id": "pk1_bplus_2b_fkl005",
+      "title": "pk1_bplus_2b_fkl005",
+      "env": "pokemon",
+      "parent": "pk1_bplus_500m_fkl005",
+      "run": "bplus_v3_2b_rr2_fkl005",
+      "hypothesis": "Scale FKL 0.05 to 2.0B rr=2 matched wall clock against 2B AE1",
+      "status": "done",
+      "budget": "2B",
+      "metric": "env/smogon_set_rate_free",
+      "toggles": {
+        "train.uniform_kl_coef": "0.05",
+        "train.ent_coef": "0.01"
+      },
+      "tags": [],
+      "result": "NEW TABULA RASA METAMON RECORD: 48.6% Strong Mean (48.6% SyntheticRLV2, 48.6% TaurosV0; 68.8% vs TaurosV0 gar_egg_zap!), beating 2B AE1 (34.7%) by +13.9 pp and Stock HIGH_AE1 (35.9%) by +12.7 pp!",
+      "notes": [],
+      "updated_unix": 1798497468
+    },
+    {
+      "id": "cx_r20_f8_pilot",
+      "title": "cx_r20_f8_pilot",
+      "env": "craftax",
+      "parent": "",
+      "run": "r20_cx_f8_C_fkl008_global",
+      "hypothesis": "4-arm 67M pilot: Clean PPO vs F8-only 0.008 vs Global 0.008 vs Global 0.0025 on pre-thaw 22B",
+      "status": "done",
+      "budget": "67M",
+      "metric": "env/score",
+      "toggles": {
+        "train.fwd_kl_coef": "0.008",
+        "train.fwd_kl_gate": "0"
+      },
+      "tags": [],
+      "result": "67M too short to thaw max_logit_abs=550 (all 4 arms 0% F8 win, even F8-only); Global 0.008 woke up PLACE_STONE +72% (5.43/ep) and Global 0.0025 hit best ValF8 boss_prog (6.379 vs PPO 6.188)",
+      "notes": [],
+      "updated_unix": 1798502503
+    },
+    {
+      "id": "cx_r21_scratch22b_fkl0025",
+      "title": "cx_r21_scratch22b_fkl0025",
+      "env": "craftax",
+      "parent": "cx_r20_f8_pilot",
+      "run": "r21_cx_scratch22b_fkl0025",
+      "hypothesis": "Global annealed Forward KL (0.0025, gate=0) from scratch prevents early bunker/PLACE_STONE and late F6-F8 elemental ossification without needing floor-specific thaws",
+      "status": "done",
+      "budget": "22B",
+      "metric": "env/score",
+      "toggles": {
+        "train.fwd_kl_coef": "0.0025",
+        "train.fwd_kl_gate": "0",
+        "train.fwd_kl_stable_fraction": "0.20"
+      },
+      "tags": [],
+      "result": "DONE 22.0B (23h29m, RTX 5070). N=1024 true unseen (seeds 100k..101023, mirror=0, pool=0, greedy=0): 20.0B=171.94 NEW ALL-TIME PR (perf 0.7608, 55.18/67 ach, F8 55.96%, Necro 45.21%); 21.0B=168.93 (Necro 46.68% PR!, 82.4% F8->W); 22.0B=169.42 (F8 56.93% PR!, Necro 46.48%, 81.6% F8->W, 100% F5/F6/F7 bunkers, F6 ice:fire 207:1, F7 fire:ice 42:1, max|z|=163, ent=0.30). Beat matched parent r2 (161.29, 0% Necro) by +10.65 pts & +46.5pp wins from scratch!",
+      "notes": [
+        "8.9B BREAKTHROUGH: score=155.4 (peak 168.2; matched parent r2 @8.3B=136.2, @9.8B=141.5, @16.9B=156.6!), F5/F6/F7/F8=75%/67%/47%/32% (r2 @8.3B: F8=7.4%), necro_win=14-18% (peak 30% vs r2 0.1% @9B & 0% @22B!), f8_fire=3.1-4.4% (r2 0.00% @22B!), dgn_slp_die=1-2% (r2 15%), sleep_safe_f3/f4=99%, max|z|=55.7, fwd_kl=4.54, ent=0.55 with 13.1B left!",
+        "9.0B TRUE UNSEEN AUTOPSY (256g, seed=100k, mirror=0, pool=0, build_explore=0, greedy=0): mean=150.48 (p50=162, p75=198, p90=211, p95=215, max=220!), ach=51.87/67 (77.4%), F5=70.7% F6=62.1% F7=42.6% F8=28.9% (74/256), NECRO_WIN=17.58% (45/256 = 60.8% F8 conversion!! vs r2 0.0% @22B!), F6 ice=5.97%/fire=0.26%, F7 fire=8.06%/ice=0.63%, F8 fire=3.31%/ice=6.26%, sleep blk>=3 98.7-99.8% F2-F7, d/s/i=4.0/2.0/4.0 @ F8, F3/F4 enchant@0=88%!",
+        "12.0B MILESTONE: live score=165.9 (latest 176.0, peak 185.5; parent r2 @12B=147.9!), F5/F6/F7/F8=78%/73%/59%/47% (ALREADY beat r2 22B final F7=57% & F8=46.7%!), NECRO_WIN=36.0-36.7% (peak 50%! ~77% F8 conversion!!), f8_fire=3.2-4.7%, f8_ice=5.4-6.8%, dgn_slp_die=1%, sleep_safe_f3/f4=99-100%, ench_pc=0.47 (watch slight dip from 0.53), max|z|=78.9, fwd_kl=5.28, ent=0.50 with 10B steps (60.6% FKL) STILL LEFT!",
+        "12.0B TRUE UNSEEN AUTOPSY (256g, seed=100k+, mirror=0, pool=0, build_explore=0, greedy=0): mean=160.73 (+10.25 vs 9B! p50=178, p75=208.2, p90=214, max=222! ALREADY matched parent r2 22B final 161.29 at 12B w/ 0.50 entropy!), ach=53.15/67 (79.3%), F5=74.2% F6=68.8% F7=53.5% F8=42.2% (108/256), NECRO_WIN=34.38% (88/256 = 81.5% F8 CONVERSION!! W7->Win=91.7% 88/96!), F6 ice:fire 43:1, F8 fire=3.05%/ice=7.13%, sleep blk>=3 98.5-100% F1-F7 (only 5 sleep deaths in 256 games!), F3/F4 enchant@0=88.2%/84.4% (zero collapse!), 22 poison deaths left to melt as FKL->0.",
+        "14.0B MILESTONE: live score=170.0 (latest 178.6, peak 186.3!), F5/F6/F7/F8=80%/75%/63%/54% (>50% F8 reach!), NECRO_WIN=43% (peak 60%! ~80% F8 conversion!), f8_fire=4%, f8_ice=6-7%, dgn_slp_die=1%, sleep_safe_f3/f4=100%, ench_pc=0.46 (stabilized!), max|z|=102.7, fwd_kl=5.97, ent=0.45-0.46 with 8.0B steps (43% FKL) still left!",
+        "14.0B TRUE UNSEEN AUTOPSY (256g, seed=100k+, mirror=0, pool=0, build_explore=0, greedy=0): mean=165.75 (+5.02 vs 12B! p25=147, p50=194, p75=210, p90=214, max=222; BEAT parent r2 22B final 161.29 by +4.5 pts!), ach=53.96/67 (80.54%, perf=0.7334!), F5=79.7% F6=75.0% F7=58.6% F8=51.6% (132/256; F7->F8=88.0%!), NECRO_WIN=41.80% (107/256 = 81.1% F8 conversion, W7->Win=93.9% 107/114!), repeat-known poison halved 14.8%->7.4% (poison deaths 22->10), known-heal injured ratio jumped 27.3%->46.9%, F7 fire:ice 48.5:1, F6/F7 bunkers 100.0%/100.0%, F3/F4 enchant@0=98.0%/87.5% & repeat=35.3%/35.3% (ZERO collapse!), 8.0B steps still left!"
+      ],
+      "updated_unix": 1798588738
+    },
+    {
+      "id": "nh_r22_fkl0025",
+      "title": "R22 NetHack Multi-Role 5B Global FKL (0.0025)",
+      "env": "nethack",
+      "parent": "",
+      "run": "r22_nh_multirole_5b_fkl0025",
+      "hypothesis": "Masked uniform Forward KL (0.0025, 20%->100% cos 0) on balanced multi-role NetHack (no depth rush, no School, no RND, no verb_eps) prevents verb & slot ossification and drives genuine long-term score, XL, AC, and branch progression.",
+      "status": "planned",
+      "budget": "5B",
+      "metric": "env/score",
+      "toggles": {
+        "train.uniform_kl_coef": "0.0025",
+        "train.verb_eps": "0.0",
+        "env.multi_role": "1",
+        "env.pool": "0",
+        "train.rnd": "0",
+        "train.gae_lambda": "0.75"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798569391
+    },
+    {
+      "id": "nh_r22_ctrl",
+      "title": "R22 NetHack Multi-Role 5B Control (FKL=0)",
+      "env": "nethack",
+      "parent": "",
+      "run": "r22_nh_multirole_5b_ctrl",
+      "hypothesis": "Exact matched multi-role 5B NetHack control (uniform_kl_coef=0.0, verb_eps=0.0) running side-by-side on GPU 1 vs GPU 0 FKL=0.0025.",
+      "status": "planned",
+      "budget": "5B",
+      "metric": "env/score",
+      "toggles": {
+        "train.uniform_kl_coef": "0.0",
+        "train.verb_eps": "0.0",
+        "env.multi_role": "1",
+        "env.pool": "0",
+        "train.rnd": "0",
+        "train.gae_lambda": "0.75"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798569593
+    },
+    {
+      "id": "nh_r22_score_fkl_sweep",
+      "title": "R22 NetHack Multi-Role Score + FKL Sweep (2x5080)",
+      "env": "nethack",
+      "parent": "",
+      "run": "",
+      "hypothesis": "2-GPU Protein sweep maximizing raw NLE env/score across 14 balanced reward + PPO + Forward KL knobs (250M->2B Pareto) to discover a strong long-term NetHack config without depth-rush cheesing.",
+      "status": "abandoned",
+      "budget": "120 runs (250M-2B)",
+      "metric": "env/score",
+      "toggles": {
+        "env.multi_role": "1",
+        "env.pool": "0",
+        "train.rnd": "0",
+        "train.verb_eps": "0.0",
+        "train.uniform_kl_coef": "0.0003..0.015"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [
+        "Switched after 15m to R23 env/mastery (0..100 readiness-gated) with gold_coef=0, score_coef=0 (fixed -0.70/100g anti-shopping penalty) and 512-ep final eval."
+      ],
+      "updated_unix": 1798570868
+    },
+    {
+      "id": "nh_r23_mastery_fkl_sweep",
+      "title": "R23 NetHack Multi-Role Mastery v1 + FKL Sweep (2x5080)",
+      "env": "nethack",
+      "parent": "",
+      "run": "",
+      "hypothesis": "10-knob Protein sweep maximizing bounded 0..100 readiness-gated env/mastery (m=min(d,x), AC, branches, Gehennom, 100=ascension) with masked uniform Forward KL and zero gold/score anti-shopping penalties.",
+      "status": "done",
+      "budget": "120 runs (250M-2B)",
+      "metric": "env/mastery",
+      "toggles": {
+        "env.multi_role": "1",
+        "env.gold_coef": "0.0",
+        "env.score_coef": "0.0",
+        "env.pool": "0",
+        "train.rnd": "0",
+        "train.verb_eps": "0.0",
+        "train.uniform_kl_coef": "0.0003..0.015",
+        "base.eval_episodes": "512",
+        "train.gamma": "0.995..0.9997",
+        "train.gae_lambda": "0.45..0.92",
+        "train.replay_ratio": "1.0..3.0"
+      },
+      "diff": {
+        "train.gamma": "0.995..0.9997",
+        "train.gae_lambda": "0.45..0.92",
+        "train.replay_ratio": "1.0..3.0"
+      },
+      "tags": [],
+      "result": "3 finished trials (pool=0): #0=7.2943 (500M, score 5909, XL 6.35, AC 3.26, D 5.68, Mines 1.06), #1=6.5620 (293M), #2=6.4623 (314M)",
+      "notes": [
+        "Unpinned gamma (0.995-0.9997), gae_lambda (0.45-0.92), and replay_ratio (1.0-3.0) -> 13 active knobs + 250M-2B Pareto time budget."
+      ],
+      "updated_unix": 1798575495
+    },
+    {
+      "id": "nh_r24_mode2_mastery_fkl_sweep",
+      "title": "R24 NetHack Mode 2 School (anneal->0) + Mastery + FKL Sweep",
+      "env": "nethack",
+      "parent": "nh_r23_mastery_fkl_sweep",
+      "run": "",
+      "hypothesis": "Exact Craftax Mode 2 School (64 milestones + backward predecessor chains + uniform 32 buckets + cosine anneal to 0) beats R23 pool=0 anchor 7.2943 on matched Trial #0 and unlocks deeper multi-role mastery",
+      "status": "done",
+      "budget": "250M-2B Pareto (2x5080)",
+      "metric": "env/mastery",
+      "toggles": {
+        "env.multi_role": "1",
+        "env.gold_coef": "0.0",
+        "env.score_coef": "0.0",
+        "env.pool": "1",
+        "train.rnd": "0",
+        "train.verb_eps": "0.0",
+        "train.uniform_kl_coef": "0.0003..0.015",
+        "base.eval_episodes": "512",
+        "train.gamma": "0.995..0.9997",
+        "train.gae_lambda": "0.45..0.92",
+        "train.replay_ratio": "1.0..3.0",
+        "env.pool_share": "0.08..0.35",
+        "env.pool_max_steps": "8192",
+        "env.pool_anneal_start": "0.65",
+        "env.pool_anneal_end": "0.95"
+      },
+      "diff": {
+        "env.pool": "1",
+        "env.pool_share": "0.08..0.35",
+        "env.pool_max_steps": "8192",
+        "env.pool_anneal_start": "0.65",
+        "env.pool_anneal_end": "0.95"
+      },
+      "tags": [],
+      "result": "12 finished trials (#0-#11, 2x5080, 512-ep pure pool=0 eval): #4=9.7070 NEW PR (313M, D 8.18, XL 4.71, AC 4.49, Mines 1.31, Soko 0.024, ent=6.5e-4, fkl=1.1e-3), guided #11=9.3747 (256M, ent=3e-4 bound!), #8=8.7481 (316M, D 8.84), matched 500M A/B #0=7.5949 vs R23 #0 7.2943 (+0.30). Found XL1 Archaeologist pick-axe shaft-digging polluting raw-depth school (arr=896); pivoting to R25 KeyFix.",
+      "notes": [],
+      "updated_unix": 1798587792
+    },
+    {
+      "id": "nh_r25_mode2_keyfix_sweep",
+      "title": "R25 Mode 2 KeyFix (Branch-Aware 32 Stages + Readiness Gate + Period 512)",
+      "env": "nethack",
+      "parent": "nh_r24_mode2_mastery_fkl_sweep",
+      "run": "",
+      "hypothesis": "32 categorical branch-aware stages + readiness gate XL>=min(12,1+(D-1)/2) + jump quarantine + accepted-floor milestones + max-1-pred/step + pool_period=512 eliminates XL1 Archaeologist shaft pollution, recovers SPS (~170K+), and unlocks higher mastery from R24 #4 (9.7070) anchor.",
+      "status": "active",
+      "budget": "120 trials (250M->2B Pareto, 2x5080)",
+      "metric": "env/mastery",
+      "toggles": {
+        "env.multi_role": "1",
+        "env.gold_coef": "0.0",
+        "env.score_coef": "0.0",
+        "env.pool": "1",
+        "train.rnd": "0",
+        "train.verb_eps": "0.0",
+        "train.uniform_kl_coef": "0.0003..0.006",
+        "base.eval_episodes": "512",
+        "train.gamma": "0.990..0.9995",
+        "train.gae_lambda": "0.45..0.92",
+        "train.replay_ratio": "1.0..3.0",
+        "env.pool_share": "0.08..0.35",
+        "env.pool_max_steps": "8192",
+        "env.pool_anneal_start": "0.65",
+        "env.pool_anneal_end": "0.95",
+        "env.pool_period": "512",
+        "train.ent_coef": "0.0001..0.003"
+      },
+      "diff": {
+        "env.pool_period": "512",
+        "train.ent_coef": "0.0001..0.003",
+        "train.gamma": "0.990..0.9995",
+        "train.uniform_kl_coef": "0.0003..0.006"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798587792
+    },
+    {
+      "id": "cx_r22_polish4b_from20b",
+      "title": "R22 4B Cold Polish from R21 20.0B (Target 180+)",
+      "env": "craftax",
+      "parent": "cx_r21_scratch22b_fkl0025",
+      "run": "r22_cx_polish4b_from20b",
+      "hypothesis": "R21 ended hot (pool_share=0.218, ent=0.30-0.34, lr=4.75e-5). Cold 4B pool=0 polish from 20.0B (preserving gamma/gae to avoid critic shock, cooling ent 4.5e-4->8.1e-5 w/ gentle FKL=1e-4->0 seatbelt, plugging poison/heal-waste/diamond-armour leaks) targets 180+.",
+      "status": "active",
+      "budget": "4B (~3.5h RTX 5070)",
+      "metric": "env/score",
+      "toggles": {
+        "train.fwd_kl_coef": "1e-4",
+        "train.fwd_kl_gate": "0",
+        "train.fwd_kl_stable_fraction": "0.20",
+        "env.pool": "0",
+        "env.reset_pool_size": "32768",
+        "train.learning_rate": "6e-5",
+        "train.ent_coef": "4.5e-4",
+        "env.death_penalty": "0.85",
+        "env.potion_poison_penalty": "2.0",
+        "env.potion_heal_waste_penalty": "0.35",
+        "env.diamond_armour_reward": "1.0",
+        "env.eat_plant_reward": "0.50"
+      },
+      "diff": {
+        "env.pool": "0",
+        "env.reset_pool_size": "32768",
+        "train.learning_rate": "6e-5",
+        "train.ent_coef": "4.5e-4",
+        "train.fwd_kl_coef": "1e-4",
+        "env.death_penalty": "0.85",
+        "env.potion_poison_penalty": "2.0",
+        "env.potion_heal_waste_penalty": "0.35",
+        "env.diamond_armour_reward": "1.0",
+        "env.eat_plant_reward": "0.50"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798589271
+    },
+    {
+      "id": "sl_design200",
+      "title": "Confirmatory 200-run Strategy Lock Matrix (Presets 1-4)",
+      "env": "strategy_lock",
+      "parent": "",
+      "run": "",
+      "hypothesis": "Annealed legal-action log barrier unlocks 10/10 super-additive synergy with School (+99.86pp, p=0.00195) and eliminates constant-barrier execution tax (+5.35pp vs dose-matched fixed).",
+      "status": "done",
+      "budget": "200 runs (6m45s on RTX 5090)",
+      "metric": "env/perf",
+      "toggles": {},
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798602971
+    },
+    {
+      "id": "sl_p4_ent500",
+      "title": "Wide 500-run Protein Sweep: Entropy-Only PPO (Preset 4, 64 random)",
+      "env": "strategy_lock",
+      "parent": "sl_design200",
+      "run": "",
+      "hypothesis": "Test whether wide-seeded Protein tuning over arch/batch/horizon/PPO/entropy can solve S=8 without log barrier.",
+      "status": "done",
+      "budget": "500 runs",
+      "metric": "env/perf",
+      "toggles": {
+        "train.uniform_kl_coef": "0",
+        "sweep.num_random_samples": "64"
+      },
+      "diff": {
+        "train.uniform_kl_coef": "0",
+        "sweep.num_random_samples": "64"
+      },
+      "tags": [],
+      "result": "500 trials: 1/64 (1.56%) rand, 11/435 (2.53%) GP. Top-3 confirmed on 10 fresh seeds: 5/30 (16.7%) solved (Top-1 r207: 1/10 = 10.0%).",
+      "notes": [],
+      "updated_unix": 1798608945
+    },
+    {
+      "id": "sl_p4_bar500",
+      "title": "Wide 500-run Protein Sweep: Barrier-Only PPO (Preset 4, ent=0, 64 random)",
+      "env": "strategy_lock",
+      "parent": "sl_design200",
+      "run": "",
+      "hypothesis": "Matched 500-run Protein sweep with pure annealed legal-action barrier (ent=0) finds fast, high-win-rate configs across wide arch/batch space.",
+      "status": "done",
+      "budget": "500 runs",
+      "metric": "env/perf",
+      "toggles": {
+        "train.ent_coef": "0",
+        "sweep.num_random_samples": "64"
+      },
+      "diff": {
+        "train.ent_coef": "0",
+        "sweep.num_random_samples": "64"
+      },
+      "tags": [],
+      "result": "500 trials (ent=0): 8/64 (12.50%) rand, 413/435 (94.94%) GP. Top-3 confirmed on 10 fresh seeds: 23/30 (76.7%) solved (Top-1 r418 1x64 9.3M: 9/10 = 89.94%; crossed no-barrier/ent=0.003/School-off all 0/10).",
+      "notes": [],
+      "updated_unix": 1798608945
+    },
+    {
+      "id": "sl_bc0_ablation",
+      "title": "Breadcrumbs=0 Paired Ablation (Presets 2-4, 75 runs)",
+      "env": "strategy_lock",
+      "parent": "sl_design200",
+      "run": "",
+      "hypothesis": "Test whether annealed legal-action barrier retains advantage when intermediate skill breadcrumbs are removed.",
+      "status": "done",
+      "budget": "75 runs",
+      "metric": "env/perf",
+      "toggles": {
+        "env.breadcrumbs": "0"
+      },
+      "diff": {
+        "env.breadcrumbs": "0"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798603172
+    },
+    {
+      "id": "r23_cx_hillclimb750m",
+      "title": "r23 750M Hill-Climb Reward+FKL+Ent+LR Sweep (load_model_path=latest from r22 4.0B)",
+      "env": "craftax",
+      "parent": "",
+      "run": "",
+      "hypothesis": "Chaining 750M trials via load_model_path=latest with annealed Forward KL (5e-5..8e-4 -> 0), annealed entropy, fine-tune LR, and Craftax reward sweeps unsticks F6/F8/Enchant/DiamondArmor walls and climbs past 172.5 unseen.",
+      "status": "active",
+      "budget": "750M/trial x 20",
+      "metric": "env/score",
+      "toggles": {},
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798605783
+    },
+    {
+      "id": "nh_r26_ready_soko_sweep",
+      "title": "R26 Readiness-Gated Mastery + Mode 2 Sweep (V6-min)",
+      "env": "nethack",
+      "parent": "nh_r25_mode2_keyfix_sweep",
+      "run": "ad94ec37",
+      "hypothesis": "",
+      "status": "done",
+      "budget": "2x5080",
+      "metric": "env/mastery",
+      "toggles": {},
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798671300
+    },
+    {
+      "id": "nh_r27_ab_v7_m00",
+      "title": "R27 A/B Control: V7-Lean + #37 hypers (masks 0/0)",
+      "env": "nethack",
+      "parent": "nh_r26_ready_soko_sweep",
+      "run": "r27_ab_v7_m00",
+      "hypothesis": "V7-Lean fused active entity pools + 32-class crop + boulder/DET_OFF fixes beat V6-min #37 (13.29) at higher SPS and -42% act VRAM",
+      "status": "done",
+      "budget": "948M",
+      "metric": "env/mastery",
+      "toggles": {
+        "encoder": "V7-Lean",
+        "env.mask_search20": "0",
+        "env.mask_run": "0",
+        "train.rnd": "0"
+      },
+      "diff": {
+        "encoder": "V7-Lean",
+        "env.mask_search20": "0",
+        "env.mask_run": "0",
+        "train.rnd": "0"
+      },
+      "tags": [],
+      "result": "948.2M in 82.6m (vs #37 ~94m, +8-35% SPS, -41.6% VRAM). Autopsy 256-ep: Mastery 14.306 (p50 14.15, Max 31.33), BALR 0.120, Balanced 80.5% (+7.1% vs #37), Soko 9.0% (2.3x #37), Disc 8.13 (+11%). Bottleneck: 96.0% decisions = zero-turn RUN time-freeze stalling (~9% eps truncated).",
+      "notes": [],
+      "updated_unix": 1798677296
+    },
+    {
+      "id": "nh_r27_ab_v7_m11",
+      "title": "R27 A/B Treatment: V7-Lean + #37 hypers (masks 1/1)",
+      "env": "nethack",
+      "parent": "nh_r27_ab_v7_m00",
+      "run": "r27_ab_v7_m11",
+      "hypothesis": "Masking SEARCH20 + RUN kills the 84% zero-turn RUN stall exposed in #37 autopsy while V7-Lean handles denser decisions cleanly",
+      "status": "done",
+      "budget": "948M",
+      "metric": "env/mastery",
+      "toggles": {
+        "encoder": "V7-Lean",
+        "env.mask_search20": "1",
+        "env.mask_run": "1",
+        "train.rnd": "0"
+      },
+      "diff": {
+        "env.mask_search20": "1",
+        "env.mask_run": "1"
+      },
+      "tags": [],
+      "result": "948.2M in 69.5m. Autopsy 256-ep: Mastery 8.407, BALR 0.054, Minetown 4.3% (M5+ 3.5%). Masking RUN+SEARCH20 backfired: agent shifted zero-turn time-freeze onto KICK (91.9% of all decisions, 99.8% zero-turn!) and truncated ~29% of episodes.",
+      "notes": [],
+      "updated_unix": 1798677296
+    },
+    {
+      "id": "nh_r28_v7_zt1_sweep",
+      "title": "R28 V7-Lean + NH_ZT_MASK=1 Protein Sweep (2x 5080)",
+      "env": "nethack",
+      "parent": "nh_r27_ab_v7_m00",
+      "run": "",
+      "hypothesis": "Training with NH_ZT_MASK=1 eliminates the late-anneal zero-turn RUN/KICK time-freeze stall (reclaiming ~85% of final 150M steps) and tuning hypers for V7-Lean beats #37 (13.2893 eval / 15.660 autopsy).",
+      "status": "active",
+      "budget": "250M..1.5B/trial (~12 GPU-h)",
+      "metric": "env/mastery",
+      "toggles": {
+        "encoder": "V7-Lean",
+        "env.mask_search20": "0",
+        "env.mask_run": "0",
+        "train.rnd": "0",
+        "NH_ZT_MASK": "1"
+      },
+      "diff": {
+        "encoder": "V7-Lean",
+        "NH_ZT_MASK": "1",
+        "env.mask_run": "0",
+        "env.mask_search20": "0",
+        "train.rnd": "0"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798678372
+    },
+    {
+      "id": "nmmo3_20b_cnn_bar003",
+      "title": "NMMO3 20B CNN + Forward-KL Log-Barrier (RTX 4090)",
+      "env": "nmmo3",
+      "parent": "",
+      "run": "",
+      "hypothesis": "Scaling bugfixed NMMO3 + Forward-KL log-barrier to 20B steps (16x past 1.2B SOTA 14.55) pushes past T2/T3 wall and unlocks deeper emergent Grand Exchange markets with zero market reward.",
+      "status": "active",
+      "budget": "20B (~6.5h, ~$3.00)",
+      "metric": "env/score",
+      "toggles": {
+        "policy.encoder": "cnn",
+        "train.uniform_kl_coef": "0.003",
+        "train.ent_coef": "0.0",
+        "env.reward_market": "0.0"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798686906
+    },
+    {
+      "id": "nmmo3_4b_fix",
+      "title": "NMMO3 4B CNN Fixed LR/GAE",
+      "env": "nmmo3",
+      "parent": "",
+      "run": "nmmo3_cnn_4b_fix_s8001",
+      "hypothesis": "Cutting LR 0.00487->0.0018 + gae=0.85 + horizon=64 + kl_start=0 eliminates clipfrac=0.45 frying and climbs past 15+",
+      "status": "abandoned",
+      "budget": "4B",
+      "metric": "env/score",
+      "toggles": {
+        "lr": "0.0018",
+        "gae_lambda": "0.85",
+        "horizon": "64",
+        "kl_start": "0.0"
+      },
+      "tags": [],
+      "result": "Rendered 524M CNN emergent market video (3,815 buys / 9,593 sells) and completed 1.5B Pure-Blood Civ run (score 3,442; 55 camps, 493 recruits, 46 births, 4.7 barter, 261 gifts); 4090 destroyed",
+      "notes": [],
+      "updated_unix": 1798688785
+    },
+    {
+      "id": "civ_1p5b",
+      "title": "Blood Civ 1.5B (Neolithic Phase Transition)",
+      "env": "civ",
+      "parent": "",
+      "run": "civ_1p5b_bar003_s8001",
+      "hypothesis": "",
+      "status": "done",
+      "budget": "1.5B",
+      "metric": "env/score",
+      "toggles": {},
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798688785
+    },
+    {
+      "id": "r29_surv_2b10b",
+      "title": "R29 2B-10B Survival/Armor/Branch-Fix Sweep",
+      "env": "nethack",
+      "parent": "",
+      "run": "",
+      "hypothesis": "Removing M1/S1 arrival mastery cheese + adding Craftax-style monotonic gear-slot/discovery/intrinsic/emergency-save rewards + scaling 2B-10B breaks D8-D15 death wall and pushes past 25+ mastery",
+      "status": "active",
+      "budget": "2B-10B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798730603
+    },
+    {
+      "id": "r29_gp_guided_1",
+      "title": "R29 GP-Guided #1 (2B, pred=19.13, ac=.34, desc=.65, surv=.60, fkl=.00236)",
+      "env": "nethack",
+      "parent": "r29_surv_2b10b",
+      "run": "r29_gp_guided_1",
+      "hypothesis": "Protein GP trained on unbiased 256-ep R29 mastery (#5=18.97, #2=17.76, #0=17.63); blends #5 depth/surv with #2 armor",
+      "status": "active",
+      "budget": "2B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798766574
+    },
+    {
+      "id": "r29_gp_guided_2",
+      "title": "R29 GP-Guided #2 (2B, pred=18.03, ac=.50, dpen=-1.20, surv=.60, rr=1.54)",
+      "env": "nethack",
+      "parent": "r29_surv_2b10b",
+      "run": "r29_gp_guided_2",
+      "hypothesis": "Secondary GP-guided arm on GPU 1: high armor + survival + descent",
+      "status": "active",
+      "budget": "2B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798766574
+    },
+    {
+      "id": "r30_g1_8b",
+      "title": "R30 GPU0: Pure r29_gp_guided_1 scaled to 8B (zero BYOL)",
+      "env": "nethack",
+      "parent": "r29_gp_guided_1",
+      "run": "r30_g1_8b",
+      "hypothesis": "r29_gp_guided_1 was still climbing steeply at 2B (6914 score, 19.07 mastery); full 8B cosine LR+barrier schedule should push deep past Medusa/Castle.",
+      "status": "active",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000"
+      },
+      "diff": {
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000"
+      },
+      "tags": [],
+      "result": "",
+      "notes": [],
+      "updated_unix": 1798781319
+    },
+    {
+      "id": "r31_v8_blindness",
+      "title": "R31 V8 Encoder: Fix Blindness (Traps, Raw+Item Weights, Slots, Intrinsics, Hazards, Armor)",
+      "env": "nethack",
+      "parent": "r30_g1_8b",
+      "run": "",
+      "hypothesis": "Felix design + Finlay probes: V7-Lean is blind to underfoot/stuck traps (1011 known traps stepped on / 256 eps, 141.5 utrap turns/ep), collapses 19 trap types + magic portal into class 20, drops water/lava/drawbridges from radar, omits raw carried weight (>600 squeeze rule), per-item weights (o->owt), and inv slot count (n/52), averages worn armor slots (37.4% die holding better armor), exports only 8/32 known_props, and lacks stoning/breath/gaze/magic/brain-eat monster hazard bits.",
+      "status": "active",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1"
+      },
+      "diff": {
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design"
+      ],
+      "result": "",
+      "notes": [
+        "Atomic commits ready: puffer_nethack={7521d3e5a BYOL, 9295e55ee Autopsy, 0ab8421fd RUN G+dir, 8672a7e3b ZeroT/Stall, 649f18cb8 V8 Blindness, efe6a579e CUDA nh_probe 14.47s}; pufferhack={4f33e90 death/probe, 9645052 kick_blocked, fb69b01 V8 obs helpers}. V7 baseline probe: dir 0.784->0.273, ttyp 0.463->0.086, worn_armor R2 0.999->0.714, best_unworn_arm 0.815->0.684; 250-step V8 brute-force packer passed (3.90us/call)."
+      ],
+      "updated_unix": 1798786920
+    },
+    {
+      "id": "r31_v8_8b",
+      "title": "R31 GPU0: V8 Blindness Fixes 8B (Pure Barrier, Zero BYOL)",
+      "env": "nethack",
+      "parent": "r31_v8_blindness",
+      "run": "r31_v8_8b",
+      "hypothesis": "V8 blindness fixes (TOKT traps, G+dir RUN, leak-free raw+item weights & slots, 6-slot armor passthrough, 32-bit known_props, zero-turn tree/kick/stall fixes) should beat V7 baseline r29_gp_guided_1 and eliminate trap/armor blind spots.",
+      "status": "abandoned",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "train.byol_coef": "0.0"
+      },
+      "diff": {
+        "train.byol_coef": "0.0",
+        "train.total_timesteps": "8000000000"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design"
+      ],
+      "result": "",
+      "notes": [
+        "Superseded by r32_v8_8b after future-state stress audit fixed D1 Amulet UP, underleveled milestone burn, Plane floors, AC-20 clamp, ZAP drawbridge ray, and radar/crop glyph coverage."
+      ],
+      "updated_unix": 1798787844
+    },
+    {
+      "id": "r31_v8_byol_8b",
+      "title": "R31 GPU1: V8 Blindness Fixes + Head-Gated BYOL-Repr 8B (coef=0.05)",
+      "env": "nethack",
+      "parent": "r31_v8_blindness",
+      "run": "r31_v8_byol_8b",
+      "hypothesis": "Head-to-head vs GPU0 r31_v8_8b: test whether head-gated pure BYOL-Repr + AdamW wd=0.05 accelerates representation learning on top of V8; kill loser and drop to 1 GPU once winner is clear.",
+      "status": "abandoned",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "train.byol_coef": "0.05",
+        "train.byol_lr": "0.0003",
+        "train.byol_ema_tau": "0.999"
+      },
+      "diff": {
+        "train.byol_coef": "0.05",
+        "train.byol_lr": "0.0003",
+        "train.byol_ema_tau": "0.999",
+        "train.total_timesteps": "8000000000"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design"
+      ],
+      "result": "",
+      "notes": [
+        "Superseded by r32_v8_byol_8b after future-state stress audit fixes."
+      ],
+      "updated_unix": 1798787844
+    },
+    {
+      "id": "r32_v8_8b",
+      "title": "NetHack V8.1 Pure 8B (GPU 0)",
+      "env": "nethack",
+      "parent": "r31_v8_blindness",
+      "run": "r32_v8_8b",
+      "hypothesis": "V8 blindness fixes + future-state late-game mask/reward/glyph fixes beat r29_gp_guided_1 cleanly on traps, armor, and deep branches.",
+      "status": "done",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "byol_coef": "0.0"
+      },
+      "diff": {
+        "byol_coef": "0.0"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design",
+        "v8",
+        "future_state_fixes"
+      ],
+      "result": "Stopped @ ~5.9B to launch r33_v9_byol_8b on GPU0. 5.24B autopsy: Mastery 19.56 (max 52.14), BALROG 0.179, MaxScore 105,271, KnRUN 25 (36x drop); trailed BYOL on encoder probes (-0.097, 11 vs 6 bottlenecks) and BetterUnwornArmor (44.1% vs 20.3%).",
+      "notes": [],
+      "updated_unix": 1798818609
+    },
+    {
+      "id": "r32_v8_byol_8b",
+      "title": "NetHack V8.1 + BYOL-Repr 0.05 8B (GPU 1)",
+      "env": "nethack",
+      "parent": "r31_v8_blindness",
+      "run": "r32_v8_byol_8b",
+      "hypothesis": "Head-gated pure BYOL-Repr (coef=0.05) on V8.1 improves representation/depth by 500M-1B; kill loser at checkpoint comparison and drop to 1 GPU.",
+      "status": "done",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "byol_coef": "0.05"
+      },
+      "diff": {
+        "byol_coef": "0.05"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design",
+        "v8",
+        "byol_repr",
+        "future_state_fixes"
+      ],
+      "result": "",
+      "notes": [
+        "Completed 8.00B cleanly (ckpt_8.00B.bin SHA256 verified locally)."
+      ],
+      "updated_unix": 1798832508
+    },
+    {
+      "id": "r33_v9_byol_8b",
+      "title": "V9 Mines/Soko/Branch Progress + TOKT dir8 + TAKEOFF/Pray + BYOL 0.15 (100M warmup)",
+      "env": "nethack",
+      "parent": "r32_v8_byol_8b",
+      "run": "r33_v9_byol_8b",
+      "hypothesis": "Continuous Mines/Sokoban/Quest/Gehennom progress rewards fix 95%+ branch retreat, TOKT dir8 kills KnMOVE traps, TAKEOFF layering removes 29.5% bad picks, turns_since_pray cuts 48% unused prayers, and hardened BYOL (coef=0.15, 100M warmup) clears BF16 floor.",
+      "status": "planned",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "byol_coef": "0.05",
+        "train.byol_coef": "0.15",
+        "train.byol_warmup_steps": "100000000",
+        "v9.mines_soko_progress": "1",
+        "v9.tokt_dir8": "1",
+        "v9.takeoff_layering": "1",
+        "v9.turns_since_pray": "1"
+      },
+      "diff": {
+        "train.byol_coef": "0.15",
+        "train.byol_warmup_steps": "100000000",
+        "v9.mines_soko_progress": "1",
+        "v9.tokt_dir8": "1",
+        "v9.takeoff_layering": "1",
+        "v9.turns_since_pray": "1"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design",
+        "v8",
+        "byol_repr",
+        "future_state_fixes",
+        "v9"
+      ],
+      "result": "",
+      "notes": [
+        "Paused cleanly at step 2,359,296,000 (state/.bin/.byol SHA256 verified in saved_checkpoints/r33_v9_byol_8b_resume_2359296000/) ready for 1x GPU base.resume=1; 2x5080 Vast 68805573 destroyed.",
+        "Paused cleanly at 2.36B (SHA256-verified resume bundle saved locally); fallback if r34 524M canary fails."
+      ],
+      "updated_unix": 1798833835
+    },
+    {
+      "id": "r33_v9_pure_8b",
+      "title": "V9 Pure Control (byol=0.0, 8B A/B vs r33_v9_byol_8b)",
+      "env": "nethack",
+      "parent": "r33_v9_byol_8b",
+      "run": "r33_v9_pure_8b",
+      "hypothesis": "Clean 8B non-BYOL control on identical V9 code/seed/hypers to measure true settled BYOL-Repr effect vs r33_v9_byol_8b.",
+      "status": "abandoned",
+      "budget": "8B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "byol_coef": "0.05",
+        "train.byol_coef": "0.0",
+        "train.byol_warmup_steps": "0",
+        "v9.mines_soko_progress": "1",
+        "v9.tokt_dir8": "1",
+        "v9.takeoff_layering": "1",
+        "v9.turns_since_pray": "1"
+      },
+      "diff": {
+        "train.byol_coef": "0.0",
+        "train.byol_warmup_steps": "0"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design",
+        "v8",
+        "byol_repr",
+        "future_state_fixes",
+        "v9",
+        "ablation"
+      ],
+      "result": "",
+      "notes": [
+        "Deferred per Felix: pausing r33_v9_byol_8b after r32_v8_byol_8b hits 8B and shutting down 2x5080 to move to 1x GPU box."
+      ],
+      "updated_unix": 1798822601
+    },
+    {
+      "id": "r34_v9_ft_3b",
+      "title": "V9 Fine-Tune 3B Polish from r32 8B (Mast 22.51)",
+      "env": "nethack",
+      "parent": "r32_v8_byol_8b",
+      "run": "r34_v9_ft_3b",
+      "hypothesis": "Exact V8->V9 zero-pad transfer of r32 8B (Mast 22.51, D26 Castle) + getpos stall fix + gentle 3B polish redirects strong combat/gear policy into Mines/Sokoban, cuts known-trap walk-ins & unused prayers, and pushes past 25+ mastery for < on 1x5080+7950X3D.",
+      "status": "done",
+      "budget": "3B",
+      "metric": "env/mastery",
+      "toggles": {
+        "m1_s1_arrival": "0",
+        "gear_coef": "0.15",
+        "disc_coef": "0.05",
+        "surv_coef": "0.25",
+        "ac_coef": "0.15",
+        "train.total_timesteps": "8000000000",
+        "base.checkpoint_interval": "1000",
+        "obs.raw_weight": "1",
+        "obs.pct_weight": "1",
+        "obs.item_weights": "1",
+        "obs.inv_slots_count": "1",
+        "obs.trap_fixes": "1",
+        "obs.utrap": "1",
+        "obs.known_props_32": "1",
+        "obs.mon_haz_full": "1",
+        "byol_coef": "0.05",
+        "init": "r32_8b_v9init",
+        "v9.getpos_fix": "1",
+        "train.lr": "1.8e-4",
+        "train.clip_coef": "0.15",
+        "train.uniform_kl_coef": "0.001",
+        "train.byol_coef": "0.15",
+        "train.byol_warmup_steps": "150M",
+        "env.pool_share": "0.23"
+      },
+      "diff": {
+        "init": "r32_8b_v9init",
+        "v9.getpos_fix": "1",
+        "train.lr": "1.8e-4",
+        "train.clip_coef": "0.15",
+        "train.uniform_kl_coef": "0.001",
+        "train.byol_coef": "0.15",
+        "train.byol_warmup_steps": "150M",
+        "env.pool_share": "0.23"
+      },
+      "tags": [
+        "v8_encoder",
+        "blindness_fix",
+        "felix_design",
+        "v8",
+        "byol_repr",
+        "future_state_fixes",
+        "v9",
+        "finetune",
+        "byol"
+      ],
+      "result": "DONE 3.00B (2h27m, bash.84, 1x5080+7950X3D). NEW ALL-TIME RECORD (unbiased pool=0 N=256, score_coef=0): Mastery 23.31 (p90 41.16, p95 47.07, Max 69.87), Score 15,452 (p95 67,864, Max 306,688!), BALROG 0.196 (Max 0.602), MaxD 28 (D20 13.3%, D25 2.0%, Medusa 3.1%, Quest 16.0%), BestAC -1.51, Minetown 50.0% (5x r32!), M5+ 30.9% (4.4x r32!), RawBranch 1.676 (4.2x r32!), Starvation 0.0%, TAKEOFF Bad 0.0%, PRAY ZeroT 0.0%, Valkyrie 55,010 mean / 36.73 Mast. Remaining: S1 still 0% cleared (59/59 retreat), trap_dir_crop enc=0.301.",
+      "notes": [],
+      "updated_unix": 1798843058
+    }
+  ]
+}
