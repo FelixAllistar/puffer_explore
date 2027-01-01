@@ -502,6 +502,9 @@ struct VecEnv {
     int num_workers;
     // GPU log reduce scratch (unused on CPU)
     float* log_scratch;
+    // Per-env eval episode quota (NULL in train); GPU uses eval_log
+    int* eval_quota;
+    Log* eval_log;
 #ifdef PUF_CPU_STEP_VALUES
     float* step_values;
     precision_t* step_values_raw;
@@ -1049,7 +1052,7 @@ constexpr int LOG_NF = (int)(sizeof(Log) / sizeof(float));
 
 // Shared host/device: fold Log into float acc; optionally clear the source.
 __host__ __device__ static inline void log_accum(float* acc, Log* log, int clear) {
-    if (log->n != 0.0f) {
+    if (acc && log->n != 0.0f) {
         const float* el = (const float*)log;
         for (int j = 0; j < LOG_NF; j++) {
             acc[j] += el[j];
@@ -1063,31 +1066,52 @@ __host__ __device__ static inline void log_accum(float* acc, Log* log, int clear
     }
 }
 
-__global__ void log_reduce(Env* envs,
-        float* out, int total_agents, int clear) {
-    extern __shared__ float sh[];
-    int tid = threadIdx.x;
-    float local[LOG_NF] = {};
-    for (int i = tid; i < total_agents / envs->num_agents; i += blockDim.x) {
-        log_accum(local, &envs[i].log, clear);
-    }
-    for (int j = 0; j < LOG_NF; j++) {
-        sh[j * blockDim.x + tid] = local[j];
-    }
-    block_reduce_sum(sh, out, tid, blockDim.x, LOG_NF);
-}
-
-static void env_log_sum(VecEnv* vec, Log* out, int clear) {
-    if (PUF_BACKEND == PUF_GPU) {
-        log_reduce<<<1, 256, LOG_NF * 256 * sizeof(float)>>>(
-            vec->envs, vec->log_scratch, vec->total_agents, clear);
-        cudaMemcpy(out, vec->log_scratch, sizeof(Log), cudaMemcpyDeviceToHost);
+__global__ void eval_log_step(Env* envs, Log* dst, int* quota, int n_envs) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= n_envs || envs[i].log.n == 0.0f) {
         return;
     }
+    float* acc = dst[i].n < quota[i] ? (float*)&dst[i] : NULL;
+    log_accum(acc, &envs[i].log, 1);
+}
+
+__global__ void log_reduce(Env* envs, Log* eval_log, int* eval_quota,
+        float* out, int n_envs, int clear) {
+    extern __shared__ float sh[];
+    int tid = threadIdx.x;
+    float local[LOG_NF + 1] = {};
+    for (int i = tid; i < n_envs; i += blockDim.x) {
+        Log* src = eval_log ? &eval_log[i] : &envs[i].log;
+        if (eval_quota && src->n >= eval_quota[i]) {
+            local[LOG_NF] += 1.0f;
+        }
+        log_accum(local, src, clear);
+    }
+    for (int j = 0; j < LOG_NF + 1; j++) {
+        sh[j * blockDim.x + tid] = local[j];
+    }
+    block_reduce_sum(sh, out, tid, blockDim.x, LOG_NF + 1);
+}
+
+static int env_log_sum(VecEnv* vec, Log* out, int clear) {
+    if (PUF_BACKEND == PUF_GPU) {
+        float tmp[LOG_NF + 1];
+        log_reduce<<<1, 256, (LOG_NF + 1) * 256 * sizeof(float)>>>(
+            vec->envs, vec->eval_log, vec->eval_quota,
+            vec->log_scratch, vec->size, clear);
+        cudaMemcpy(tmp, vec->log_scratch, sizeof(tmp), cudaMemcpyDeviceToHost);
+        memcpy(out, tmp, sizeof(Log));
+        return (int)tmp[LOG_NF];
+    }
     float* acc = (float*)out;
+    int done = 0;
     for (int i = 0; i < vec->size; i++) {
+        if (vec->eval_quota && vec->envs[i].log.n >= vec->eval_quota[i]) {
+            done++;
+        }
         log_accum(acc, &vec->envs[i].log, clear);
     }
+    return done;
 }
 
 #if PUF_BACKEND != PUF_GPU
@@ -1103,8 +1127,13 @@ static void env_setup(PuffeRL* p, VecEnv* vec, Dict* vk, Dict* ek) {
         vec->envs = puf_vec_create(vec->total_agents, ek,
             p->env.obs.data, p->env.actions.data,
             p->env.rewards.data, p->env.terminals.data);
-        cudaMalloc((void**)&vec->log_scratch, sizeof(Log));
-        cudaMemset(vec->log_scratch, 0, sizeof(Log));
+        int na = 0;
+        cudaMemcpy(&na, &vec->envs->num_agents, sizeof(int),
+            cudaMemcpyDeviceToHost);
+        assert(na > 0 && "GPU env: num_agents must be positive");
+        vec->size = vec->total_agents / na;
+        cudaMalloc((void**)&vec->log_scratch, (LOG_NF + 1) * sizeof(float));
+        cudaMemset(vec->log_scratch, 0, (LOG_NF + 1) * sizeof(float));
         vec->policy_layout[0] = 0;
         vec->policy_layout[1] = vec->agents_per_buf;
 #ifdef PUF_GPU_SETUP
@@ -1343,6 +1372,9 @@ static void* vec_thread_main(void* arg) {
 #else
             #pragma omp parallel for schedule(static) num_threads(vec->num_workers)
             for (int i = env_start; i < env_start + env_count; i++) {
+                if (vec->eval_quota && envs[i].log.n >= vec->eval_quota[i]) {
+                    continue;
+                }
                 puf_step(&envs[i]);
             }
 #endif
@@ -1461,6 +1493,11 @@ static void rollout_start(PuffeRL* p) {
             pufferl_forward_step(p, 0, t, stream);
             cudaEventRecord(ev[base + MODEL_END], stream);
             puf_step(p->vec->envs);
+            if (p->vec->eval_quota) {
+                int nv = p->vec->size;
+                eval_log_step<<<grid_size(nv), BLOCK_SIZE, 0, stream>>>(
+                    p->vec->envs, p->vec->eval_log, p->vec->eval_quota, nv);
+            }
             cudaEventRecord(ev[base + ENV_END], stream);
         }
         if (first) {
@@ -1539,6 +1576,8 @@ static void env_close(VecEnv* vec) {
     if (PUF_BACKEND == PUF_GPU) {
         puf_close(vec->envs);
         cudaFree(vec->log_scratch);
+        cudaFree(vec->eval_quota);
+        cudaFree(vec->eval_log);
         return;
     }
     __atomic_store_n(&vec->shutdown, 1, __ATOMIC_SEQ_CST);
@@ -1548,15 +1587,16 @@ static void env_close(VecEnv* vec) {
     for (int i = 0; i < vec->size; i++) {
         puf_close(&vec->envs[i]);
     }
+    free(vec->eval_quota);
 #ifdef MY_VEC_CLOSE
     my_vec_close(vec->envs);
 #endif
 }
 
-void vec_log(VecEnv* vec, Dict* out, int clear) {
+int vec_log(VecEnv* vec, Dict* out, int clear) {
     Log aggregate = {0};
     float* acc = (float*)&aggregate;
-    env_log_sum(vec, &aggregate, clear);
+    int done = env_log_sum(vec, &aggregate, clear);
 
     float n = aggregate.n;
     Dict env_out = {0};
@@ -1573,6 +1613,7 @@ void vec_log(VecEnv* vec, Dict* out, int clear) {
         dict_set(out, key, env_out.items[i].value);
     }
     dict_clear(&env_out);
+    return done;
 }
 
 static Prec slice_rows(Prec p, int off, int n) {
@@ -3225,11 +3266,11 @@ void log_util(PuffeRL* p, Dict* out) {
     dict_set(out, "util/cpu_mem_gb", (double)rss_kb / (1024.0 * 1024.0));
 }
 
-void trainer_eval_log(PuffeRL* p, Dict* out) {
+int trainer_eval_log(PuffeRL* p, Dict* out) {
     p->last_log_time = wall_clock();
     p->last_log_step = p->global_step;
     log_util(p, out);
-    vec_log(p->vec, out, 0);
+    return vec_log(p->vec, out, 0);
 }
 
 // One dict copy per train log (+ optional final snapshot). Capacity fixed at
@@ -3694,9 +3735,32 @@ static EvalResult eval_loop(Ini* ini, PuffeRL* p, int mode, int verbose,
     sweep_metric_key(ini, metric_key, sizeof(metric_key));
     EvalResult result = {0};
     if (!render) {
-        Dict wipe = {0};
-        vec_log(p->vec, &wipe, 1);
-        dict_clear(&wipe);
+        VecEnv* v = p->vec;
+        int nv = v->size;
+        int* q = (int*)malloc(nv * sizeof(int));
+        int base = eval_episodes / nv;
+        int rem = eval_episodes % nv;
+        for (int i = 0; i < nv; i++) {
+            q[i] = base + (i < rem);
+        }
+        if (PUF_BACKEND == PUF_GPU) {
+            if (!v->eval_quota) {
+                cudaMalloc((void**)&v->eval_quota, nv * sizeof(int));
+                cudaMalloc((void**)&v->eval_log, nv * sizeof(Log));
+            }
+            cudaMemcpy(v->eval_quota, q, nv * sizeof(int),
+                cudaMemcpyHostToDevice);
+            cudaMemset(v->eval_log, 0, nv * sizeof(Log));
+            free(q);
+            log_reduce<<<1, 256, (LOG_NF + 1) * 256 * sizeof(float)>>>(
+                v->envs, NULL, NULL, v->log_scratch, nv, 1);
+            cudaStreamSynchronize(0);
+        } else {
+            free(v->eval_quota);
+            v->eval_quota = q;
+            Log wipe = {0};
+            env_log_sum(v, &wipe, 1);
+        }
     }
     double last_dash = 0;
     while (true) {
@@ -3708,7 +3772,7 @@ static EvalResult eval_loop(Ini* ini, PuffeRL* p, int mode, int verbose,
         }
         rollouts(p);
         Dict el = {0};
-        trainer_eval_log(p, &el);
+        int done = trainer_eval_log(p, &el);
         if (board) {
             for (int i = 0; i < el.size; i++) {
                 const char* k = el.items[i].key;
@@ -3728,11 +3792,11 @@ static EvalResult eval_loop(Ini* ini, PuffeRL* p, int mode, int verbose,
             dict_clear(&el);
             continue;
         }
-        long n = dict_get(&el, "env/n");
-        if (n < eval_episodes) {
+        if (done < p->vec->size) {
             dict_clear(&el);
             continue;
         }
+        long n = dict_get(&el, "env/n");
         if (verbose) {
             puf_dashboard_print(ini, p, show, board ? epoch : 0);
         }

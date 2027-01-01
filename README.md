@@ -207,6 +207,7 @@ All built directly on top of upstream `PufferAI/PufferLib` (`64e4570`):
 
 | File(s) | What It Fixes / Improves |
 |---|---|
+| `src/pufferl.cu` | **Unbiased per-env quota `eval_loop`** ([standalone upstream PR branch](https://github.com/PufferAI/PufferLib/compare/5.0...FelixAllistar:PufferLib-upstream:fix/unbiased-eval)) — fixes fast-death survivor bias where short episodes reset and get counted repeatedly while long high-scoring episodes are still running and dropped (`eval_quota` on CPU + CUDA-graph-captured `eval_log_step` on GPU, zero training overhead). |
 | `src/protein.cu` | Fixes Nelder-Mead's collinear 0-area simplex triangle, FP32 `logit_transform` `+inf` cliff (`1.0f - 1e-9f == 1.0f`), `double` OLS, `acq_cap` int32 overflow, negative-score failure scaling, `optimize_direction` Pareto/early-stop, and pinned `min == max` NaNs. |
 | `src/algo.cu`, `src/pufferl.cu` | 3-way GAE truncation bootstrap (`-1.0` bootstrap live, `1.0` death, `2.0` dummy reset) — eliminates the `-9.90` false-death advantage spike on time-limit resets. |
 | `src/algo.cu` | Split-K strided batched `puf_mm_tn` for tall-skinny `dW` GEMMs (`1.28x–2.30x` per kernel, `2.01x` total `dW` time on GTX 1060). |
